@@ -1,12 +1,22 @@
+import { fileURLToPath } from 'node:url';
+
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { msw } from 'msw/vite';
 import { defineConfig } from 'vitest/config';
 
 /** The API runs here from phase B1; until then the mock API answers in the browser. */
 const API_URL = 'http://localhost:3000';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    // Serves MSW's worker script on the dev server only: never emitted into the production build.
+    { ...msw({ mode: 'worker-only' }), apply: 'serve' },
+  ],
+  // One .env at the repository root for every setting (docs/02 §4.4); only VITE_* reach the browser.
+  envDir: fileURLToPath(new URL('../..', import.meta.url)),
   server: {
     port: 5173,
     strictPort: true,

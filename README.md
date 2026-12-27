@@ -36,7 +36,7 @@ npm run dev
 
 ## Mock API
 
-`VITE_MOCK_AREAS` lists the areas answered by the mock API: `guest`, `customer`, `admin`. Copy `apps/web/.env.example` to `apps/web/.env.local` to change it. When the variable isn't set, every area is mocked in development; an empty value turns the mocks off and sends every request to the real API through the Vite proxy.
+`VITE_MOCK_AREAS` lists the areas answered by the mock API: `guest`, `customer`, `admin`. To change it, copy `.env.example` to `.env` at the repository root (`.env` is never committed). When the variable isn't set, every area is mocked in development; an empty value turns the mocks off and sends every request to the real API through the Vite proxy. The mocks are never part of the production build.
 
 ## Repository layout
 

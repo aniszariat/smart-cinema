@@ -5,6 +5,9 @@ import { useParams } from 'react-router';
 
 import { ApiError, apiRequest } from '../../lib/api';
 import { formatTime } from '../../lib/format';
+import { parseMockAreas } from '../../mocks/areas';
+
+const mockedAreas = import.meta.env.DEV ? parseMockAreas(import.meta.env.VITE_MOCK_AREAS) : [];
 
 /** Phase 0 placeholder: proves the app answers a request through the API client. F1 builds the home page. */
 export function HomePage() {
@@ -41,6 +44,12 @@ export function HomePage() {
           </span>
         )}
       </p>
+
+      {mockedAreas.length > 0 && (
+        <p className="mt-3 text-sm text-muted" data-testid="mock-areas">
+          {t('home.mock')} <bdi>{mockedAreas.join(', ')}</bdi>
+        </p>
+      )}
     </section>
   );
 }
