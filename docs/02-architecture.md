@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.1 (2026-12-27): mock API added for the frontend-first build
+Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-27): pinned versions, error code names and root `.env` recorded in phase 0 (1.1: mock API added for the frontend-first build)
 
 ## 1. Overview
 
@@ -70,7 +70,28 @@ flowchart LR
 | Code quality | ESLint + Prettier | |
 | Local infrastructure | Docker Compose | PostgreSQL, Mailpit, and optionally the whole app |
 
-Exact library versions are pinned when the project is set up (phase 0), using the latest stable releases at that time.
+Exact library versions are pinned when the project is set up (phase 0), using the latest stable releases at that time. `.npmrc` saves exact versions, and `package-lock.json` is committed.
+
+Pinned in phase 0 (2026-12-27):
+
+| Package | Version | Note |
+|---|---|---|
+| typescript | 6.0.3 | Not 7: typescript-eslint supports TypeScript below 6.1 only. Move to 7 when it does. |
+| @types/node | 24.19.5 | Matches the Node.js 24 LTS runtime |
+| react, react-dom | 19.3.1 | |
+| react-router | 8.5.5 | |
+| @tanstack/react-query | 5.109.0 | |
+| vite / @vitejs/plugin-react | 8.4.6 / 6.4.0 | |
+| tailwindcss, @tailwindcss/vite | 4.3.5 | |
+| zod | 4.6.7 | |
+| i18next / react-i18next | 27.2.17 / 18.0.5 | |
+| msw | 3.0.13 | Its Vite plugin serves the worker script on the dev server only |
+| vitest | 5.1.2 | |
+| @playwright/test | 1.66.1 | |
+| eslint / typescript-eslint | 10.17.0 / 8.77.0 | Flat config, strict type-checked rules |
+| prettier | 3.10.3 | |
+
+Backend libraries are pinned the same way when phase B1 starts.
 
 ## 3. Repository layout
 
@@ -193,6 +214,10 @@ All settings come from environment variables, validated with Zod at startup. The
 | `TMDB_API_KEY` | `<TMDB_API_KEY>` | **Placeholder.** Film import (optional) |
 | `HOLD_MINUTES` | `8` | Seat hold duration (only lowered in tests) |
 | `PAYMENT_SIMULATE_FAILURES` | `false` | Shows the "simulate a declined payment" option |
+| `VITE_MOCK_AREAS` | `guest,customer,admin` | Development only: areas the mock API answers in the browser (section 8.3). Not set: every area; empty: none |
+| `PLAYWRIGHT_CHANNEL` | *(empty)* | End-to-end tests: empty uses Playwright's Chromium; `msedge` or `chrome` uses a browser installed on the machine |
+
+There is one `.env` at the repository root: the API reads it, and Vite reads it too (`envDir`), exposing only the `VITE_*` variables to the browser.
 
 If the three `AI_*` values aren't filled in, the assistant is turned off and its button is hidden. If `TMDB_API_KEY` is empty, the import button is hidden.
 
@@ -380,7 +405,7 @@ The frontend is built before the backend ([07](07-implementation-plan.md)), so i
 - **Live updates:** the web app talks to a `RealtimeClient` interface. The real implementation uses Socket.IO; the mock one simulates other visitors holding and releasing seats.
 - **Data** comes from `packages/demo-data`, the same data the database seed uses later.
 - **Switching areas:** `VITE_MOCK_AREAS` lists the mocked areas (`guest`, `customer`, `admin`). Other requests go to the real API through the Vite proxy. Each backend phase removes its area from the list.
-- Mocks are never included in the production build.
+- Mocks are never included in the production build: they're loaded behind `import.meta.env.DEV`, and MSW's Vite plugin serves the worker script on the dev server only.
 
 ## 9. Running locally
 

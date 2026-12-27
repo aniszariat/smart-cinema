@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-27):** planning is complete; no application code exists yet. The D1 guest-screens prototype in `design/d1-guest/` is approved and is the visual reference for F1. The folder isn't a Git repository yet. Next: phase 0, once the user says to start.
+**Current state (2026-12-27):** planning and the D1 design stage are complete, and phase 0 (foundations) is done and verified. The project is a Git repository: `main` holds the docs and the approved designs; `develop_frontend_v1` holds phase 0, one commit per step (not merged into `main`, no remote yet). `npm run dev` shows the web skeleton answering `GET /api/health` from the mock API. Next: phase F1 (guest workflow), starting with its contract.
 
 ## Phase overview
 
@@ -14,7 +14,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 |---|---|---|
 | PL. Planning | ✅ Done | 5 / 5 |
 | D1. Guest screen design | ✅ Done | 11 / 11 |
-| 0. Foundations | ⬜ Pending | 0 / 9 |
+| 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ⬜ Pending | 0 / 9 |
 | D2. Customer screen design | ⬜ Pending | 0 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
@@ -58,15 +58,15 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 
 | ID | Task | Status | Last Updated | Notes |
 |---|---|---|---|---|
-| 0-01 | `git init`, `.gitignore`, `.gitattributes` (LF), README | ⬜ Pending | — | |
-| 0-02 | npm workspaces (`apps/web`, `apps/api`, `packages/shared`, `packages/demo-data`) + strict TS config | ⬜ Pending | — | |
-| 0-03 | ESLint + Prettier; Vitest in each package | ⬜ Pending | — | |
-| 0-04 | Web skeleton: Vite, React, React Router (`/:lang`), Tailwind, TanStack Query, API client | ⬜ Pending | — | |
-| 0-05 | `packages/shared` contract structure (Zod, error codes, constants) | ⬜ Pending | — | |
-| 0-06 | Mock layer: MSW handler groups (`VITE_MOCK_AREAS`) + mock `RealtimeClient` | ⬜ Pending | — | |
-| 0-07 | `packages/demo-data`: cinemas, layouts, prices, films, showtime generator | ⬜ Pending | — | |
-| 0-08 | Scripts: `dev`, `lint`, `typecheck`, `test`, `test:e2e` (Playwright) | ⬜ Pending | — | |
-| 0-09 | Phase 0 "done when" checks verified | ⬜ Pending | — | |
+| 0-01 | `git init`, `.gitignore`, `.gitattributes` (LF), README | ✅ Done | 2026-12-27 | Repository created: `main` has the docs and approved designs (f1e8641); phase 0 is on `develop_frontend_v1`. README has requirements, setup steps, scripts, mock API and layout. `notes.txt` is left untracked |
+| 0-02 | npm workspaces (`apps/web`, `apps/api`, `packages/shared`, `packages/demo-data`) + strict TS config | ✅ Done | 2026-12-27 | `tsconfig.base.json`: strict plus `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, unused-code checks. TypeScript pinned to 6.0.3 because typescript-eslint doesn't support 7 yet (doc 02 §2). `.npmrc` saves exact versions; `apps/api` stays empty until B1 |
+| 0-03 | ESLint + Prettier; Vitest in each package | ✅ Done | 2026-12-27 | Flat config with typescript-eslint strict and stylistic type-checked rules, React hooks and fast-refresh rules for the web app; Prettier for code (Markdown keeps its layout); Vitest config and `test` script in each package |
+| 0-04 | Web skeleton: Vite, React, React Router (`/:lang`), Tailwind, TanStack Query, API client | ✅ Done | 2026-12-27 | Vite 8, React 19, React Router 8, Tailwind 4, TanStack Query. `/` goes to the browser language or French; a path without a language gets one; `<html lang dir>` follows it. API client fills paths from the contract, validates responses and raises `ApiError` with the error code. Minimal i18next with the skeleton strings in 4 languages. 12 tests |
+| 0-05 | `packages/shared` contract structure (Zod, error codes, constants) | ✅ Done | 2026-12-27 | Constants (hold minutes, 10-person limit, cancellation and check-in windows, assistant limits, locales), enums of doc 03, primitives (uuid, slug, ISO times, whole-dinar prices), error codes with statuses (6 code names added to doc 02 §4.3), real-time event schemas, `defineEndpoint`, and `GET /api/health`. 10 tests |
+| 0-06 | Mock layer: MSW handler groups (`VITE_MOCK_AREAS`) + mock `RealtimeClient` | ✅ Done | 2026-12-27 | MSW 3 handler groups guest, customer, admin (not set = all, empty = none); unhandled requests go to the API through the Vite proxy. Answers are checked against the contract. `RealtimeClient` interface with a mock client and hub. Dev only: the production build was searched and holds no mock code or worker. 15 tests |
+| 0-07 | `packages/demo-data`: cinemas, layouts, prices, films, showtime generator | ✅ Done | 2026-12-27 | Ported from the approved D1 data: 6 cinemas, 5 seat layouts (92–280 people), price lists, 16 genres, 24 films with synopses in 4 languages, directors and cast (producers, writers and composers come with the seed in B1, doc 01 §8). Generator: every screen, 14 days, 4–5 shows a day, no overlaps, new releases open on about half the screens. 26 tests, also run for 5 start dates |
+| 0-08 | Scripts: `dev`, `lint`, `typecheck`, `test`, `test:e2e` (Playwright) | ✅ Done | 2026-12-27 | Root scripts `dev`, `build`, `lint`, `format`, `format:check`, `typecheck`, `test`, `test:e2e`, all plain npm commands. Playwright 1.66.1 with 4 smoke tests; `PLAYWRIGHT_CHANNEL` can use an installed browser instead of Playwright's Chromium |
+| 0-09 | Phase 0 "done when" checks verified | ✅ Done | 2026-12-27 | From a fresh clone of `develop_frontend_v1`: `npm install` (12 s), `npm test` (63 tests pass), `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm run build` pass; `npm run dev` showed the home page answering `GET /api/health` from the mock API in the browser; `npm run test:e2e` passed 4/4 in Edge |
 
 ### F1. Guest workflow (frontend)
 
@@ -220,6 +220,8 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-27 | Phase 0 built on branch `develop_frontend_v1`, one commit per step: workspaces, strict TypeScript, ESLint/Prettier/Vitest, shared contract, demo data, web skeleton, MSW mock layer, scripts and Playwright smoke tests; doc 02 records the pinned versions (TypeScript 6.0.3), the error code names, the root `.env` and the mock settings | The user asked to start phase 0 on its own branch with regular commits | `package.json`, `tsconfig.base.json`, `eslint.config.js`, `.env.example`, `README.md`, `apps/web/**`, `apps/api/**`, `packages/shared/**`, `packages/demo-data/**`, `docs/02-architecture.md`, `.claude/launch.json` |
+| 2026-12-27 | Created the Git repository: `main` with the docs, project rules and approved designs; branch `develop_frontend_v1` for the frontend | The user asked for a repository with the project structure on `main` and a frontend branch | `.gitignore`, `.gitattributes` |
 | 2026-12-27 | Stage D1 closed: the user approved the guest-screens prototype without changes | It's now the visual reference for phase F1 | `PROJECT_STATUS.md`, `design/README.md` |
 | 2026-12-27 | Built the D1 guest-screens clickable prototype (review bar with screens and scenarios) and a local preview server; saved it as a private claude.ai page | Stage D1: the user approves the guest screens before F1 is built | `design/d1-guest/*`, `design/serve.js`, `design/README.md`, `.claude/launch.json` |
 | 2026-12-27 | Added the screen-design stages D1, D2 and D3 before each frontend phase | The user asked to design and approve each workflow's screens before they're built | `docs/07-implementation-plan.md`, `PROJECT_STATUS.md`, `CLAUDE.md` |
@@ -228,6 +230,28 @@ Newest first.
 | 2026-12-25 | Wrote the planning documents and project rules | Planning rounds finished; requirements, architecture and design agreed | `docs/01`–`docs/07`, `CLAUDE.md` |
 
 ## 3. Session summaries
+
+### Session 4 (2026-12-27)
+
+- **Work completed:**
+  - created the Git repository: `main` holds the docs, rules and approved designs; `develop_frontend_v1` holds phase 0
+  - built phase 0 step by step with a commit per step (0-01 to 0-08), then verified the "done when" checks from a fresh clone (0-09)
+  - checked the app in the browser: `/` picks the language, `/ar` is right to left, the home page shows the mock API's answer; the production build has no mock code
+- **Key decisions:**
+  - TypeScript 6.0.3, not 7: typescript-eslint doesn't support 7 yet (recorded in doc 02 §2 with every pinned version)
+  - error codes named for every status (`UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `ASSISTANT_LIMIT_REACHED`, `INTERNAL_ERROR`), recorded in doc 02 §4.3
+  - one `.env` at the repository root for the API and Vite; `VITE_MOCK_AREAS` not set means every area is mocked
+  - MSW's own Vite plugin serves the worker on the dev server only; mocks load behind `import.meta.env.DEV`
+  - the `RealtimeClient` is created through a factory the mock registers at startup (the Socket.IO client registers in B2)
+  - demo ids are stable UUIDs derived from keys; showtime plans are seeded by date
+  - shared packages are used as TypeScript source through package `exports` (no build step)
+- **Open issues:**
+  - Playwright's Chromium isn't downloaded on this machine; the end-to-end tests were run in Edge (`PLAYWRIGHT_CHANNEL=msedge`). Run `npx playwright install chromium`, or set `PLAYWRIGHT_CHANNEL=msedge` in `.env`
+  - the web bundle is 500 kB minified (154 kB gzipped), just over Vite's warning size; revisit with code splitting as pages arrive (F1, F3)
+  - to decide with the F1 contract: how the language reaches the API, the `details` shape of `VALIDATION_FAILED`, and translated city names (doc 03 stores one `city` text)
+  - `develop_frontend_v1` isn't merged into `main` and the repository has no remote; `notes.txt` is untracked
+  - the defaults marked `*` in doc 01 still haven't been reviewed by the user
+- **Next steps:** phase F1 (guest workflow): write the catalogue, seat map, checkout and assistant contract in `packages/shared`, then the mocks, then the screens following the approved D1 prototype.
 
 ### Session 3 (2026-12-27)
 
