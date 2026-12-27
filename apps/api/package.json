@@ -1,0 +1,7 @@
+{
+  "name": "@smart-cinema/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express API (built from phase B1)"
+}

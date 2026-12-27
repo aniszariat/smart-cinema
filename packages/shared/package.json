@@ -1,0 +1,16 @@
+{
+  "name": "@smart-cinema/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API contract shared by the web app, the mock API and the API: Zod schemas, enums, error codes, constants",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
