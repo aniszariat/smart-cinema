@@ -160,12 +160,15 @@ Every error uses the same JSON shape with a stable code, which the web app trans
 | HTTP status | Used for |
 |---|---|
 | 400 | Invalid input (`VALIDATION_FAILED`, `SEAT_LIMIT_REACHED`) |
-| 401 | Not signed in, or the token expired |
+| 401 | Not signed in, or the token expired (`UNAUTHENTICATED`) |
 | 402 | Simulated payment declined (`PAYMENT_DECLINED`) |
-| 403 | Signed in but not allowed (`EMAIL_NOT_VERIFIED`, wrong role) |
-| 404 | Not found, including resources of another cinema (so nothing leaks) |
+| 403 | Signed in but not allowed (`EMAIL_NOT_VERIFIED`; `FORBIDDEN` for a wrong role) |
+| 404 | Not found, including resources of another cinema, so nothing leaks (`NOT_FOUND`) |
 | 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED` |
-| 429 | Rate limit or assistant limit reached |
+| 429 | Rate limit (`RATE_LIMITED`) or assistant limit (`ASSISTANT_LIMIT_REACHED`) reached |
+| 500 | Unexpected server error (`INTERNAL_ERROR`); details are logged, never sent |
+
+The codes and statuses live in `packages/shared/src/errors.ts`.
 
 ### 4.4 Configuration
 
