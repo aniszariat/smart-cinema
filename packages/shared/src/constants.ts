@@ -1,0 +1,48 @@
+/**
+ * Business constants shared by the web app, the mock API and the API.
+ * Values come from docs/01 (business rules) and docs/02 §4.4 (configuration defaults).
+ */
+
+/** Interface languages; French is the default and Arabic is right to left (docs/01, docs/06). */
+export const LOCALES = ['fr', 'ar', 'en', 'de'] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = 'fr';
+/** Missing film translations fall back to English (docs/03 §4). */
+export const FALLBACK_CONTENT_LOCALE: Locale = 'en';
+export const RTL_LOCALES: readonly Locale[] = ['ar'];
+
+/** Every time is shown in Tunisia's time zone with a 24-hour clock (docs/02 §4.5). */
+export const TIME_ZONE = 'Africa/Tunis';
+
+/** Seat hold length. The server reads HOLD_MINUTES (lowered only in tests); this is the default. */
+export const HOLD_MINUTES = 8;
+/** Countdown warnings, in seconds left (docs/04). */
+export const HOLD_WARNING_SECONDS = [120, 60] as const;
+
+/** At most 10 people per booking; a couple seat counts as 2 (S-04). */
+export const MAX_PEOPLE_PER_BOOKING = 10;
+
+/** Customers can cancel up to 3 hours before the start (BR-04). */
+export const CANCELLATION_CUTOFF_HOURS = 3;
+
+/** Check-in opens 60 minutes before the start and closes 30 minutes after (BR-09). */
+export const CHECK_IN_OPENS_MINUTES_BEFORE = 60;
+export const CHECK_IN_CLOSES_MINUTES_AFTER = 30;
+
+/** Showtimes are planned and shown for the next 14 days (docs/01 §8). */
+export const SHOWTIME_DAYS_AHEAD = 14;
+
+/** Assistant messages per day. The server reads AI_*_DAILY_LIMIT; these are the defaults. */
+export const AI_GUEST_DAILY_LIMIT = 10;
+export const AI_CUSTOMER_DAILY_LIMIT = 50;
+
+/** Every API route starts with /api (docs/02 §6). */
+export const API_PREFIX = '/api';
+
+export function isRtl(locale: Locale): boolean {
+  return RTL_LOCALES.includes(locale);
+}
+
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
+}
