@@ -1,2 +1,12 @@
-// Demo data. Filled in by phase 0-07.
-export {};
+/**
+ * Demo data defined once (docs/07, "How frontend-first works"): the mock API uses it in the frontend
+ * phases, and the database seed uses the same data in phase B1.
+ */
+export * from './types';
+export { GENRES } from './genres';
+export { CINEMAS } from './cinemas';
+export { FILMS, FEATURED_FILM_SLUG } from './films';
+export { LAYOUTS, LAYOUT_SPECS, buildLayout } from './layouts';
+export { generateShowtimes, suitsFormat, type GenerateShowtimesOptions } from './showtimes';
+export { createRandom, deterministicUuid, hashString } from './random';
+export { addDays, tunisLocalToUtc, tunisToday } from './time';
