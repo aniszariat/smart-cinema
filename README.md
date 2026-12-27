@@ -1,0 +1,64 @@
+# Smart Cinema
+
+Cinema booking web app for a chain of cinemas in Tunisia: browse films, pick a cinema and showtime, pick seats (held for 8 minutes), pay (simulated) and get an e-ticket with a QR code. Smart features: explained recommendations and an AI assistant.
+
+The frontend is built first against a mock API, then the backend. Progress is tracked in [PROJECT_STATUS.md](PROJECT_STATUS.md); the plan is in [docs/07-implementation-plan.md](docs/07-implementation-plan.md).
+
+## Requirements
+
+- Node.js 24 LTS (npm 10 or newer)
+- Git
+- Docker Desktop, from phase B1 (database and email)
+
+## Setup
+
+```
+git clone <repository-url> smart_cinema
+cd smart_cinema
+npm install
+npx playwright install chromium
+npm run dev
+```
+
+`npm run dev` starts the web app on http://localhost:5173. While the API isn't built yet, the web app answers `/api` requests from a mock API in the browser (MSW).
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Web app on :5173 with hot reload (the API on :3000 joins in phase B1) |
+| `npm test` | Unit tests (Vitest) in every package |
+| `npm run test:e2e` | End-to-end tests (Playwright) against the dev server |
+| `npm run lint` | ESLint on the whole repository |
+| `npm run typecheck` | TypeScript checks in every package |
+| `npm run format` | Format the code with Prettier |
+| `npm run build` | Production build of the web app (no mocks included) |
+
+## Mock API
+
+`VITE_MOCK_AREAS` lists the areas answered by the mock API: `guest`, `customer`, `admin`. Copy `apps/web/.env.example` to `apps/web/.env.local` to change it. When the variable isn't set, every area is mocked in development; an empty value turns the mocks off and sends every request to the real API through the Vite proxy.
+
+## Repository layout
+
+```
+apps/
+  web/              React app (Vite, React Router, TanStack Query, Tailwind CSS, i18next)
+  api/              Express API (from phase B1)
+packages/
+  shared/           API contract: Zod schemas, enums, error codes, constants
+  demo-data/        Demo cinemas, seat layouts, films, prices, showtime generator
+design/             Approved clickable screen prototypes
+docs/               Product, architecture and design documents
+```
+
+## Documents
+
+| Doc | Topic |
+|---|---|
+| [01](docs/01-product-requirements.md) | Product requirements and business rules |
+| [02](docs/02-architecture.md) | Architecture, API, authentication, configuration |
+| [03](docs/03-data-model.md) | Data model |
+| [04](docs/04-booking-and-seat-holds.md) | Booking and seat holds |
+| [05](docs/05-smart-features.md) | Recommendations and the AI assistant |
+| [06](docs/06-design-system.md) | Design system |
+| [07](docs/07-implementation-plan.md) | Implementation plan |
