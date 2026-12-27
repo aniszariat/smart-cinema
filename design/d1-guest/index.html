@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Cinema guest screens</title>
+<meta name="claude:search" content="Clickable prototype of the guest screens of a cinema booking web app: home, film list, film page with showtimes, cinemas, a live seat map with an 8-minute hold, checkout sign-in and an AI assistant panel. Dark crimson cinema look in four languages including right-to-left Arabic, viewable at phone or computer size. A movie theatre ticketing site mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="pbar" role="region" aria-label="Prototype review controls">
+  <p class="pb-title">Smart Cinema <span>· D1 guest screens prototype</span></p>
+  <div class="pseg" role="group" aria-label="Device size">
+    <button type="button" data-pdev="phone" aria-pressed="false">Phone</button>
+    <button type="button" data-pdev="desktop" aria-pressed="true">Computer</button>
+  </div>
+  <label class="pb-field"><span>Go to</span>
+    <select id="pjump">
+      <option value="">Choose a screen…</option>
+      <option value="home">Home</option>
+      <option value="films">Films</option>
+      <option value="films-empty">Films: no results</option>
+      <option value="film">Film page (Dune: Part Two)</option>
+      <option value="film-soon">Film page: coming soon</option>
+      <option value="cinemas">Cinemas</option>
+      <option value="cinema">Cinema page (Pathé Azur City)</option>
+      <option value="seats">Seat map (IMAX)</option>
+      <option value="seats-full">Seat map: almost full</option>
+      <option value="checkout">Checkout</option>
+      <option value="auth">Checkout: sign-in sheet</option>
+      <option value="ai">Assistant panel</option>
+    </select>
+  </label>
+  <details class="pb-menu">
+    <summary>Scenarios</summary>
+    <div class="pmenu">
+      <button type="button" data-pscn="other">Another visitor holds a seat</button>
+      <button type="button" data-pscn="lost">Lose the next seat race</button>
+      <button type="button" data-pscn="two">Jump the timer to 2:00</button>
+      <button type="button" data-pscn="expire">Expire the hold now</button>
+      <button type="button" data-pscn="replace">Hold seats for another showtime</button>
+      <button type="button" data-pscn="reset">Reset the demo</button>
+    </div>
+  </details>
+  <p id="pstatus" role="status"></p>
+</div>
+<div id="stage">
+  <div id="device" class="theme-dark" lang="fr" dir="ltr">
+    <div id="scroller"></div>
+    <div id="fab-slot"></div>
+    <div id="toasts" aria-live="polite"></div>
+    <div id="layer"></div>
+    <div id="live" class="sr" aria-live="polite"></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

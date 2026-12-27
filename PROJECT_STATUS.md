@@ -1,0 +1,277 @@
+# Smart Cinema: Project status
+
+The single source of truth for project progress. The steps come from [docs/07-implementation-plan.md](docs/07-implementation-plan.md); progress is tracked only here.
+
+**Statuses:** ⬜ Pending · 🔄 In Progress · ✅ Done · ✏️ Modified · ⛔ Blocked
+
+A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
+
+**Current state (2026-12-27):** planning is complete; no application code exists yet. The D1 guest-screens prototype in `design/d1-guest/` is approved and is the visual reference for F1. The folder isn't a Git repository yet. Next: phase 0, once the user says to start.
+
+## Phase overview
+
+| Phase | Status | Steps done |
+|---|---|---|
+| PL. Planning | ✅ Done | 5 / 5 |
+| D1. Guest screen design | ✅ Done | 11 / 11 |
+| 0. Foundations | ⬜ Pending | 0 / 9 |
+| F1. Guest workflow (frontend) | ⬜ Pending | 0 / 9 |
+| D2. Customer screen design | ⬜ Pending | 0 / 11 |
+| F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
+| D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
+| F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
+| B1. Database design (backend) | ⬜ Pending | 0 / 8 |
+| B2. Guest (backend) | ⬜ Pending | 0 / 10 |
+| B3. Customer (backend) | ⬜ Pending | 0 / 10 |
+| B4. Admin panel (backend) | ⬜ Pending | 0 / 9 |
+| R. Release | ⬜ Pending | 0 / 8 |
+
+## 1. Implementation steps
+
+### PL. Planning
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| PL-01 | Requirements and decisions (planning rounds 1–5, brand) | ✅ Done | 2026-12-25 | Recorded in docs 01–06 |
+| PL-02 | Planning docs 01–06 | ✅ Done | 2026-12-27 | Files exist; doc 02 v1.1 adds the mock API, docs 04 and 06 phase references updated |
+| PL-03 | Implementation plan (doc 07) | ✏️ Modified | 2026-12-27 | v1 on 2026-12-25; v2 reordered as frontend first, then backend; v2.1 adds the design stages D1–D3, each approved by the user before its frontend phase |
+| PL-04 | `CLAUDE.md` working rules | ✏️ Modified | 2026-12-27 | Created 2026-12-25; build order, mock-API rule and status-file rules added |
+| PL-05 | `PROJECT_STATUS.md` | ✅ Done | 2026-12-27 | This file |
+
+### D1. Guest screen design
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| D1-01 | Shared chrome: header, footer, language switcher, theme toggle, assistant button | ✅ Done | 2026-12-27 | Checked in the browser: header, footer, language menu, theme toggle, hold chip, assistant button |
+| D1-02 | Home | ✅ Done | 2026-12-27 | Hero, quick showtime finder, now showing, popular with reasons, coming soon |
+| D1-03 | Film list with filters, search, no-results state | ✅ Done | 2026-12-27 | Search, Filters sheet with live count, active chips, no-results state |
+| D1-04 | Film page with showtime picker | ✅ Done | 2026-12-27 | Cinema picker, 14-day date strip, times by format and version, coming-soon state, About tab |
+| D1-05 | Cinema list and cinema page | ✅ Done | 2026-12-27 | List with search, Filters and pager; cinema page with schedule, prices and screens |
+| D1-06 | Seat map: states, countdown, best available, limit, lost race, expiry, replace hold | ✅ Done | 2026-12-27 | All states and scenarios tested in the browser |
+| D1-07 | Checkout entry with sign-in / register sheet | ✅ Done | 2026-12-27 | Opens automatically at checkout for guests; blur-first validation; payment card after sign-in |
+| D1-08 | AI assistant panel with cards | ✅ Done | 2026-12-27 | Scripted replies with showtime and seat cards; "Select these seats" holds them; 10-message counter |
+| D1-09 | Phone and computer layouts, 4 languages, Arabic RTL, dark and light | ✅ Done | 2026-12-27 | Checked phone and computer, FR and AR (right to left), dark and light; all keys present in 4 languages |
+| D1-10 | Prototype published for review | ✅ Done | 2026-12-27 | Private claude.ai page: https://claude.ai/artifact/6FsCNEPGsAdMgqCtHqhVYP |
+| D1-11 | User approval | ✅ Done | 2026-12-27 | Approved by the user without changes; closes the stage |
+
+### 0. Foundations
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| 0-01 | `git init`, `.gitignore`, `.gitattributes` (LF), README | ⬜ Pending | — | |
+| 0-02 | npm workspaces (`apps/web`, `apps/api`, `packages/shared`, `packages/demo-data`) + strict TS config | ⬜ Pending | — | |
+| 0-03 | ESLint + Prettier; Vitest in each package | ⬜ Pending | — | |
+| 0-04 | Web skeleton: Vite, React, React Router (`/:lang`), Tailwind, TanStack Query, API client | ⬜ Pending | — | |
+| 0-05 | `packages/shared` contract structure (Zod, error codes, constants) | ⬜ Pending | — | |
+| 0-06 | Mock layer: MSW handler groups (`VITE_MOCK_AREAS`) + mock `RealtimeClient` | ⬜ Pending | — | |
+| 0-07 | `packages/demo-data`: cinemas, layouts, prices, films, showtime generator | ⬜ Pending | — | |
+| 0-08 | Scripts: `dev`, `lint`, `typecheck`, `test`, `test:e2e` (Playwright) | ⬜ Pending | — | |
+| 0-09 | Phase 0 "done when" checks verified | ⬜ Pending | — | |
+
+### F1. Guest workflow (frontend)
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| F1-01 | Contract + mocks: catalogue, seat map, checkouts, popular films, assistant (guest) | ⬜ Pending | — | |
+| F1-02 | Design system: tokens (dark/light), fonts, logo SVG, base components | ⬜ Pending | — | |
+| F1-03 | i18n (FR, AR, EN, DE), RTL, language switcher, theme toggle, key-check script | ⬜ Pending | — | |
+| F1-04 | Browsing pages: home, film list, film page, cinemas, showtime picker | ⬜ Pending | — | |
+| F1-05 | Seat map: live states, instant hold, 8-min countdown, limits, best available, messages | ⬜ Pending | — | |
+| F1-06 | Checkout entry: summary + sign-in/register sheet (UI) | ⬜ Pending | — | |
+| F1-07 | AI assistant panel (guest) | ⬜ Pending | — | |
+| F1-08 | Playwright tests: browse FR/AR, holds, expiry, lost race | ⬜ Pending | — | |
+| F1-09 | Phase F1 "done when" checks verified | ⬜ Pending | — | |
+
+### D2. Customer screen design
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| D2-01 | Sign-in, register, email verification, forgot and reset password | ⬜ Pending | — | |
+| D2-02 | Checkout payment and its error states | ⬜ Pending | — | |
+| D2-03 | Confirmation page with e-ticket, genres prompt, add to calendar | ⬜ Pending | — | |
+| D2-04 | My tickets, ticket page, cancellation dialog | ⬜ Pending | — | |
+| D2-05 | Account page | ⬜ Pending | — | |
+| D2-06 | Rating, screening feedback, watchlist | ⬜ Pending | — | |
+| D2-07 | Recommendations with reasons | ⬜ Pending | — | |
+| D2-08 | Signed-in assistant extras | ⬜ Pending | — | |
+| D2-09 | Phone and computer layouts, 4 languages, dark and light | ⬜ Pending | — | |
+| D2-10 | Prototype published for review | ⬜ Pending | — | |
+| D2-11 | User approval | ⬜ Pending | — | Closes the stage |
+
+### F2. Customer workflow (frontend)
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| F2-01 | Contract + mocks: auth, claim/pay, bookings, profile, engagement, recommendations, assistant | ⬜ Pending | — | |
+| F2-02 | Authentication UI: auth context, silent refresh, forms, verify/reset pages | ⬜ Pending | — | |
+| F2-03 | Checkout: claim, simulated payment, idempotency key, error handling | ⬜ Pending | — | |
+| F2-04 | Confirmation page: e-ticket QR, genres prompt, add to calendar | ⬜ Pending | — | |
+| F2-05 | My tickets, ticket page, cancellation (3-hour rule) | ⬜ Pending | — | |
+| F2-06 | Account page | ⬜ Pending | — | |
+| F2-07 | Ratings, watchlist, screening-feedback forms | ⬜ Pending | — | |
+| F2-08 | Recommendations UI with reasons | ⬜ Pending | — | |
+| F2-09 | Signed-in assistant extras | ⬜ Pending | — | |
+| F2-10 | Playwright journey: guest → register at checkout → pay → ticket → cancel | ⬜ Pending | — | |
+| F2-11 | Phase F2 "done when" checks verified | ⬜ Pending | — | |
+
+### D3. Admin panel screen design
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| D3-01 | Back-office shell and menus by role | ⬜ Pending | — | |
+| D3-02 | Dashboard and reports | ⬜ Pending | — | |
+| D3-03 | Cinemas, screens, seat layout editor, price lists | ⬜ Pending | — | |
+| D3-04 | Films and TMDB import | ⬜ Pending | — | |
+| D3-05 | Showtime planner | ⬜ Pending | — | |
+| D3-06 | Bookings, staff, feedback inbox, audit log | ⬜ Pending | — | |
+| D3-07 | Door-staff scanner and results | ⬜ Pending | — | |
+| D3-08 | Layouts, 4 languages, dark and light | ⬜ Pending | — | |
+| D3-09 | Prototype published for review | ⬜ Pending | — | |
+| D3-10 | User approval | ⬜ Pending | — | Closes the stage |
+
+### F3. Admin panel (frontend)
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| F3-01 | Contract + mocks: admin endpoints, check-in, role sessions | ⬜ Pending | — | |
+| F3-02 | Shell: sidebar, cinema switcher, menus by role | ⬜ Pending | — | |
+| F3-03 | Dashboard and reports (charts, filters, CSV) | ⬜ Pending | — | |
+| F3-04 | Cinemas, screens, seat layout editor, price lists | ⬜ Pending | — | |
+| F3-05 | Films + TMDB import screen | ⬜ Pending | — | |
+| F3-06 | Showtime planner (timeline, bulk, cancel, block seats, overlap errors) | ⬜ Pending | — | |
+| F3-07 | Bookings, staff and invitations, feedback inbox, audit log | ⬜ Pending | — | |
+| F3-08 | Door-staff scanner | ⬜ Pending | — | |
+| F3-09 | Playwright tests: manager scope, overlap, layout save, scan results | ⬜ Pending | — | |
+| F3-10 | Phase F3 "done when" checks verified | ⬜ Pending | — | |
+
+### B1. Database design (backend)
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| B1-01 | Docker Compose (PostgreSQL, Mailpit) + `.env.example` with placeholders | ⬜ Pending | — | |
+| B1-02 | API skeleton: Express 5, env validation, logging, error format, `/api/health` | ⬜ Pending | — | |
+| B1-03 | Drizzle schema for all tables (doc 03) | ⬜ Pending | — | |
+| B1-04 | Custom SQL migrations: extensions, overlap constraint, checks, partial indexes | ⬜ Pending | — | |
+| B1-05 | Showtime seat-inventory helper | ⬜ Pending | — | |
+| B1-06 | Seed from `packages/demo-data` + staff, customers, activity | ⬜ Pending | — | |
+| B1-07 | `db:migrate`, `db:seed`, `db:reset`; test database | ⬜ Pending | — | |
+| B1-08 | Phase B1 "done when" checks verified | ⬜ Pending | — | |
+
+### B2. Guest (backend)
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| B2-01 | Catalogue endpoints | ⬜ Pending | — | |
+| B2-02 | Signed guest cookie `sc_gid` | ⬜ Pending | — | |
+| B2-03 | Seat map endpoint + `checkouts` module (doc 04) | ⬜ Pending | — | |
+| B2-04 | Hold sweeper + Socket.IO rooms, events after commit | ⬜ Pending | — | |
+| B2-05 | Best-seat algorithm + "Popular this week" | ⬜ Pending | — | |
+| B2-06 | Assistant API (guest): tools, cards, limits, fake-client tests | ⬜ Pending | — | |
+| B2-07 | Rate limits on holds and assistant | ⬜ Pending | — | |
+| B2-08 | Concurrency tests 1–5, 12, 13 | ⬜ Pending | — | Required before B2 is done |
+| B2-09 | Guest mocks off; F1 Playwright tests on the real API | ⬜ Pending | — | |
+| B2-10 | Phase B2 "done when" checks verified | ⬜ Pending | — | |
+
+### B3. Customer (backend)
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| B3-01 | Auth API: register, sign in, refresh rotation, sign out, verify, reset | ⬜ Pending | — | |
+| B3-02 | pg-boss, `send-email` job, React Email templates (4 languages) | ⬜ Pending | — | |
+| B3-03 | Claim, pricing, payment, bookings, QR, ticket email, `.ics` | ⬜ Pending | — | |
+| B3-04 | Cancellation + refund; email-verification rule (BR-11) | ⬜ Pending | — | |
+| B3-05 | `/me`, genres, ratings, watchlist, feedback, `showtime-ended` job | ⬜ Pending | — | |
+| B3-06 | Recommendation engine (scoring, reasons, cache) | ⬜ Pending | — | |
+| B3-07 | Customer assistant tools | ⬜ Pending | — | |
+| B3-08 | Concurrency tests 6, 7, 9, 10; ownership and token tests | ⬜ Pending | — | |
+| B3-09 | Customer mocks off; F2 Playwright tests on the real API | ⬜ Pending | — | |
+| B3-10 | Phase B3 "done when" checks verified | ⬜ Pending | — | |
+
+### B4. Admin panel (backend)
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| B4-01 | `requireRole`, cinema scope, audit-log writes | ⬜ Pending | — | |
+| B4-02 | Cinemas, screens, layout versions, prices | ⬜ Pending | — | |
+| B4-03 | Films + TMDB import | ⬜ Pending | — | Needs `TMDB_API_KEY` to test the real import |
+| B4-04 | Showtimes: create, bulk, cancel (+ job), block seats | ⬜ Pending | — | |
+| B4-05 | Admin bookings, staff invitations, feedback, audit log | ⬜ Pending | — | |
+| B4-06 | Reports + CSV export | ⬜ Pending | — | |
+| B4-07 | Check-in endpoints + concurrency test 8 | ⬜ Pending | — | |
+| B4-08 | Admin mocks off; F3 Playwright tests on the real API | ⬜ Pending | — | |
+| B4-09 | Phase B4 "done when" checks verified | ⬜ Pending | — | |
+
+### R. Release
+
+| ID | Task | Status | Last Updated | Notes |
+|---|---|---|---|---|
+| R-01 | Dockerfiles, `docker compose --profile app up`, CSP | ⬜ Pending | — | |
+| R-02 | Mocks off by default | ⬜ Pending | — | |
+| R-03 | Accessibility pass | ⬜ Pending | — | |
+| R-04 | Performance pass | ⬜ Pending | — | |
+| R-05 | Security review + dependency audit | ⬜ Pending | — | |
+| R-06 | Assistant evaluation in 4 languages | ⬜ Pending | — | Needs the user's `AI_MODEL`, `AI_BASE_URL`, `AI_API_KEY` |
+| R-07 | Full end-to-end suite, README, demo script | ⬜ Pending | — | |
+| R-08 | Phase R "done when" checks verified | ⬜ Pending | — | |
+
+## 2. Changelog
+
+Newest first.
+
+| Date | What changed | Why | Files |
+|---|---|---|---|
+| 2026-12-27 | Stage D1 closed: the user approved the guest-screens prototype without changes | It's now the visual reference for phase F1 | `PROJECT_STATUS.md`, `design/README.md` |
+| 2026-12-27 | Built the D1 guest-screens clickable prototype (review bar with screens and scenarios) and a local preview server; saved it as a private claude.ai page | Stage D1: the user approves the guest screens before F1 is built | `design/d1-guest/*`, `design/serve.js`, `design/README.md`, `.claude/launch.json` |
+| 2026-12-27 | Added the screen-design stages D1, D2 and D3 before each frontend phase | The user asked to design and approve each workflow's screens before they're built | `docs/07-implementation-plan.md`, `PROJECT_STATUS.md`, `CLAUDE.md` |
+| 2026-12-27 | Created this status file; added its rules to `CLAUDE.md` | A single source of truth for progress, kept up to date every session | `PROJECT_STATUS.md`, `CLAUDE.md` |
+| 2026-12-27 | Reordered the implementation plan: phase 0 → frontend (F1–F3) → backend (B1–B4) → release; added the MSW mock API, shared contract and `packages/demo-data` | The user asked for frontend first, then backend, each in guest → customer → admin order | `docs/07-implementation-plan.md`, `docs/02-architecture.md`, `docs/04-booking-and-seat-holds.md`, `docs/06-design-system.md`, `CLAUDE.md` |
+| 2026-12-25 | Wrote the planning documents and project rules | Planning rounds finished; requirements, architecture and design agreed | `docs/01`–`docs/07`, `CLAUDE.md` |
+
+## 3. Session summaries
+
+### Session 3 (2026-12-27)
+
+- **Work completed:**
+  - added the design stages D1–D3 to doc 07, `CLAUDE.md` and this file
+  - built the D1 guest-screens prototype in plain HTML, CSS and JavaScript (`design/d1-guest/`)
+  - checked every screen in the browser with no script errors; tested holds, best available, lost race, expiry, replace hold, sign-in, assistant cards, Arabic right to left, light theme and phone size
+  - saved it as a private claude.ai page for review
+- **Key decisions:**
+  - prototypes are plain HTML pages in `design/<stage>/`, not the Design canvas type, so they stay in the repo and can be fully clickable
+  - demo showtimes and seat maps are generated from a fixed seed, so every visit shows the same data
+  - the assistant button is hidden on the phone seat map (Best available covers seat help there)
+  - when no IMAX show is left this weekend, the assistant offers next weekend
+- **Open issues:**
+  - the prototype keeps holds only in memory; reloading the page clears them
+  - the defaults marked `*` in doc 01 still haven't been reviewed by the user
+- **Next steps:** the user reviews D1 and asks for changes or approves it; then phase 0 and F1.
+- **Update (end of session):** the user approved D1 without changes. Next: phase 0, once the user says to start.
+
+### Session 2 (2026-12-27)
+
+- **Work completed:** reordered the implementation plan; updated docs 02, 04 and 06 and `CLAUDE.md` to match; created this status file and added its rules to `CLAUDE.md`.
+- **Key decisions:**
+  - frontend is built first, against an MSW mock API that follows the shared Zod contract
+  - each backend phase switches its screens to the real API
+  - the door-staff scanner belongs to the admin panel phases
+  - a final release phase is kept
+- **Open issues:**
+  - the seat-race tests now run only in phase B2
+  - the defaults marked `*` in doc 01 haven't been reviewed by the user yet
+- **Next steps:** the user approves starting phase 0.
+
+### Session 1 (2026-12-25)
+
+- **Work completed:** five planning rounds (product, booking flow, admin and smart features, architecture, design); brand proposal; docs 01–07 and `CLAUDE.md` written.
+- **Key decisions:**
+  - cinema chain with Tunisian demo cinemas and American films
+  - guests browse and hold seats, with JWT sign-in only at payment
+  - 8-minute seat holds enforced in PostgreSQL
+  - simulated payment
+  - 4 languages with Arabic right-to-left
+  - Crimson velvet design
+  - AI assistant through the OpenAI library with placeholder settings
+- **Open issues:**
+  - `AI_MODEL`, `AI_BASE_URL` and `AI_API_KEY` are still placeholders for the user to fill in
+  - `TMDB_API_KEY` is optional
+- **Next steps:** the user reviews the docs.

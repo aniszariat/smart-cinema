@@ -1,0 +1,207 @@
+# Smart Cinema: Design system
+
+Status: agreed during planning (2026-12-25) · Version 1.0 · Direction: **Crimson velvet**
+
+## 1. Principles
+
+- **Cinematic:** deep charcoal surfaces and a curtain-red accent. The films' own posters and backdrops bring the colour.
+- **Content first:** large posters and backdrops; the interface stays calm around them.
+- **One accent:** red marks the main action on each screen and nothing else competes with it.
+- **Fast and clear booking:** every step shows where the customer is, what they've chosen and what it costs.
+- **Made for everyone:** 4 languages, right-to-left Arabic, WCAG 2.2 AA, phone-first.
+
+## 2. Brand
+
+- **Name:** Smart Cinema.
+- **Logo mark:** a crimson rounded square with a white play triangle and a small gold four-point spark in the top-right corner. The play button stands for cinema; the spark stands for the smart features.
+- **Wordmark:** "Smart Cinema" in IBM Plex Sans Condensed Medium. "Smart" is in the text colour and "Cinema" in crimson.
+- **Versions:** dark background (default) and light background. The light version uses the deeper button red for the mark.
+- **Usage:**
+  - minimum size 24 px for the mark
+  - clear space around the logo equal to a quarter of the mark's width
+  - the favicon is the mark alone
+- The SVG logo files are produced in phase F1.
+
+## 3. Colour tokens
+
+All colours are CSS variables, switched by `data-theme="dark"` (default) or `data-theme="light"` on `<html>`.
+
+| Token | Dark | Light | Used for |
+|---|---|---|---|
+| `--color-bg` | `#140F12` | `#FBF8F8` | Page background |
+| `--color-surface` | `#22191D` | `#FFFFFF` | Cards, panels |
+| `--color-surface-raised` | `#2C2126` | `#FFFFFF` + soft shadow | Sheets, menus, dialogs |
+| `--color-border` | `#3A2B31` | `#EADFE1` | Borders and dividers |
+| `--color-text` | `#F7F2F3` | `#1C1417` | Main text |
+| `--color-text-muted` | `#AC9DA3` | `#6E5F64` | Secondary text |
+| `--color-brand` | `#E23A46` | `#E23A46` | Logo, highlights, large decorative text |
+| `--color-primary` | `#C8202E` | `#C8202E` | Filled buttons (white text) |
+| `--color-primary-hover` | `#DB2F3D` | `#A91A26` | Button hover |
+| `--color-link` | `#F26B74` | `#B01E2B` | Links and red text |
+| `--color-gold` | `#F2B84B` | `#B7791F` | Star ratings and small highlights (icons and large numbers only) |
+| `--color-success` | `#4CC38A` | `#1E7F4F` | Valid ticket, confirmations |
+| `--color-warning` | `#F5A524` | `#9A5B00` | Timer warnings, "almost full" |
+| `--color-danger` | `#FF7A7A` | `#B42318` | Errors; always shown with an icon and text, so it's never confused with the brand red |
+| `--color-focus` | `#F26B74` | `#B01E2B` | Focus ring |
+
+**Why two reds:** white text on the bright crimson `#E23A46` isn't quite readable enough for small text, so filled buttons use the deeper `#C8202E` (contrast above 5:1). Red text on dark backgrounds uses the lighter `#F26B74` for the same reason.
+
+### Seat colours
+
+| Token | Dark | Light | Seat state | Extra cue (never colour alone) |
+|---|---|---|---|---|
+| `--seat-available` | outline `#AC9DA3` | outline `#8A7A80` | Free | Empty seat shape |
+| `--seat-selected` | `#C8202E` | `#C8202E` | Selected by you | Check mark |
+| `--seat-held` | `#6B2A30` | `#F3C9CD` | Held by someone else | Small lock icon |
+| `--seat-booked` | `#3A2D32` | `#DDD3D6` | Booked | Filled, not clickable |
+| `--seat-blocked` | `#3A2D32` | `#DDD3D6` | Blocked by the cinema | Small cross icon |
+
+A couple seat is drawn as one wide seat (two units joined), with the same state colours.
+
+## 4. Typography
+
+| Use | Latin (FR, EN, DE) | Arabic |
+|---|---|---|
+| Headings | IBM Plex Sans Condensed | IBM Plex Sans Arabic |
+| Text and interface | IBM Plex Sans | IBM Plex Sans Arabic |
+
+All three are free, open-licence fonts. They're **self-hosted** through `@fontsource` packages, with no requests to Google at runtime, which is faster and more private.
+
+| Level | Size / line height | Weight | Font |
+|---|---|---|---|
+| Display (hero titles) | 40 / 44 | 600 | Condensed |
+| H1 | 32 / 40 | 600 | Condensed |
+| H2 | 24 / 32 | 500 | Condensed |
+| H3 | 20 / 28 | 600 | Sans |
+| Body | 16 / 24 | 400 | Sans |
+| Small | 14 / 20 | 400 | Sans |
+| Caption | 12 / 16 | 400 | Sans |
+
+- Arabic uses IBM Plex Sans Arabic at every level (there's no condensed Arabic) with about 10% more line height.
+- Prices, times and the countdown use tabular figures (`font-variant-numeric: tabular-nums`) so digits don't jump.
+- Text blocks are at most about 70 characters wide.
+
+## 5. Layout and spacing
+
+- **Base unit:** 4 px. Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64.
+- **Breakpoints:** 360 (smallest supported), 640, 768, 1024, 1280. Content is at most 1280 px wide.
+- **Corner radius:** 8 px for controls, 12 px for cards, 16 px for sheets and dialogs, fully round for chips and pills.
+- **Depth:** in dark mode, lighter surfaces plus borders; in light mode, borders plus a soft shadow on raised elements.
+- **Touch targets:** at least 44 × 44 px. Seats can be smaller on the overview, but the map zooms so they're comfortable to tap.
+
+## 6. Motion
+
+- **Durations:** 120 ms (small feedback), 200 ms (standard), 320 ms (sheets and panels).
+- **Easing:** `cubic-bezier(0.2, 0, 0, 1)` (fast start, gentle stop).
+- Only `transform` and `opacity` are animated.
+- **Moments:**
+  - picking a seat gives a quick scale pulse
+  - other people's seat changes fade in
+  - sheets slide up on phones
+  - the countdown turns to the warning colour at 2:00
+- With `prefers-reduced-motion`, there's no scaling or sliding, only instant changes or simple fades.
+
+## 7. Languages and right-to-left
+
+- **Language and direction:** `<html lang="…" dir="…">` follows the URL language (`/fr`, `/ar`, `/en`, `/de`).
+- **Logical CSS only:** `margin-inline-start` rather than `margin-left`; Tailwind's `ms-*`, `pe-*`, `start-*`, `end-*` utilities.
+- **Icons:** arrows and chevrons are mirrored in Arabic. The play icon, logos, QR codes and media controls are never mirrored.
+- **The seat map always stays left-to-right** (`dir="ltr"` on the map), because it shows the real room as seen from the screen. Row labels and legends around it follow the language.
+- **Dates and times:** `Intl.DateTimeFormat` in the Africa/Tunis time zone, 24-hour clock, Latin digits in every language (`numberingSystem: 'latn'` for Arabic).
+- **Prices:** one helper, `formatPrice`, used everywhere (TND, no decimals, Latin digits).
+- **Long words:** German text runs about 30% longer, so buttons and chips size to their content and wrap cleanly.
+- **Plurals:** i18next plural rules handle each language, including Arabic's six plural forms.
+- **Checks:** a script checks that all 4 translation files have the same keys.
+
+## 8. Components
+
+Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, popovers, tabs, tooltips):
+
+| Group | Components |
+|---|---|
+| Actions | Button (primary, secondary, ghost, danger), IconButton (always with a tooltip and an accessible label) |
+| Forms | TextField and Select (always with a visible label), Checkbox, RadioGroup, PasswordField, inline field errors |
+| Selection | DateStrip (14 days), TimeChip (time + format + version), Chip, SegmentedControl |
+| Display | FilmPoster card, Badge (format, version, age rating), RatingStars, Avatar, Skeleton, EmptyState |
+| Feedback | Toast, inline Alert, CountdownTimer |
+| Overlays | Sheet (phones), Dialog, Popover, Menu, Tooltip |
+| Booking | SeatMap, SeatLegend, BookingSummary, QRTicket |
+| Navigation | Header, LanguageSwitcher, ThemeToggle, Tabs, admin Sidebar |
+| Back office | DataTable (sorting, filters, pagination), StatCard, chart wrappers, LayoutEditor, ShowtimeTimeline |
+| Assistant | AssistantButton, AssistantPanel, message bubbles, assistant cards |
+
+## 9. Key screens
+
+### Customer (designed for phones first)
+
+- **Home:**
+  - header with the logo, language switcher and account
+  - the featured film's backdrop with "Book now"
+  - a cinema and date picker
+  - "Now showing" grid (2 columns on phones, 4–6 on computers)
+  - "Recommended for you" row with the reason under each poster
+  - "Coming soon" row
+  - the assistant button
+- **Film page:**
+  - backdrop and poster, title, badges, rating, synopsis
+  - a cast row with photos, and the trailer in a dialog
+  - showtimes: cinema picker (last choice remembered), date strip, time chips grouped by format and version
+- **Seat map:**
+  - film, cinema and time at the top, then a curved screen line and the seat grid (pinch to zoom on phones) with its legend
+  - a "Best available" button with a party-size picker
+  - a sticky bottom bar: countdown, chosen seats ("F7, F8"), total, and a "Continue" button
+- **Checkout:**
+  - a summary card and the countdown
+  - the sign-in / register sheet when needed
+  - a payment card marked "Simulated payment, no card needed" with a "Pay 24 TND" button
+- **Ticket:**
+  - a large QR code on a white tile, even in dark mode, so scanners read it easily, with a "turn up your brightness" hint
+  - the booking reference and details, and "Add to calendar"
+  - "Cancel booking" with the rule spelled out ("Free cancellation until 18:15")
+- **My tickets:** "Upcoming" and "Past" tabs. Past bookings show "Rate the film" and "How was the screening?".
+- **Account:** profile, language, theme, favourite genres, password, delete account.
+- **Assistant panel:** see [05-smart-features.md](05-smart-features.md#b1-the-experience).
+
+### Door staff (phones)
+
+- A full-screen camera view with a large result screen after each scan:
+  - green with a check mark for valid
+  - amber for already used
+  - red with a cross for every other problem
+- Each result has a clear title, short details, and a vibration.
+- A field to type a booking reference by hand.
+
+### Back office (computers first, still usable on tablets)
+
+- **Layout:** a sidebar that can collapse, and a top bar with a cinema switcher (super admin) or a fixed cinema name (manager).
+- **Dashboard:**
+  - stat cards: revenue today and this week, tickets, average occupancy, screening feedback score
+  - charts: revenue by cinema, top films, occupancy per showtime, popular formats
+- **Lists:** data tables with filters, search and CSV export.
+- **Seat layout editor:**
+  - a grid canvas with tools: standard seat, couple seat, eraser, row label
+  - a live seat count and capacity, and a customer-view preview
+  - "Save as new version"
+- **Showtime planner:**
+  - a timeline per screen for one day, with each show's cleaning time drawn as a hatched block
+  - a create form with bulk repeat
+  - when there's a conflict, the message names the clashing showtime
+
+## 10. Voice and wording
+
+- Friendly, short and clear. Buttons start with a verb: "Choose seats", "Pay 24 TND", "Cancel booking", "Add to calendar".
+- **Errors** say what happened and what to do next, without blaming: "Someone just took F7. Pick another seat."
+- **Empty states** invite action: "No tickets yet. Find a film for tonight."
+- No "Submit" or "OK" buttons, and no exclamation marks in system messages.
+
+## 11. Accessibility checklist
+
+- Contrast meets WCAG 2.2 AA in both themes.
+- Seat state is never shown by colour alone (icons, patterns, labels).
+- **Seat map keyboard use:** arrow keys move between seats; Space or Enter picks a seat. Each seat has a label such as "Row F, seat 7, standard, 14 TND, free".
+- The countdown announces the 2-minute and 1-minute warnings through a polite live region.
+- Visible focus ring everywhere (2 px, `--color-focus`, offset 2 px).
+- Dialogs and sheets trap focus and return it when closed; Escape closes them.
+- Every form field has a visible label; errors are linked to their fields.
+- Images have text alternatives; decorative images are hidden from screen readers.
+- Tested with a keyboard only and with a screen reader on the main journey.

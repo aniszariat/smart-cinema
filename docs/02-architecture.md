@@ -1,0 +1,427 @@
+# Smart Cinema: Architecture
+
+Status: agreed during planning (2026-12-25) · Version 1.1 (2026-12-27): mock API added for the frontend-first build
+
+## 1. Overview
+
+Smart Cinema is a **modular monolith**: one API server, made of modules with clear boundaries, plus a React single-page app. This is the simplest setup to run, test and reason about, and modules can be split into services later if needed.
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    WEB["React app<br/>Vite + TypeScript"]
+  end
+  subgraph API["API server: Node.js + Express"]
+    REST["REST API<br/>/api"]
+    RT["Socket.IO<br/>live seat maps"]
+    SWEEP["Hold sweeper<br/>every 5 s"]
+    JOBS["Job workers<br/>pg-boss"]
+    AI["Assistant service"]
+  end
+  DB[("PostgreSQL")]
+  MAIL["Mailpit locally<br/>SMTP later"]
+  LLM["OpenAI-compatible<br/>AI API"]
+  TMDB["TMDB API<br/>film import"]
+
+  WEB -->|JSON over HTTP| REST
+  WEB <-->|WebSocket| RT
+  REST --> DB
+  REST -.->|events after commit| RT
+  SWEEP --> DB
+  SWEEP -.-> RT
+  JOBS --> DB
+  JOBS --> MAIL
+  REST --> AI
+  AI --> LLM
+  AI --> DB
+  REST --> TMDB
+```
+
+## 2. Technology choices
+
+| Concern | Choice | Notes |
+|---|---|---|
+| Runtime | Node.js 24 LTS | Installed on the dev machine (v24.20) |
+| Language | TypeScript, strict mode | Backend, frontend and shared package |
+| Repository | npm workspaces | No extra tooling needed |
+| HTTP API | Express 5 | Async errors handled natively |
+| Validation | Zod | Schemas shared by API and web app |
+| Database | PostgreSQL 17 or newer | Exact image version pinned in phase B1 |
+| Database access | Drizzle ORM + drizzle-kit migrations, node-postgres driver | Close to SQL; custom SQL migrations for constraints Drizzle can't express |
+| Real-time | Socket.IO | Rooms per showtime, automatic reconnection |
+| Background jobs | pg-boss | Job queue stored in PostgreSQL: no extra server |
+| Authentication | JWT access tokens + rotating refresh tokens; argon2id password hashing | See section 5 |
+| Email | Nodemailer + React Email templates; Mailpit locally | SMTP settings are placeholders for production |
+| QR codes | `qrcode` package | PNG for emails, SVG in the app |
+| AI assistant | `openai` npm package, Chat Completions API with function calling | Model, base URL and API key are placeholders |
+| Logging | pino | JSON logs with request IDs |
+| Security middleware | helmet, cors, express-rate-limit, cookie-parser | |
+| Web app | React 19 + Vite | |
+| Routing | React Router | Language prefix in the URL |
+| Server data | TanStack Query | Caching, refetching, loading states |
+| Forms | React Hook Form + Zod | Same schemas as the API |
+| Styling | Tailwind CSS with design tokens as CSS variables | Logical utilities (`ms-`, `pe-`, `start-`) for right-to-left |
+| Accessible primitives | Radix UI | Dialogs, menus, tooltips, tabs |
+| Translations | i18next + react-i18next | French, Arabic, English, German |
+| Charts | Recharts | Back-office reports |
+| QR scanning | A camera QR library (chosen in phase F3) | Door staff scanner |
+| Mock API (frontend-first) | MSW (Mock Service Worker) + a mock live-update client | Used while the frontend is built before the backend (section 8.3) |
+| Tests | Vitest, Supertest, Playwright | See section 10 |
+| Code quality | ESLint + Prettier | |
+| Local infrastructure | Docker Compose | PostgreSQL, Mailpit, and optionally the whole app |
+
+Exact library versions are pinned when the project is set up (phase 0), using the latest stable releases at that time.
+
+## 3. Repository layout
+
+```
+smart_cinema/
+├── apps/
+│   ├── api/                      Express API
+│   │   ├── src/
+│   │   │   ├── config/           Environment loading and validation
+│   │   │   ├── db/               Drizzle schema, migrations, seed
+│   │   │   ├── modules/          One folder per business module (see 4.1)
+│   │   │   │   └── <module>/     routes.ts, service.ts, queries.ts, schemas.ts, *.test.ts
+│   │   │   ├── realtime/         Socket.IO server, rooms, event broadcasting
+│   │   │   ├── jobs/             pg-boss setup and job handlers
+│   │   │   ├── mail/             Email templates (4 languages) and sender
+│   │   │   ├── lib/              Errors, logger, auth middleware, permissions, time helpers
+│   │   │   ├── app.ts            Express app (no listening; used by tests)
+│   │   │   └── server.ts         Starts HTTP, Socket.IO, sweeper and job workers
+│   │   └── test/                 Integration and concurrency tests, test helpers
+│   └── web/                      React app
+│       ├── public/
+│       └── src/
+│           ├── app/              Router, providers, layouts
+│           ├── features/         browse, film, showtimes, seats, checkout, tickets,
+│           │                     account, assistant, staff, admin/*
+│           ├── components/       Design-system components (buttons, sheets, seat map…)
+│           ├── lib/              API client, auth, realtime client, formatting helpers
+│           ├── mocks/            MSW handlers and mock realtime client (development and tests only)
+│           ├── i18n/             fr, ar, en, de translation files
+│           └── styles/           Design tokens and global styles
+├── packages/
+│   ├── shared/                   API contract: Zod schemas, API types, enums, error codes, constants
+│   └── demo-data/                Demo cinemas, layouts, films, prices, showtime generator
+│                                 (used by the mock API, then by the database seed)
+├── docs/                         These documents
+├── docker-compose.yml
+├── .env.example                  Every setting, with placeholders
+└── CLAUDE.md                     Working rules for Claude Code
+```
+
+## 4. Backend design
+
+### 4.1 Modules
+
+| Module | Responsibility |
+|---|---|
+| `auth` | Register, sign in, refresh, sign out, email verification, password reset, guest identity |
+| `users` | Profile, favourite genres, staff accounts and invitations |
+| `cinemas` | Cinemas, screens, seat layouts and versions |
+| `films` | Films, translations, genres, people, credits, TMDB import |
+| `pricing` | Cinema price lists, price calculation |
+| `showtimes` | Scheduling, overlap rules, seat inventory creation, cancellation, seat blocking |
+| `checkouts` | Seat holds, timers, guest-to-customer claim (the concurrency core: [04-booking-and-seat-holds.md](04-booking-and-seat-holds.md)) |
+| `payments` | `PaymentProvider` interface and the simulated provider |
+| `bookings` | Booking creation, tickets, QR codes, cancellation and refunds |
+| `checkin` | Door staff scanning and lookup |
+| `engagement` | Ratings, watchlist, screening feedback |
+| `recommendations` | Scoring and reasons ([05-smart-features.md](05-smart-features.md)) |
+| `assistant` | AI chat, tool calling, usage limits |
+| `reports` | Dashboard figures and CSV export |
+| `audit` | Audit log of back-office changes |
+
+### 4.2 Layers
+
+Each request goes through the same layers:
+
+1. **Route:** checks authentication and role, validates input with Zod, calls one service function.
+2. **Service:** applies business rules and opens database transactions. It never touches `req` or `res`.
+3. **Queries:** Drizzle queries and raw SQL where needed (row locks).
+
+Services publish **domain events** (for example `seats.changed`, `booking.confirmed`) that are sent only **after the transaction commits**, so a rolled-back change is never broadcast or emailed.
+
+### 4.3 Error format
+
+Every error uses the same JSON shape with a stable code, which the web app translates:
+
+```json
+{
+  "error": {
+    "code": "SEAT_UNAVAILABLE",
+    "message": "One or more seats are no longer available.",
+    "details": { "seatIds": ["…"] }
+  }
+}
+```
+
+| HTTP status | Used for |
+|---|---|
+| 400 | Invalid input (`VALIDATION_FAILED`, `SEAT_LIMIT_REACHED`) |
+| 401 | Not signed in, or the token expired |
+| 402 | Simulated payment declined (`PAYMENT_DECLINED`) |
+| 403 | Signed in but not allowed (`EMAIL_NOT_VERIFIED`, wrong role) |
+| 404 | Not found, including resources of another cinema (so nothing leaks) |
+| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED` |
+| 429 | Rate limit or assistant limit reached |
+
+### 4.4 Configuration
+
+All settings come from environment variables, validated with Zod at startup. The server refuses to start if a required value is missing or invalid. `.env.example` lists every variable with a placeholder.
+
+| Variable | Example / default | Purpose |
+|---|---|---|
+| `DATABASE_URL` | `postgres://smart:smart@localhost:5432/smart_cinema` | Database connection |
+| `PORT` | `3000` | API port |
+| `WEB_ORIGIN` | `http://localhost:5173` | Allowed origin for CORS and links in emails |
+| `JWT_ACCESS_SECRET` | *(long random string)* | Signs access tokens |
+| `JWT_ACCESS_TTL` | `15m` | Access token lifetime |
+| `REFRESH_TOKEN_TTL_DAYS` | `30` | Refresh token lifetime |
+| `COOKIE_SECRET` | *(long random string)* | Signs the guest cookie |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | `localhost`, `1025` (Mailpit) | Email server |
+| `MAIL_FROM` | `Smart Cinema <tickets@smartcinema.local>` | Sender address |
+| `AI_BASE_URL` | `<AI_BASE_URL>` | **Placeholder.** OpenAI-compatible endpoint |
+| `AI_API_KEY` | `<AI_API_KEY>` | **Placeholder.** API key |
+| `AI_MODEL` | `<AI_MODEL>` | **Placeholder.** Model name; must support function calling |
+| `AI_GUEST_DAILY_LIMIT` | `10` | Assistant messages per guest per day |
+| `AI_CUSTOMER_DAILY_LIMIT` | `50` | Assistant messages per customer per day |
+| `TMDB_API_KEY` | `<TMDB_API_KEY>` | **Placeholder.** Film import (optional) |
+| `HOLD_MINUTES` | `8` | Seat hold duration (only lowered in tests) |
+| `PAYMENT_SIMULATE_FAILURES` | `false` | Shows the "simulate a declined payment" option |
+
+If the three `AI_*` values aren't filled in, the assistant is turned off and its button is hidden. If `TMDB_API_KEY` is empty, the import button is hidden.
+
+### 4.5 Time and money
+
+- **Time:** stored as `timestamptz` (UTC) in PostgreSQL and sent as ISO 8601 strings with an offset. The web app displays times in **Africa/Tunis** with a 24-hour clock. Words like "tonight" are worked out in Africa/Tunis. Seat-hold timing uses the database clock (`now()`) only, never the app server's clock.
+- **Money:** whole Tunisian dinars stored as `integer` columns named `*_tnd`. No floats anywhere. The server always calculates prices and totals itself; amounts sent by the browser are only used for the "price changed" check.
+
+## 5. Authentication and authorization
+
+### 5.1 Tokens (JWT)
+
+```mermaid
+sequenceDiagram
+  participant W as Web app
+  participant A as API
+  W->>A: POST /api/auth/login (email, password)
+  A-->>W: access token (JSON body) + refresh token (httpOnly cookie)
+  W->>A: API calls with header Authorization: Bearer (access token)
+  Note over W,A: 15 minutes later the access token expires
+  W->>A: POST /api/auth/refresh (cookie sent automatically)
+  A-->>W: new access token + new refresh token (old one revoked)
+```
+
+- **Access token:** a JWT signed with HS256, valid for 15 minutes. Claims: `sub` (user ID), `role`, `cinemaId` (staff and managers only). The web app keeps it **in memory only**, not in `localStorage`, so a malicious script can't easily steal it.
+- **Refresh token:** a random 256-bit value in an `httpOnly`, `SameSite=Lax` cookie (also `Secure` in production), limited to the `/api/auth` path.
+  - The database stores only its SHA-256 hash.
+  - It's **replaced on every use**. If an old token is used again, the whole token family is revoked, because that signals theft.
+  - It's valid for 30 days.
+- **Page reload:** the app calls `POST /api/auth/refresh` to get a new access token if the cookie exists, so customers stay signed in.
+- **Sign out:** revokes the token family and clears the cookie.
+- **CSRF protection:** the refresh and sign-out endpoints accept only requests with the custom header `X-Requested-With: smart-cinema`, on top of `SameSite=Lax`. Every other endpoint uses the `Authorization` header, which browsers never send automatically.
+
+### 5.2 Guest identity
+
+Guests need an identity to hold seats and to count assistant messages. On the first request that needs one, the API sets a signed `httpOnly` cookie, `sc_gid`, containing a random UUID valid for 30 days. It isn't an account; it only links a guest to their checkout. At checkout, after sign-in, the checkout is moved to the customer's account (details in [04-booking-and-seat-holds.md](04-booking-and-seat-holds.md#8-from-guest-to-customer-at-checkout)).
+
+### 5.3 Roles and cinema scope
+
+- `requireAuth` and `requireRole(...)` middleware protect routes.
+- For **cinema managers and door staff**, every back-office query is filtered by their `cinemaId`. Asking for another cinema's data returns 404.
+- Customers can only read and change their own bookings, ratings, watchlist and feedback. Each service checks ownership.
+- Permission rules have their own integration tests.
+
+### 5.4 Passwords and sign-in
+
+- argon2id hashing (with bcrypt as a fallback if the native module gives trouble on Windows).
+- Minimum 8 characters.
+- Rate limits on sign-in per IP address and per email.
+- One message for every sign-in failure ("Email or password is incorrect"), so attackers can't tell which emails have accounts.
+
+## 6. API overview
+
+All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
+
+### Catalogue (public)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/cinemas`, `/cinemas/:slug` | Cinemas and their screens |
+| GET | `/genres` | Genres (translated) |
+| GET | `/films?status=&genre=&cinema=&date=&format=&q=` | Film list with filters and search |
+| GET | `/films/:slug` | Film details, credits, rating |
+| GET | `/films/:slug/showtimes?cinema=&date=` | Showtimes for a film |
+| GET | `/showtimes/:id` | One showtime with prices |
+| GET | `/showtimes/:id/seats` | Seat map with states as seen by the requester |
+| GET | `/recommendations` | Personal when signed in, popular otherwise |
+
+### Authentication and account
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | Account and session |
+| POST | `/auth/verify-email`, `/auth/resend-verification` | Email verification |
+| POST | `/auth/forgot-password`, `/auth/reset-password` | Password reset |
+| GET, PATCH, DELETE | `/me` | Profile; delete account |
+| PUT | `/me/genres` | Favourite genres |
+| POST | `/me/password` | Change password |
+
+### Checkout and bookings
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/checkouts` | Visitor | Create a checkout and hold the first seats (starts the 8 minutes) |
+| GET | `/checkouts/current` | Visitor | The visitor's active checkout, if any |
+| POST | `/checkouts/:id/seats` | Visitor | Hold more seats |
+| DELETE | `/checkouts/:id/seats/:seatId` | Visitor | Release one seat |
+| DELETE | `/checkouts/:id` | Visitor | Release everything |
+| POST | `/checkouts/:id/release` | Visitor | Same, for `navigator.sendBeacon` when the page closes |
+| POST | `/checkouts/:id/claim` | Customer | Move a guest checkout to the signed-in account |
+| POST | `/checkouts/:id/pay` | Customer | Simulated payment, needs an `Idempotency-Key` header; creates the booking |
+| GET | `/bookings`, `/bookings/:id` | Customer | Own bookings and tickets |
+| POST | `/bookings/:id/cancel` | Customer | Cancel (3-hour rule) with simulated refund |
+| GET | `/bookings/:id/calendar.ics` | Customer | Calendar file |
+
+### Engagement
+
+| Method | Path | Purpose |
+|---|---|---|
+| PUT, DELETE | `/films/:id/rating` | Rate a film / remove the rating |
+| GET | `/watchlist`; PUT, DELETE `/watchlist/:filmId` | Watchlist |
+| POST | `/bookings/:id/feedback` | Screening feedback |
+
+### Assistant
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/assistant/status` | Whether it's turned on, and messages left today |
+| POST | `/assistant/chat` | Send the conversation; get a reply and cards |
+
+### Door staff
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/checkin/scan` | Check a QR code and check the ticket in |
+| GET | `/checkin/lookup?reference=` | Find a booking by reference |
+| POST | `/checkin/bookings/:id` | Check in a booking found by lookup |
+
+### Back office (`/api/admin/...`)
+
+| Area | Endpoints |
+|---|---|
+| Cinemas and screens | CRUD `/cinemas`, `/cinemas/:id/screens`; GET/PUT `/screens/:id/layout` (saving creates a new version) |
+| Films | CRUD `/films`; GET `/films/tmdb/search?q=`; POST `/films/tmdb/import` |
+| Prices | GET/PUT `/cinemas/:id/prices` |
+| Showtimes | CRUD `/showtimes`; POST `/showtimes/bulk`; POST `/showtimes/:id/cancel`; PUT `/showtimes/:id/blocked-seats` |
+| Bookings | GET `/bookings?reference=&email=&showtime=`; GET `/bookings/:id`; POST `/bookings/:id/cancel` |
+| Staff | CRUD `/users` (managers and door staff); POST `/users/:id/invite` |
+| Feedback | GET `/feedback`; PATCH `/feedback/:id` |
+| Reports | GET `/reports/revenue`, `/reports/occupancy`, `/reports/popular`, `/reports/feedback`; `?format=csv` |
+| Audit | GET `/audit-log` (super admin) |
+
+### Real-time events (Socket.IO)
+
+| Direction | Event | Payload |
+|---|---|---|
+| Client → server | `showtime:join` / `showtime:leave` | `{ showtimeId }` |
+| Server → room `showtime:<id>` | `seats:changed` | `{ showtimeId, changes: [{ seatId, status }] }` with status `available`, `held`, `booked` or `blocked` |
+| Server → room `holder:<id>` | `checkout:expired` | `{ checkoutId }` |
+
+On connection, the server reads the access token (sent in the handshake) or the guest cookie, and puts the socket in a private `holder:<id>` room. That's how the visitor's own seats show as "selected by you" and how expiry warnings reach the right person.
+
+## 7. Background work
+
+| Task | How | What it does |
+|---|---|---|
+| Hold sweeper | In-process timer, every 5 s | Releases expired holds, marks checkouts expired, broadcasts the freed seats. Safe to run on several servers at once. Correctness doesn't depend on it (see doc 04). |
+| `send-email` | pg-boss job, retried with backoff | Tickets, welcome and verification, password reset, cancellations, staff invitations |
+| `showtime-ended` | pg-boss job scheduled at each showtime's end | Sends the "rate the film and the screening" invitation |
+| `showtime-cancelled` | pg-boss job | Cancels and refunds every booking of a cancelled showtime, then emails customers |
+| `daily-cleanup` | pg-boss daily schedule | Deletes old refresh tokens, old expired checkouts, and assistant usage counters older than 30 days |
+
+## 8. Web app design
+
+### 8.1 Routes
+
+The language is part of every URL (`/fr/...`, `/ar/...`, `/en/...`, `/de/...`), so links can be shared and indexed. `/` redirects to the browser's language when supported, otherwise to French.
+
+| Area | Routes |
+|---|---|
+| Customer | `/:lang` (home), `/:lang/films`, `/:lang/films/:slug`, `/:lang/cinemas`, `/:lang/cinemas/:slug`, `/:lang/showtimes/:id/seats`, `/:lang/checkout/:checkoutId`, `/:lang/bookings`, `/:lang/bookings/:id`, `/:lang/account`, `/:lang/auth/verify`, `/:lang/auth/reset` |
+| Door staff | `/:lang/staff/scan` |
+| Back office | `/:lang/admin/...` (dashboard, cinemas, screens, layouts, films, prices, showtimes, bookings, staff, feedback, reports, audit) |
+
+### 8.2 Main patterns
+
+- **Server data:** TanStack Query. **App state:** a small React context for authentication (access token in memory) and the active checkout. No global state library.
+- **API client:** a `fetch` wrapper that adds the bearer token. On a 401 it tries one refresh and repeats the request. Error codes become translated messages.
+- **Code splitting:** the back office and the scanner are loaded only when opened, so customers don't download them.
+- **Live seat map:** the Socket.IO connection opens on the seat map page only. After a reconnect, the page joins its room again and reloads the full seat map, so missed events don't matter.
+- **Theme:** dark by default; light mode via `data-theme` on `<html>`, saved in the browser and in the profile.
+- **Right-to-left:** `<html lang dir>` follows the language. The layout uses logical CSS properties only.
+
+### 8.3 Mock API (frontend-first)
+
+The frontend is built before the backend ([07](07-implementation-plan.md)), so in development the web app can run against a mock API:
+
+- **MSW (Mock Service Worker)** intercepts requests to `/api/...` in the browser and in Playwright tests, and answers them from handlers in `apps/web/src/mocks/`.
+- **Same contract:** handlers validate requests and responses with the Zod schemas from `packages/shared`, so the mock and the real API use exactly the same shapes and error codes.
+- **Real rules:** handlers keep in-memory state that follows the documented rules:
+  - seat holds that expire after 8 minutes (shorter in tests)
+  - the 10-person limit and one active checkout per visitor
+  - the 3-hour cancellation rule
+  - roles and cinema scope
+- **Live updates:** the web app talks to a `RealtimeClient` interface. The real implementation uses Socket.IO; the mock one simulates other visitors holding and releasing seats.
+- **Data** comes from `packages/demo-data`, the same data the database seed uses later.
+- **Switching areas:** `VITE_MOCK_AREAS` lists the mocked areas (`guest`, `customer`, `admin`). Other requests go to the real API through the Vite proxy. Each backend phase removes its area from the list.
+- Mocks are never included in the production build.
+
+## 9. Running locally
+
+**Development mode (day to day):** PostgreSQL and Mailpit run in Docker; the API and the web app run on the host with hot reload.
+
+**Full Docker mode:** `docker compose --profile app up` builds and runs the API and the web app in containers too, as a preview of a deployment.
+
+| Service | Address |
+|---|---|
+| Web app (Vite) | http://localhost:5173 (forwards `/api` and `/socket.io` to the API, so both share one origin) |
+| API | http://localhost:3000 |
+| Mailpit inbox | http://localhost:8025 |
+| PostgreSQL | localhost:5432 |
+
+Planned scripts (created in phase 0; database scripts in phase B1): `npm run dev`, `npm run db:migrate`, `npm run db:seed`, `npm run db:reset`, `npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`. Scripts must work on Windows, macOS and Linux (no shell-specific syntax).
+
+## 10. Testing strategy
+
+| Level | Tools | Covers |
+|---|---|---|
+| Unit | Vitest | Pure logic: prices, cancellation window, seat suggestions, recommendation scoring, time helpers |
+| Integration | Vitest + Supertest against a real PostgreSQL test database in Docker | Every endpoint, permissions and cinema scope, database constraints |
+| Concurrency | Vitest, many parallel requests | Hold, pay, expiry and cancellation races ([04](04-booking-and-seat-holds.md#14-tests)) |
+| End to end | Playwright | Guest browses → holds seats → registers at checkout → pays → sees ticket; cancellation; door scan; showtime overlap in the back office; Arabic right-to-left check. Run first against the mock API (phases F1–F3), then against the real API (B2–B4). |
+
+Backend tests never mock the database. Outside services (email, AI, TMDB) are replaced by fakes at their boundary.
+
+## 11. Security checklist
+
+- Input validated with Zod on every route; Drizzle queries are parameterized.
+- helmet headers, plus a strict Content Security Policy for the production build.
+- CORS limited to `WEB_ORIGIN`.
+- Rate limits on sign-in, registration, password reset, seat holds, payment and the assistant.
+- JWT access tokens in memory; refresh tokens rotated, hashed and checked for reuse.
+- Role and cinema scope checked on every back-office request; ownership checked on every customer resource.
+- Ticket codes are random 128-bit values; booking references are short but not guessable in sequence.
+- No card data anywhere.
+- Secrets only in `.env`, which is never committed.
+- Audit log for back-office changes.
+- AI assistant tools are read-only, so a manipulated prompt can't change data ([05](05-smart-features.md#b6-safety-cost-and-privacy)).
+
+## 12. Growing later
+
+- **Several API servers:** add a Socket.IO adapter (PostgreSQL or Redis) so events reach every server. The sweeper and the locking design already work with several servers.
+- **Real payments:** implement `PaymentProvider` for a real provider. Payment becomes two steps (start payment, then confirm through the provider's webhook), with the hold extended while a payment is pending.
+- **Deployment:** the same Docker images on any cloud, with managed PostgreSQL and a real email provider.
+- **Images:** a CDN for posters and backdrops.
