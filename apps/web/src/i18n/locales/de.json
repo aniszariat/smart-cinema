@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "Smart Cinema"
+  },
+  "home": {
+    "intro": "Projektgerüst (Phase 0). Die Seiten kommen mit Phase F1.",
+    "api": {
+      "label": "API",
+      "loading": "Verbindung zur API …",
+      "ok": "Verbunden · Serverzeit {{time}}",
+      "error": "Nicht erreichbar"
+    }
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Diese Adresse gehört zu keiner Seite.",
+    "home": "Zur Startseite"
+  }
+}

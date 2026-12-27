@@ -1,0 +1,39 @@
+{
+  "name": "@smart-cinema/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Smart Cinema web app (React, Vite)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@smart-cinema/shared": "*",
+    "@tanstack/react-query": "5.109.0",
+    "i18next": "27.2.17",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.5",
+    "react-router": "8.5.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@smart-cinema/demo-data": "*",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "jsdom": "31.3.0",
+    "msw": "3.0.13",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.6"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "Smart Cinema"
+  },
+  "home": {
+    "intro": "Squelette du projet (phase 0). Les écrans arrivent avec la phase F1.",
+    "api": {
+      "label": "API",
+      "loading": "Connexion à l’API…",
+      "ok": "Connectée · heure du serveur {{time}}",
+      "error": "Injoignable"
+    }
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette adresse ne correspond à aucune page.",
+    "home": "Retour à l’accueil"
+  }
+}

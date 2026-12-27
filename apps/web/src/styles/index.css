@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+/*
+ * Phase 0: only the few colours the skeleton needs, from docs/06 (dark theme).
+ * Phase F1 adds the full dark and light token sets, the self-hosted fonts and the base components.
+ */
+@theme {
+  --color-bg: #140f12;
+  --color-surface: #22191d;
+  --color-border: #3a2b31;
+  --color-text: #f7f2f3;
+  --color-muted: #ac9da3;
+  --color-link: #f26b74;
+  --color-success: #4cc38a;
+  --color-danger: #ff7a7a;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+}
