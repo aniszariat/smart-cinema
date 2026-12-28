@@ -1,22 +1,224 @@
 @import 'tailwindcss';
 
+/* Self-hosted fonts (docs/06 §4): no requests to Google at runtime. Each file holds every subset
+   with its unicode-range, so the browser downloads only the scripts a page uses. */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans-condensed/500.css';
+@import '@fontsource/ibm-plex-sans-condensed/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+
 /*
- * Phase 0: only the few colours the skeleton needs, from docs/06 (dark theme).
- * Phase F1 adds the full dark and light token sets, the self-hosted fonts and the base components.
+ * Design tokens (docs/06, "Crimson velvet"). The values below are the dark theme, the default;
+ * `data-theme="light"` on <html> switches them. Tailwind's own palette is removed so that only
+ * these colours can be used: `bg-surface`, `text-muted`, `border-border-strong`…
  */
 @theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+
   --color-bg: #140f12;
   --color-surface: #22191d;
+  --color-surface-raised: #2c2126;
   --color-border: #3a2b31;
+  --color-border-strong: #7a6670;
+  --color-hover: #2c2126;
   --color-text: #f7f2f3;
   --color-muted: #ac9da3;
+  --color-brand: #e23a46;
+  --color-logo: #e23a46;
+  --color-primary: #c8202e;
+  --color-primary-hover: #db2f3d;
   --color-link: #f26b74;
+  --color-gold: #f2b84b;
   --color-success: #4cc38a;
+  --color-warning: #f5a524;
   --color-danger: #ff7a7a;
+  --color-focus: #f26b74;
+  /* Icons on inverted surfaces (toasts use the text colour as background). */
+  --color-inverse-success: #1e7f4f;
+  --color-inverse-warning: #9a5b00;
+  --color-inverse-danger: #b42318;
+
+  --color-seat-available: #ac9da3;
+  --color-seat-selected: #c8202e;
+  --color-seat-held: #6b2a30;
+  --color-seat-held-ink: #f3c9cd;
+  --color-seat-booked: #3a2d32;
+  --color-seat-booked-ink: #ac9da3;
+
+  --font-heading: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  /* The wordmark is always Latin and condensed, in every language. */
+  --font-brand: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+
+  /* Type scale (docs/06 §4). Line heights grow by 10% in Arabic through --lh. */
+  --text-display: 2.5rem;
+  --text-display--line-height: calc(2.75rem * var(--lh));
+  --text-display--font-weight: 600;
+  --text-h1: 2rem;
+  --text-h1--line-height: calc(2.5rem * var(--lh));
+  --text-h1--font-weight: 600;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: calc(2rem * var(--lh));
+  --text-h2--font-weight: 500;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: calc(1.75rem * var(--lh));
+  --text-h3--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: calc(1.5rem * var(--lh));
+  --text-small: 0.875rem;
+  --text-small--line-height: calc(1.25rem * var(--lh));
+  --text-caption: 0.75rem;
+  --text-caption--line-height: calc(1rem * var(--lh));
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-sheet: 1rem;
+
+  --shadow-raised: 0 12px 32px rgb(0 0 0 / 0.45);
+  --shadow-card: 0 0 #0000;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-pulse-once: pulse-once 200ms var(--ease-standard);
+  --animate-fade-in: fade-in 320ms var(--ease-standard);
+  --animate-rise-in: rise-in 200ms var(--ease-standard);
+  --animate-sheet-up: sheet-up 320ms var(--ease-standard);
+  --animate-panel-in: panel-in 320ms var(--ease-standard);
+
+  @keyframes pulse-once {
+    50% {
+      transform: scale(1.2);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  /* Side panels come in from the inline end: the right, or the left in Arabic. */
+  @keyframes panel-in {
+    from {
+      transform: translateX(calc(100% * var(--dir)));
+    }
+  }
 }
 
-html {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: system-ui, sans-serif;
+@layer base {
+  :root {
+    color-scheme: dark;
+    --lh: 1;
+    --dir: 1;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --color-bg: #fbf8f8;
+    --color-surface: #fff;
+    --color-surface-raised: #fff;
+    --color-border: #eadfe1;
+    --color-border-strong: #9c8a90;
+    --color-hover: #f4ecee;
+    --color-text: #1c1417;
+    --color-muted: #6e5f64;
+    --color-logo: #c8202e;
+    --color-primary-hover: #a91a26;
+    --color-link: #b01e2b;
+    --color-gold: #b7791f;
+    --color-success: #1e7f4f;
+    --color-warning: #9a5b00;
+    --color-danger: #b42318;
+    --color-focus: #b01e2b;
+    --color-inverse-success: #4cc38a;
+    --color-inverse-warning: #f5a524;
+    --color-inverse-danger: #ff7a7a;
+    --color-seat-available: #8a7a80;
+    --color-seat-held: #f3c9cd;
+    --color-seat-held-ink: #6b2a30;
+    --color-seat-booked: #ddd3d6;
+    --color-seat-booked-ink: #6e5f64;
+    --shadow-raised: 0 12px 32px rgb(28 20 23 / 0.16);
+    --shadow-card: 0 1px 3px rgb(28 20 23 / 0.06);
+  }
+
+  /* Arabic: IBM Plex Sans Arabic at every level (there's no condensed Arabic), taller lines. */
+  :root:lang(ar) {
+    --font-heading: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+    --font-body: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+    --lh: 1.1;
+  }
+
+  :root[dir='rtl'] {
+    --dir: -1;
+  }
+
+  html {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 100%;
+    line-height: calc(1.5rem * var(--lh));
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-heading);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-brand) 40%, transparent);
+  }
+
+  /* docs/06 §6: no scaling or sliding with reduced motion, only instant changes. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Directional icons (arrows, chevrons) point the other way in Arabic (docs/06 §7). */
+@utility flip-rtl {
+  &:where([dir='rtl'] *) {
+    transform: scaleX(-1);
+  }
+}
+
+/* Prices, times and the countdown: digits that don't jump. */
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scroll rows of posters and date strips: thin scrollbars that don't hide content. */
+@utility scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }

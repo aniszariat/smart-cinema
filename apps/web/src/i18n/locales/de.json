@@ -2,6 +2,27 @@
   "app": {
     "name": "Smart Cinema"
   },
+  "common": {
+    "close": "Schließen",
+    "removeFilter": "Filter entfernen: {{name}}"
+  },
+  "field": {
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen"
+  },
+  "rating": {
+    "label": "Bewertet mit {{score}} von 5",
+    "withCount": "{{label}}, {{ratings}}",
+    "count_one": "{{n}} Bewertung",
+    "count_other": "{{n}} Bewertungen"
+  },
+  "price": {
+    "amount": "{{amount}} TND"
+  },
+  "toast": {
+    "region": "Benachrichtigungen ({{hotkey}})",
+    "announce": "Benachrichtigung"
+  },
   "home": {
     "intro": "Projektgerüst (Phase 0). Die Seiten kommen mit Phase F1.",
     "api": {

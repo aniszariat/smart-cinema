@@ -2,6 +2,27 @@
   "app": {
     "name": "Smart Cinema"
   },
+  "common": {
+    "close": "Close",
+    "removeFilter": "Remove filter: {{name}}"
+  },
+  "field": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "rating": {
+    "label": "Rated {{score}} out of 5",
+    "withCount": "{{label}}, {{ratings}}",
+    "count_one": "{{n}} rating",
+    "count_other": "{{n}} ratings"
+  },
+  "price": {
+    "amount": "{{amount}} TND"
+  },
+  "toast": {
+    "region": "Notifications ({{hotkey}})",
+    "announce": "Notification"
+  },
   "home": {
     "intro": "Project skeleton (phase 0). The screens arrive with phase F1.",
     "api": {

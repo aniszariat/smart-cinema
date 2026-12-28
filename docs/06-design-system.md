@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25) · Version 1.0 · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.1 · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -20,11 +20,11 @@ Status: agreed during planning (2026-12-25) · Version 1.0 · Direction: **Crims
   - minimum size 24 px for the mark
   - clear space around the logo equal to a quarter of the mark's width
   - the favicon is the mark alone
-- The SVG logo files are produced in phase F1.
+- **Files:** the mark is `apps/web/public/favicon.svg` (it follows the system light or dark setting) and the `LogoMark` component; the `Logo` component sets the wordmark in the self-hosted font, always left to right.
 
 ## 3. Colour tokens
 
-All colours are CSS variables, switched by `data-theme="dark"` (default) or `data-theme="light"` on `<html>`.
+All colours are CSS variables, switched by `data-theme="dark"` (default) or `data-theme="light"` on `<html>`. They live in `apps/web/src/styles/index.css` as Tailwind theme colours, so each one is also a utility (`bg-surface`, `text-muted`, `border-border-strong`); Tailwind's own palette is turned off.
 
 | Token | Dark | Light | Used for |
 |---|---|---|---|
@@ -32,9 +32,12 @@ All colours are CSS variables, switched by `data-theme="dark"` (default) or `dat
 | `--color-surface` | `#22191D` | `#FFFFFF` | Cards, panels |
 | `--color-surface-raised` | `#2C2126` | `#FFFFFF` + soft shadow | Sheets, menus, dialogs |
 | `--color-border` | `#3A2B31` | `#EADFE1` | Borders and dividers |
+| `--color-border-strong` | `#7A6670` | `#9C8A90` | Outlined buttons, inputs, chips |
+| `--color-hover` | `#2C2126` | `#F4ECEE` | Hover background of plain buttons and menu items |
 | `--color-text` | `#F7F2F3` | `#1C1417` | Main text |
-| `--color-text-muted` | `#AC9DA3` | `#6E5F64` | Secondary text |
-| `--color-brand` | `#E23A46` | `#E23A46` | Logo, highlights, large decorative text |
+| `--color-muted` | `#AC9DA3` | `#6E5F64` | Secondary text |
+| `--color-brand` | `#E23A46` | `#E23A46` | Highlights, large decorative text |
+| `--color-logo` | `#E23A46` | `#C8202E` | The logo mark's square |
 | `--color-primary` | `#C8202E` | `#C8202E` | Filled buttons (white text) |
 | `--color-primary-hover` | `#DB2F3D` | `#A91A26` | Button hover |
 | `--color-link` | `#F26B74` | `#B01E2B` | Links and red text |
@@ -43,6 +46,7 @@ All colours are CSS variables, switched by `data-theme="dark"` (default) or `dat
 | `--color-warning` | `#F5A524` | `#9A5B00` | Timer warnings, "almost full" |
 | `--color-danger` | `#FF7A7A` | `#B42318` | Errors; always shown with an icon and text, so it's never confused with the brand red |
 | `--color-focus` | `#F26B74` | `#B01E2B` | Focus ring |
+| `--color-inverse-success`, `-warning`, `-danger` | `#1E7F4F`, `#9A5B00`, `#B42318` | `#4CC38A`, `#F5A524`, `#FF7A7A` | Icons on toasts, which use the text colour as their background |
 
 **Why two reds:** white text on the bright crimson `#E23A46` isn't quite readable enough for small text, so filled buttons use the deeper `#C8202E` (contrast above 5:1). Red text on dark backgrounds uses the lighter `#F26B74` for the same reason.
 
@@ -50,11 +54,11 @@ All colours are CSS variables, switched by `data-theme="dark"` (default) or `dat
 
 | Token | Dark | Light | Seat state | Extra cue (never colour alone) |
 |---|---|---|---|---|
-| `--seat-available` | outline `#AC9DA3` | outline `#8A7A80` | Free | Empty seat shape |
-| `--seat-selected` | `#C8202E` | `#C8202E` | Selected by you | Check mark |
-| `--seat-held` | `#6B2A30` | `#F3C9CD` | Held by someone else | Small lock icon |
-| `--seat-booked` | `#3A2D32` | `#DDD3D6` | Booked | Filled, not clickable |
-| `--seat-blocked` | `#3A2D32` | `#DDD3D6` | Blocked by the cinema | Small cross icon |
+| `--color-seat-available` | outline `#AC9DA3` | outline `#8A7A80` | Free | Empty seat shape |
+| `--color-seat-selected` | `#C8202E` | `#C8202E` | Selected by you | Check mark |
+| `--color-seat-held` (icon `--color-seat-held-ink`) | `#6B2A30` (`#F3C9CD`) | `#F3C9CD` (`#6B2A30`) | Held by someone else | Small lock icon |
+| `--color-seat-booked` (icon `--color-seat-booked-ink`) | `#3A2D32` (`#AC9DA3`) | `#DDD3D6` (`#6E5F64`) | Booked | Filled, not clickable |
+| `--color-seat-booked` | `#3A2D32` | `#DDD3D6` | Blocked by the cinema | Small cross icon |
 
 A couple seat is drawn as one wide seat (two units joined), with the same state colours.
 
@@ -79,6 +83,7 @@ All three are free, open-licence fonts. They're **self-hosted** through `@fontso
 
 - Arabic uses IBM Plex Sans Arabic at every level (there's no condensed Arabic) with about 10% more line height.
 - Prices, times and the countdown use tabular figures (`font-variant-numeric: tabular-nums`) so digits don't jump.
+- In code each level is a utility, `text-display` to `text-caption`, with its size, line height and weight; headings add `font-heading`. Tabular figures are the `num` utility.
 - Text blocks are at most about 70 characters wide.
 
 ## 5. Layout and spacing

@@ -23,6 +23,8 @@ export default defineConfig({
     // Same origin for the web app, the API and Socket.IO (docs/02 §9).
     proxy: {
       '/api': API_URL,
+      // Posters, backdrops and photos are served by the API host (docs/02 §4.6).
+      '/media': API_URL,
       '/socket.io': { target: API_URL, ws: true },
     },
   },

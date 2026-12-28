@@ -2,6 +2,31 @@
   "app": {
     "name": "Smart Cinema"
   },
+  "common": {
+    "close": "إغلاق",
+    "removeFilter": "إزالة التصفية: {{name}}"
+  },
+  "field": {
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور"
+  },
+  "rating": {
+    "label": "التقييم {{score}} من 5",
+    "withCount": "{{label}}، {{ratings}}",
+    "count_zero": "لا تقييمات",
+    "count_one": "تقييم واحد",
+    "count_two": "تقييمان",
+    "count_few": "{{n}} تقييمات",
+    "count_many": "{{n}} تقييماً",
+    "count_other": "{{n}} تقييم"
+  },
+  "price": {
+    "amount": "{{amount}} د.ت"
+  },
+  "toast": {
+    "region": "الإشعارات ({{hotkey}})",
+    "announce": "إشعار"
+  },
   "home": {
     "intro": "هيكل المشروع (المرحلة 0). تأتي الشاشات مع المرحلة F1.",
     "api": {

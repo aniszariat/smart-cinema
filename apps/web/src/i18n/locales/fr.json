@@ -2,6 +2,28 @@
   "app": {
     "name": "Smart Cinema"
   },
+  "common": {
+    "close": "Fermer",
+    "removeFilter": "Retirer le filtre : {{name}}"
+  },
+  "field": {
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe"
+  },
+  "rating": {
+    "label": "Noté {{score}} sur 5",
+    "withCount": "{{label}}, {{ratings}}",
+    "count_one": "{{n}} avis",
+    "count_many": "{{n}} avis",
+    "count_other": "{{n}} avis"
+  },
+  "price": {
+    "amount": "{{amount}} DT"
+  },
+  "toast": {
+    "region": "Notifications ({{hotkey}})",
+    "announce": "Notification"
+  },
   "home": {
     "intro": "Squelette du projet (phase 0). Les écrans arrivent avec la phase F1.",
     "api": {

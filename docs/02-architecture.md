@@ -85,6 +85,8 @@ Pinned in phase 0 (2026-12-27):
 | tailwindcss, @tailwindcss/vite | 4.3.5 | |
 | zod | 4.6.7 | |
 | i18next / react-i18next | 27.2.17 / 18.0.5 | |
+| radix-ui | 1.10.1 | One package for every Radix primitive |
+| @fontsource/ibm-plex-sans, -condensed, -arabic | 6.0.1, 6.0.1, 6.0.0 | Self-hosted fonts (docs/06 §4) |
 | msw | 3.0.13 | Its Vite plugin serves the worker script on the dev server only |
 | vitest | 5.1.2 | |
 | @playwright/test | 1.66.1 | |
