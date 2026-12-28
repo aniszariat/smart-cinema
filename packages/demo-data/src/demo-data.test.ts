@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   CINEMAS,
+  CITIES,
   deterministicUuid,
   FEATURED_FILM_SLUG,
   FILMS,
@@ -47,6 +48,16 @@ describe('cinemas', () => {
     expect(CINEMAS).toHaveLength(6);
     expect(new Set(CINEMAS.map((c) => c.slug)).size).toBe(6);
     for (const cinema of CINEMAS) expect(slugSchema.safeParse(cinema.slug).success).toBe(true);
+  });
+
+  it('places every cinema in a known city named in the 4 languages', () => {
+    const slugs = new Set(CITIES.map((city) => city.slug));
+    expect(slugs.size).toBe(CITIES.length);
+    for (const city of CITIES) {
+      expect(slugSchema.safeParse(city.slug).success).toBe(true);
+      expect(Object.values(city.name).every((name) => name.length > 0)).toBe(true);
+    }
+    for (const cinema of CINEMAS) expect(slugs.has(cinema.city)).toBe(true);
   });
 
   it('names screens uniquely within each cinema', () => {

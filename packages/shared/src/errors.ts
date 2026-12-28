@@ -4,6 +4,8 @@
  */
 import { z } from 'zod';
 
+import { idSchema } from './primitives';
+
 /** HTTP status for each error code. */
 export const ERROR_STATUS = {
   VALIDATION_FAILED: 400,
@@ -52,4 +54,32 @@ export function errorBody(
   details?: Record<string, unknown>,
 ): ApiErrorBody {
   return { error: details ? { code, message, details } : { code, message } };
+}
+
+/*
+ * `details` of the errors the web app reads (docs/02 §4.3). Other codes have no details.
+ */
+
+/** VALIDATION_FAILED: one entry per invalid field; `path` joins the field names with dots, e.g. `seatIds.0`. */
+export const validationDetailsSchema = z.object({
+  issues: z.array(z.object({ path: z.string(), message: z.string() })).min(1),
+});
+export type ValidationDetails = z.infer<typeof validationDetailsSchema>;
+
+/** SEAT_UNAVAILABLE: the requested seats someone else holds or booked first. */
+export const seatUnavailableDetailsSchema = z.object({ seatIds: z.array(idSchema).min(1) });
+
+/** SEAT_LIMIT_REACHED: the most people one booking can have. */
+export const seatLimitDetailsSchema = z.object({ maxPeople: z.number().int().positive() });
+
+/** ACTIVE_CHECKOUT_EXISTS: the visitor's other checkout, released only with `replaceExisting`. */
+export const activeCheckoutDetailsSchema = z.object({ checkoutId: idSchema, showtimeId: idSchema });
+
+/** Builds the VALIDATION_FAILED body from a failed Zod parse of a request. */
+export function validationErrorBody(error: z.ZodError): ApiErrorBody {
+  const issues = error.issues.map((issue) => ({
+    path: issue.path.map(String).join('.'),
+    message: issue.message,
+  }));
+  return errorBody('VALIDATION_FAILED', 'The request is not valid.', { issues });
 }

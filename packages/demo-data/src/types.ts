@@ -24,14 +24,17 @@ export interface DemoPrice {
   priceTnd: number;
 }
 
+/** A city with its name in the 4 languages (`cities` and `city_translations`). */
+export interface DemoCity {
+  slug: string;
+  name: LocalizedText;
+}
+
 export interface DemoCinema {
   slug: string;
   name: string;
-  /**
-   * City in the 4 languages, as the approved design shows it. docs/03 stores `cinemas.city` as one
-   * text; how translated city names reach the API is decided with the catalogue contract (F1-01).
-   */
-  city: LocalizedText;
+  /** City slug, one of CITIES. */
+  city: string;
   address: string;
   /** Deliberately invalid placeholder number (Tunisian numbers never start with 0 after +216). */
   phone: string;
@@ -72,6 +75,7 @@ export interface DemoFilm {
   slug: string;
   originalTitle: string;
   originalLanguage: string;
+  /** Production year (films.year), shown with the title. */
   year: number;
   /** Release date relative to the day the data is used: negative is already out ("now showing"). */
   releaseOffsetDays: number;

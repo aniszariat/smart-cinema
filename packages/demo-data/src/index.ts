@@ -4,6 +4,7 @@
  */
 export * from './types';
 export { GENRES } from './genres';
+export { CITIES } from './cities';
 export { CINEMAS } from './cinemas';
 export { FILMS, FEATURED_FILM_SLUG } from './films';
 export { LAYOUTS, LAYOUT_SPECS, buildLayout } from './layouts';

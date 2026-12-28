@@ -1,6 +1,6 @@
 # Smart Cinema: Data model
 
-Status: agreed during planning (2026-12-25) · Version 1.0
+Status: agreed during planning (2026-12-25) · Version 1.1 (2026-12-28): `cities` table and `films.year` added with the F1 catalogue contract
 
 PostgreSQL, managed with Drizzle migrations. Names use `snake_case`. Every table has a `uuid` primary key (`gen_random_uuid()`) unless noted, plus `created_at` / `updated_at` (`timestamptz`, default `now()`) where useful.
 
@@ -8,6 +8,8 @@ PostgreSQL, managed with Drizzle migrations. Names use `snake_case`. Every table
 
 ```mermaid
 erDiagram
+  CITIES ||--o{ CINEMAS : "located in"
+  CITIES ||--o{ CITY_TRANSLATIONS : "translated as"
   CINEMAS ||--o{ SCREENS : has
   CINEMAS ||--o{ CINEMA_PRICES : sets
   CINEMAS ||--o{ USERS : employs
@@ -57,12 +59,22 @@ erDiagram
 
 ## 3. Cinemas, screens and seats
 
+### `cities`
+
+Cities are data, like genres, so their names can be translated and customers can filter by city.
+
+| Table | Columns | Notes |
+|---|---|---|
+| `cities` | `slug` (text, unique) | e.g. `ben-arous` |
+| `city_translations` | `city_id`, `locale`, `name` | PK (`city_id`, `locale`). Missing languages fall back to `en`, then `fr`. |
+
 ### `cinemas`
 
 | Column | Type | Notes |
 |---|---|---|
 | `slug` | text, unique | Used in URLs, e.g. `pathe-azur-city` |
-| `name`, `city`, `address`, `phone` | text | |
+| `city_id` | FK → cities | |
+| `name`, `address`, `phone` | text | The cinema's own name isn't translated |
 | `latitude`, `longitude` | numeric(9,6) | Map links |
 | `preshow_minutes` | integer, default 15 | Ads and trailers before the film |
 | `cleaning_minutes` | integer, default 15 | Gap required before the next show |
@@ -114,7 +126,8 @@ Primary key: (`cinema_id`, `format`, `seat_type`).
 | `slug` | text, unique | e.g. `inception-2010` |
 | `original_title` | text | |
 | `original_language` | char(2) | e.g. `en` |
-| `release_date` | date | Decides "coming soon" |
+| `year` | smallint | Production year shown with the title, e.g. 2010 |
+| `release_date` | date | Release in Tunisia; decides "coming soon" |
 | `runtime_minutes` | integer | |
 | `age_rating` | text | `all`, `12`, `16`, `18` |
 | `poster_url`, `backdrop_url`, `trailer_url` | text | Trailer as a video link |

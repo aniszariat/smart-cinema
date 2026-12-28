@@ -41,7 +41,7 @@ export const CINEMAS: readonly DemoCinema[] = [
   {
     slug: 'pathe-azur-city',
     name: 'Pathé Azur City',
-    city: { fr: 'Ben Arous', ar: 'بن عروس', en: 'Ben Arous', de: 'Ben Arous' },
+    city: 'ben-arous',
     address: 'Centre Azur City, Route de Naâssen, Ben Arous',
     phone: '+216 00 000 001',
     latitude: 36.7472,
@@ -63,7 +63,7 @@ export const CINEMAS: readonly DemoCinema[] = [
   {
     slug: 'pathe-tunis-city',
     name: 'Pathé Tunis City',
-    city: { fr: 'Ariana', ar: 'أريانة', en: 'Ariana', de: 'Ariana' },
+    city: 'ariana',
     address: 'Tunis City, Cebalat Ben Ammar, Ariana',
     phone: '+216 00 000 002',
     latitude: 36.9012,
@@ -84,7 +84,7 @@ export const CINEMAS: readonly DemoCinema[] = [
   {
     slug: 'pathe-sousse',
     name: 'Pathé Sousse',
-    city: { fr: 'Sousse', ar: 'سوسة', en: 'Sousse', de: 'Sousse' },
+    city: 'sousse',
     address: 'Mall of Sousse, Route de Tunis, Sousse',
     phone: '+216 00 000 003',
     latitude: 35.8688,
@@ -104,7 +104,7 @@ export const CINEMAS: readonly DemoCinema[] = [
   {
     slug: 'le-colisee',
     name: 'Le Colisée',
-    city: { fr: 'Tunis', ar: 'تونس', en: 'Tunis', de: 'Tunis' },
+    city: 'tunis',
     address: 'Avenue Habib Bourguiba, Tunis',
     phone: '+216 00 000 004',
     latitude: 36.7999,
@@ -117,7 +117,7 @@ export const CINEMAS: readonly DemoCinema[] = [
   {
     slug: 'cine-jamil',
     name: 'Ciné Jamil',
-    city: { fr: 'Tunis', ar: 'تونس', en: 'Tunis', de: 'Tunis' },
+    city: 'tunis',
     address: 'El Menzah 6, Tunis',
     phone: '+216 00 000 005',
     latitude: 36.8466,
@@ -133,7 +133,7 @@ export const CINEMAS: readonly DemoCinema[] = [
   {
     slug: 'cine-madart',
     name: 'Ciné Madart',
-    city: { fr: 'Carthage', ar: 'قرطاج', en: 'Carthage', de: 'Karthago' },
+    city: 'carthage',
     address: 'Carthage Dermech, Carthage',
     phone: '+216 00 000 006',
     latitude: 36.8528,

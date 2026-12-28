@@ -32,12 +32,24 @@ export const CHECK_IN_CLOSES_MINUTES_AFTER = 30;
 /** Showtimes are planned and shown for the next 14 days (docs/01 §8). */
 export const SHOWTIME_DAYS_AHEAD = 14;
 
+/** A showtime is "almost full" when fewer than 15% of its seats are left (C-04). */
+export const ALMOST_FULL_SHARE = 0.15;
+
 /** Assistant messages per day. The server reads AI_*_DAILY_LIMIT; these are the defaults. */
 export const AI_GUEST_DAILY_LIMIT = 10;
 export const AI_CUSTOMER_DAILY_LIMIT = 50;
+/** Longest message a visitor can send, and how many recent messages go with each request (docs/05 §B6). */
+export const AI_MESSAGE_MAX_LENGTH = 500;
+export const AI_HISTORY_MAX_MESSAGES = 12;
 
 /** Every API route starts with /api (docs/02 §6). */
 export const API_PREFIX = '/api';
+
+/**
+ * The web app sends the interface language in this header on every request; the API answers with
+ * texts in that language (docs/02 §4.5).
+ */
+export const LANGUAGE_HEADER = 'Accept-Language';
 
 export function isRtl(locale: Locale): boolean {
   return RTL_LOCALES.includes(locale);

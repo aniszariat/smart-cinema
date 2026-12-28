@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-27): pinned versions, error code names and root `.env` recorded in phase 0 (1.1: mock API added for the frontend-first build)
+Status: agreed during planning (2026-12-25) · Version 1.3 (2026-12-28): F1 guest contract: language header, error details, cinema schedule endpoint, media addresses (1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
 
 ## 1. Overview
 
@@ -191,6 +191,15 @@ Every error uses the same JSON shape with a stable code, which the web app trans
 
 The codes and statuses live in `packages/shared/src/errors.ts`.
 
+`details` is set only for the errors the web app needs more from:
+
+| Code | `details` |
+|---|---|
+| `VALIDATION_FAILED` | `{ issues: [{ path, message }] }`, one per invalid field; `path` joins field names with dots, e.g. `seatIds.0` |
+| `SEAT_UNAVAILABLE` | `{ seatIds }`: the seats someone else took first |
+| `SEAT_LIMIT_REACHED` | `{ maxPeople }` |
+| `ACTIVE_CHECKOUT_EXISTS` | `{ checkoutId, showtimeId }`: the visitor's other checkout |
+
 ### 4.4 Configuration
 
 All settings come from environment variables, validated with Zod at startup. The server refuses to start if a required value is missing or invalid. `.env.example` lists every variable with a placeholder.
@@ -225,6 +234,12 @@ If the three `AI_*` values aren't filled in, the assistant is turned off and its
 
 - **Time:** stored as `timestamptz` (UTC) in PostgreSQL and sent as ISO 8601 strings with an offset. The web app displays times in **Africa/Tunis** with a 24-hour clock. Words like "tonight" are worked out in Africa/Tunis. Seat-hold timing uses the database clock (`now()`) only, never the app server's clock.
 - **Money:** whole Tunisian dinars stored as `integer` columns named `*_tnd`. No floats anywhere. The server always calculates prices and totals itself; amounts sent by the browser are only used for the "price changed" check.
+
+### 4.6 Language and media
+
+- **Language of answers:** the web app sends the interface language in the `Accept-Language` header on every request (`fr`, `ar`, `en` or `de`, from the URL). The API answers with translated texts (film titles and synopses, genres, cities) in that language. Missing film texts fall back to English (BR-16), then French; an unsupported language gets French. The web app's query cache keys include the language. The assistant also receives the language in its request body (`locale`).
+- **Media addresses:** poster, backdrop, photo and trailer addresses are absolute URLs (for example from TMDB) or paths on the API's own host. The demo films' generated posters and backdrops are SVG images under `/media/posters/<slug>.svg` and `/media/backdrops/<slug>.svg`: the seed writes them and the API serves them (the mock API draws the same images in development).
+- **Contract:** every endpoint's path, query, body and answer is defined in `packages/shared/src/api/`; this section and §6 summarise it.
 
 ## 5. Authentication and authorization
 
@@ -277,14 +292,15 @@ All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/cinemas`, `/cinemas/:slug` | Cinemas and their screens |
+| GET | `/cinemas`, `/cinemas/:slug` | Cinemas with their city, formats and screens; one cinema adds its prices |
+| GET | `/cinemas/:slug/showtimes?date=` | A cinema's schedule for one day, grouped by film, plus the days that have showtimes |
 | GET | `/genres` | Genres (translated) |
-| GET | `/films?status=&genre=&cinema=&date=&format=&q=` | Film list with filters and search |
+| GET | `/films?status=&q=&genre=&city=&cinema=&date=&format=&version=` | Film list with filters and search; `genre`, `format` and `version` can repeat |
 | GET | `/films/:slug` | Film details, credits, rating |
-| GET | `/films/:slug/showtimes?cinema=&date=` | Showtimes for a film |
+| GET | `/films/:slug/showtimes?cinema=&date=` | A film's showtimes for one day, grouped by cinema, plus the days that have showtimes |
 | GET | `/showtimes/:id` | One showtime with prices |
 | GET | `/showtimes/:id/seats` | Seat map with states as seen by the requester |
-| GET | `/recommendations` | Personal when signed in, popular otherwise |
+| GET | `/recommendations?limit=&cinema=` | Personal when signed in, popular otherwise; `cinema` is a guest's last chosen cinema |
 
 ### Authentication and account
 
