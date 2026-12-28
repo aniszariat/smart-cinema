@@ -419,6 +419,7 @@ The frontend is built before the backend ([07](07-implementation-plan.md)), so i
   - the 3-hour cancellation rule
   - roles and cinema scope
 - **Live updates:** the web app talks to a `RealtimeClient` interface. The real implementation uses Socket.IO; the mock one simulates other visitors holding and releasing seats.
+- **Development controls:** the hold length, the simulated visitors and whether the assistant is configured can be changed with the `localStorage` key `sc-mock`, and `scMock.loseNextSeat()` in the browser console loses the next seat to another visitor (README, "Mock API"). Playwright tests use the same controls.
 - **Data** comes from `packages/demo-data`, the same data the database seed uses later.
 - **Switching areas:** `VITE_MOCK_AREAS` lists the mocked areas (`guest`, `customer`, `admin`). Other requests go to the real API through the Vite proxy. Each backend phase removes its area from the list.
 - Mocks are never included in the production build: they're loaded behind `import.meta.env.DEV`, and MSW's Vite plugin serves the worker script on the dev server only.

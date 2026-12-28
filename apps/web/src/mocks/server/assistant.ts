@@ -1,0 +1,241 @@
+/**
+ * Scripted assistant for the mock API. The real assistant (phase B2) asks an AI model, which calls
+ * read-only tools; this script recognises a few requests in the 4 languages and answers them from
+ * the same demo data, with real showtime, seat and film cards (docs/05 §B1, §B7).
+ *
+ * The reply texts are mock server output, like the model's replies, not interface text.
+ */
+import { addDays } from '@smart-cinema/demo-data';
+import type {
+  AssistantCard,
+  AssistantMessage,
+  AssistantShowtime,
+  FilmSummary,
+  Locale,
+} from '@smart-cinema/shared';
+
+import type { MockFilm, MockSeat, MockShowtime } from './catalogue';
+import { normalize } from './text';
+
+export interface ScriptContext {
+  locale: Locale;
+  /** Today in Africa/Tunis (YYYY-MM-DD). */
+  today: string;
+  /** Showtimes that haven't started, in start order. */
+  upcoming: MockShowtime[];
+  films: MockFilm[];
+  almostFull(showtime: MockShowtime): boolean;
+  showtimeCard(showtime: MockShowtime): AssistantShowtime;
+  filmCard(film: MockFilm): FilmSummary;
+  bestSeats(
+    showtime: MockShowtime,
+    partySize: number,
+  ): { seats: MockSeat[]; totalTnd: number } | null;
+}
+
+type TextKey =
+  'funny' | 'funnyTomorrow' | 'imax' | 'imaxNext' | 'kids' | 'seats' | 'film' | 'none' | 'fallback';
+
+const TEXT: Record<Locale, Record<TextKey, string>> = {
+  en: {
+    funny: 'Here are three comedies tonight with seats still free:',
+    funnyTomorrow: 'No more comedies tonight. Here’s what’s on tomorrow evening:',
+    imax: 'IMAX this weekend:',
+    imaxNext: 'No more IMAX shows this weekend. Here is next weekend:',
+    kids: 'Family films on Saturday:',
+    seats: '{seats} are side by side in the middle of row {row}, {price} in total.',
+    film: 'Here is what I found:',
+    none: 'I couldn’t find a matching showtime. Try another day.',
+    fallback: 'I can help with films, showtimes and seats. Try one of the suggestions below.',
+  },
+  fr: {
+    funny: 'Voici trois comédies ce soir avec des places libres :',
+    funnyTomorrow: 'Plus de comédie ce soir. Voici demain soir :',
+    imax: 'En IMAX ce week-end :',
+    imaxNext: 'Plus de séance IMAX ce week-end. Voici le week-end prochain :',
+    kids: 'Films pour toute la famille samedi :',
+    seats: '{seats} sont côte à côte au milieu du rang {row}, {price} au total.',
+    film: 'Voici ce que j’ai trouvé :',
+    none: 'Je n’ai pas trouvé de séance correspondante. Essayez un autre jour.',
+    fallback:
+      'Je peux vous aider pour les films, les séances et les places. Essayez une des suggestions ci-dessous.',
+  },
+  ar: {
+    funny: 'إليك ثلاث كوميديات الليلة فيها مقاعد متاحة:',
+    funnyTomorrow: 'لا مزيد من الكوميديا الليلة. إليك عروض مساء الغد:',
+    imax: 'بتقنية IMAX في نهاية الأسبوع:',
+    imaxNext: 'لا توجد عروض IMAX أخرى في نهاية هذا الأسبوع. إليك عروض نهاية الأسبوع القادم:',
+    kids: 'أفلام عائلية يوم السبت:',
+    seats: 'المقاعد {seats} متجاورة في وسط الصف {row}، بمجموع {price}.',
+    film: 'إليك ما وجدته:',
+    none: 'لم أجد عرضاً مطابقاً. جرّب يوماً آخر.',
+    fallback: 'يمكنني المساعدة في الأفلام والمواعيد والمقاعد. جرّب أحد الاقتراحات أدناه.',
+  },
+  de: {
+    funny: 'Drei Komödien heute Abend mit freien Plätzen:',
+    funnyTomorrow: 'Heute Abend keine Komödie mehr. Morgen Abend läuft:',
+    imax: 'IMAX am Wochenende:',
+    imaxNext:
+      'An diesem Wochenende gibt es keine IMAX-Vorstellung mehr. Hier ist das nächste Wochenende:',
+    kids: 'Familienfilme am Samstag:',
+    seats: '{seats} liegen nebeneinander in der Mitte von Reihe {row}, zusammen {price}.',
+    film: 'Das habe ich gefunden:',
+    none: 'Ich habe keine passende Vorstellung gefunden. Versuchen Sie einen anderen Tag.',
+    fallback:
+      'Ich helfe bei Filmen, Vorstellungen und Plätzen. Versuchen Sie einen der Vorschläge unten.',
+  },
+};
+
+const CURRENCY: Record<Locale, string> = { fr: 'DT', ar: 'د.ت', en: 'TND', de: 'TND' };
+
+const INTENTS = {
+  imax: /imax|4dx/,
+  kids: /(kid|child|famil|enfant|kinder|طفل|اطفال|أطفال|عائل)/,
+  seats: /(seat|place|siege|sitz|platz|mitte|milieu|middle|centre|center|مقعد|مقاعد|وسط)/,
+  funny: /(funny|comed|drole|comique|rire|lustig|komod|witzig|مضحك|كوميد|ضحك)/,
+};
+
+type Search = { key: TextKey; showtimes: MockShowtime[] } | null;
+
+function weekday(date: string): number {
+  return new Date(`${date}T12:00:00Z`).getUTCDay();
+}
+
+/** Up to n showtimes, soonest first, with different films (and cinemas where possible). */
+function pickDistinct(list: MockShowtime[], n: number): MockShowtime[] {
+  const out: MockShowtime[] = [];
+  const films = new Set<MockFilm>();
+  const cinemas = new Set<string>();
+  for (const showtime of list) {
+    if (out.length === n) break;
+    if (films.has(showtime.film) || cinemas.has(showtime.cinema.id)) continue;
+    out.push(showtime);
+    films.add(showtime.film);
+    cinemas.add(showtime.cinema.id);
+  }
+  for (const showtime of list) {
+    if (out.length === n) break;
+    if (out.includes(showtime) || films.has(showtime.film)) continue;
+    out.push(showtime);
+    films.add(showtime.film);
+  }
+  return out.sort((a, b) => a.startsAtMs - b.startsAtMs);
+}
+
+function searchFunny(ctx: ScriptContext): Search {
+  const comedy = (s: MockShowtime) =>
+    s.film.genres.some((g) => g.slug === 'comedy') && !ctx.almostFull(s);
+  const tonight = ctx.upcoming.filter(
+    (s) => s.date === ctx.today && s.localStart >= 17 * 60 && comedy(s),
+  );
+  if (tonight.length) return { key: 'funny', showtimes: pickDistinct(tonight, 3) };
+  const tomorrow = addDays(ctx.today, 1);
+  const next = ctx.upcoming.filter(
+    (s) => s.date === tomorrow && s.localStart >= 18 * 60 && comedy(s),
+  );
+  return next.length ? { key: 'funnyTomorrow', showtimes: pickDistinct(next, 3) } : null;
+}
+
+function searchImax(ctx: ScriptContext): Search {
+  const day = weekday(ctx.today);
+  // Saturday and Sunday of this weekend; on a Sunday, only today is left.
+  const thisWeekend =
+    day === 0 ? [ctx.today] : [addDays(ctx.today, 6 - day), addDays(ctx.today, 7 - day)];
+  const nextWeekend = (day === 0 ? [6, 7] : [13 - day, 14 - day]).map((d) => addDays(ctx.today, d));
+  const imax = (dates: string[]) =>
+    ctx.upcoming.filter((s) => s.format === 'IMAX' && dates.includes(s.date));
+  const now = imax(thisWeekend);
+  if (now.length) return { key: 'imax', showtimes: pickDistinct(now, 3) };
+  const later = imax(nextWeekend);
+  return later.length ? { key: 'imaxNext', showtimes: pickDistinct(later, 3) } : null;
+}
+
+function searchKids(ctx: ScriptContext): Search {
+  const day = weekday(ctx.today);
+  const saturday = addDays(ctx.today, (6 - day + 7) % 7);
+  const family = ctx.upcoming.filter(
+    (s) =>
+      s.date === saturday &&
+      s.film.genres.some((g) => g.slug === 'animation' || g.slug === 'family'),
+  );
+  return family.length ? { key: 'kids', showtimes: pickDistinct(family, 3) } : null;
+}
+
+function showtimeSearch(text: string, ctx: ScriptContext): Search | undefined {
+  if (INTENTS.imax.test(text)) return searchImax(ctx);
+  if (INTENTS.kids.test(text)) return searchKids(ctx);
+  if (INTENTS.funny.test(text)) return searchFunny(ctx);
+  return undefined;
+}
+
+function mentionedFilms(text: string, ctx: ScriptContext): MockFilm[] {
+  return ctx.films.filter((film) => {
+    const title = normalize(film.demo.originalTitle);
+    return title.length >= 4 && text.includes(title);
+  });
+}
+
+function fill(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+}
+
+export function scriptedReply(
+  messages: AssistantMessage[],
+  ctx: ScriptContext,
+): { reply: string; cards: AssistantCard[] } {
+  const text = TEXT[ctx.locale];
+  const userTexts = messages.filter((m) => m.role === 'user').map((m) => normalize(m.content));
+  const last = userTexts.at(-1) ?? '';
+  const films = mentionedFilms(last, ctx);
+
+  if (INTENTS.seats.test(last)) {
+    const partySize = Math.min(10, Number(/\b(10|[1-9])\b/.exec(last)?.[1] ?? 2));
+    // The showtime being discussed: a film named now, else the first result of the last search.
+    let showtime = films.length
+      ? ctx.upcoming.find((s) => films.includes(s.film) && !ctx.almostFull(s))
+      : undefined;
+    for (const earlier of userTexts.slice(0, -1).reverse()) {
+      if (showtime) break;
+      showtime = showtimeSearch(earlier, ctx)?.showtimes[0];
+    }
+    showtime ??= searchFunny(ctx)?.showtimes[0];
+    const best = showtime ? ctx.bestSeats(showtime, partySize) : null;
+    if (!showtime || !best) return { reply: text.none, cards: [] };
+    const labels = best.seats.map((seat) => `${seat.row}${String(seat.number)}`);
+    const separator = ctx.locale === 'ar' ? '، ' : ', ';
+    return {
+      reply: fill(text.seats, {
+        seats: labels.join(separator),
+        row: best.seats[0]?.row ?? '',
+        price: `${String(best.totalTnd)}\u00A0${CURRENCY[ctx.locale]}`,
+      }),
+      cards: [
+        {
+          type: 'seats',
+          showtime: ctx.showtimeCard(showtime),
+          seats: best.seats.map((seat, i) => ({ id: seat.id, label: labels[i] ?? '' })),
+          peopleCount: best.seats.reduce((n, seat) => n + seat.capacity, 0),
+          totalTnd: best.totalTnd,
+        },
+      ],
+    };
+  }
+
+  const search = showtimeSearch(last, ctx);
+  if (search !== undefined) {
+    if (!search) return { reply: text.none, cards: [] };
+    return {
+      reply: text[search.key],
+      cards: search.showtimes.map((s) => ({ type: 'showtime', showtime: ctx.showtimeCard(s) })),
+    };
+  }
+
+  if (films.length) {
+    return {
+      reply: text.film,
+      cards: films.slice(0, 3).map((film) => ({ type: 'film', film: ctx.filmCard(film) })),
+    };
+  }
+
+  return { reply: text.fallback, cards: [] };
+}

@@ -14,8 +14,10 @@ export class MockRealtimeClient implements RealtimeClient {
   private readonly reconnectListeners = new Set<() => void>();
   private readonly unsubscribeHub: Unsubscribe[];
   private closed = false;
+  private readonly hub: MockRealtimeHub;
 
   constructor(hub: MockRealtimeHub) {
+    this.hub = hub;
     this.unsubscribeHub = [
       hub.subscribeSeats((event) => {
         if (this.rooms.has(event.showtimeId)) this.deliver(this.seatListeners, event);
@@ -27,11 +29,13 @@ export class MockRealtimeClient implements RealtimeClient {
   }
 
   joinShowtime(showtimeId: string): void {
-    if (!this.closed) this.rooms.add(showtimeId);
+    if (this.closed || this.rooms.has(showtimeId)) return;
+    this.rooms.add(showtimeId);
+    this.hub.joinRoom(showtimeId);
   }
 
   leaveShowtime(showtimeId: string): void {
-    this.rooms.delete(showtimeId);
+    if (this.rooms.delete(showtimeId)) this.hub.leaveRoom(showtimeId);
   }
 
   onSeatsChanged(listener: (event: SeatsChangedEvent) => void): Unsubscribe {
@@ -53,6 +57,7 @@ export class MockRealtimeClient implements RealtimeClient {
 
   close(): void {
     this.closed = true;
+    for (const room of this.rooms) this.hub.leaveRoom(room);
     this.rooms.clear();
     for (const unsubscribe of this.unsubscribeHub) unsubscribe();
     this.seatListeners.clear();

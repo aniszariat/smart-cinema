@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-27):** planning and the D1 design stage are complete, and phase 0 (foundations) is done and verified. The project is a Git repository: `main` holds the docs and the approved designs; `develop_frontend_v1` holds phase 0, one commit per step (not merged into `main`, no remote yet). `npm run dev` shows the web skeleton answering `GET /api/health` from the mock API. Next: phase F1 (guest workflow), starting with its contract.
+**Current state (2026-12-28):** planning, the D1 design stage and phase 0 are done. Phase F1 (guest workflow) is in progress on `develop_frontend_v1`: its contract and mock API (F1-01) are done. Next: the design system (F1-02). `main` holds the docs and approved designs; `develop_frontend_v1` is not merged into it and there is no remote yet.
 
 ## Phase overview
 
@@ -15,7 +15,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | PL. Planning | ✅ Done | 5 / 5 |
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
-| F1. Guest workflow (frontend) | ⬜ Pending | 0 / 9 |
+| F1. Guest workflow (frontend) | 🔄 In Progress | 1 / 9 |
 | D2. Customer screen design | ⬜ Pending | 0 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
@@ -72,7 +72,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 
 | ID | Task | Status | Last Updated | Notes |
 |---|---|---|---|---|
-| F1-01 | Contract + mocks: catalogue, seat map, checkouts, popular films, assistant (guest) | ⬜ Pending | — | |
+| F1-01 | Contract + mocks: catalogue, seat map, checkouts, popular films, assistant (guest) | ✅ Done | 2026-12-28 | Contract in `packages/shared` (catalogue, popular films, checkouts, assistant, best-seat search, `Accept-Language`); docs 02 v1.3 and 03 v1.1 add cities with translations, `films.year`, the cinema schedule endpoint, `details` shapes and media addresses. In-browser mock server following doc 04 (8-minute hold, 10-person limit, one checkout per visitor, all-or-nothing holds, expiry, lost race), simulated visitors on open seat maps, a scripted assistant in 4 languages and generated SVG posters and backdrops. Dev controls (`sc-mock`, `scMock`) in the README. Tests: shared 33, demo data 29, web 40; checked in the browser |
 | F1-02 | Design system: tokens (dark/light), fonts, logo SVG, base components | ⬜ Pending | — | |
 | F1-03 | i18n (FR, AR, EN, DE), RTL, language switcher, theme toggle, key-check script | ⬜ Pending | — | |
 | F1-04 | Browsing pages: home, film list, film page, cinemas, showtime picker | ⬜ Pending | — | |
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-28 | F1-01: the guest API contract and the mock API that answers it in the browser (catalogue, seat maps, holds, popular films, assistant, generated film artwork, development controls); docs 02 and 03 gain cities, `films.year`, the cinema schedule endpoint, error `details`, language and media rules | Phase F1 builds its screens against this contract; the backend (B2) must follow the same one | `packages/shared/src/**`, `packages/demo-data/src/{cities,artwork,cinemas,types,index}.ts`, `apps/web/src/mocks/**`, `docs/02-architecture.md`, `docs/03-data-model.md`, `README.md` |
 | 2026-12-27 | Phase 0 built on branch `develop_frontend_v1`, one commit per step: workspaces, strict TypeScript, ESLint/Prettier/Vitest, shared contract, demo data, web skeleton, MSW mock layer, scripts and Playwright smoke tests; doc 02 records the pinned versions (TypeScript 6.0.3), the error code names, the root `.env` and the mock settings | The user asked to start phase 0 on its own branch with regular commits | `package.json`, `tsconfig.base.json`, `eslint.config.js`, `.env.example`, `README.md`, `apps/web/**`, `apps/api/**`, `packages/shared/**`, `packages/demo-data/**`, `docs/02-architecture.md`, `.claude/launch.json` |
 | 2026-12-27 | Created the Git repository: `main` with the docs, project rules and approved designs; branch `develop_frontend_v1` for the frontend | The user asked for a repository with the project structure on `main` and a frontend branch | `.gitignore`, `.gitattributes` |
 | 2026-12-27 | Stage D1 closed: the user approved the guest-screens prototype without changes | It's now the visual reference for phase F1 | `PROJECT_STATUS.md`, `design/README.md` |

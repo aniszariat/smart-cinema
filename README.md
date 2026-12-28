@@ -38,6 +38,17 @@ npm run dev
 
 `VITE_MOCK_AREAS` lists the areas answered by the mock API: `guest`, `customer`, `admin`. To change it, copy `.env.example` to `.env` at the repository root (`.env` is never committed). When the variable isn't set, every area is mocked in development; an empty value turns the mocks off and sends every request to the real API through the Vite proxy. The mocks are never part of the production build.
 
+The mock API keeps its state in the browser tab, so a reload starts fresh. Two development controls help when trying the seat map:
+
+- **Settings at startup:** `localStorage` key `sc-mock`, read when the page loads. For example, in the browser console:
+
+  ```js
+  localStorage.setItem('sc-mock', JSON.stringify({ holdSeconds: 30, visitors: false }))
+  ```
+
+  `holdSeconds` shortens the 8-minute hold, `visitors: false` stops the simulated other visitors, `assistant: false` hides the assistant as if the AI settings were empty. Remove the key to go back to the defaults.
+- **While the app runs:** `scMock.loseNextSeat()` makes the next seat you pick be taken by someone else a moment earlier, and `scMock.settings` changes the settings above.
+
 ## Repository layout
 
 ```

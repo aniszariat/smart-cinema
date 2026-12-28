@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   addDays,
+  backdropSvg,
   CINEMAS,
   CITIES,
   deterministicUuid,
@@ -17,9 +18,11 @@ import {
   generateShowtimes,
   GENRES,
   LAYOUTS,
+  posterSvg,
   suitsFormat,
   tunisLocalToUtc,
   tunisToday,
+  wrapTitle,
   type DemoShowtime,
 } from './index';
 
@@ -294,5 +297,27 @@ describe('showtime generator', () => {
       expect(shows.every((s) => s.date >= releaseDate)).toBe(true);
       expect(shows.filter((s) => s.date === releaseDate).length, film.slug).toBeGreaterThan(5);
     }
+  });
+});
+
+describe('artwork', () => {
+  it('fits every title on a poster in at most 3 lines', () => {
+    for (const film of FILMS) {
+      const { lines, fontSize } = wrapTitle(film.originalTitle);
+      expect(lines.length).toBeLessThanOrEqual(3);
+      expect(fontSize).toBeGreaterThanOrEqual(14);
+      expect(lines.join(' ')).toBe(film.originalTitle);
+    }
+  });
+
+  it('draws a poster and a backdrop for every film, with the title escaped', () => {
+    for (const film of FILMS) {
+      const poster = posterSvg(film);
+      expect(poster.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
+      expect(poster).toContain(String(film.year));
+      expect(poster).not.toMatch(/<text[^>]*>[^<]*[&'"][^<]*<\/text>/);
+      expect(backdropSvg(film)).toContain('viewBox="0 0 1600 700"');
+    }
+    expect(wrapTitle('Tom & Jerry').lines.join(' ')).toBe('Tom & Jerry');
   });
 });

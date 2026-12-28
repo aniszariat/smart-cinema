@@ -11,3 +11,4 @@ export { LAYOUTS, LAYOUT_SPECS, buildLayout } from './layouts';
 export { generateShowtimes, suitsFormat, type GenerateShowtimesOptions } from './showtimes';
 export { createRandom, deterministicUuid, hashString } from './random';
 export { addDays, tunisLocalToUtc, tunisToday } from './time';
+export { backdropSvg, posterSvg, wrapTitle } from './artwork';
