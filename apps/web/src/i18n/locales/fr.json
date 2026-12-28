@@ -2,6 +2,29 @@
   "app": {
     "name": "Smart Cinema"
   },
+  "nav": {
+    "main": "Principal",
+    "films": "Films",
+    "cinemas": "Cinémas"
+  },
+  "header": {
+    "skip": "Aller au contenu",
+    "menu": "Menu",
+    "language": "Langue",
+    "languageCurrent": "Langue : {{name}}",
+    "theme": "Thème",
+    "toLight": "Passer au thème clair",
+    "toDark": "Passer au thème sombre"
+  },
+  "theme": {
+    "dark": "Sombre",
+    "light": "Clair"
+  },
+  "footer": {
+    "demo": "Données de démonstration : cinémas, adresses, prix et séances sont inventés. Les affiches sont générées.",
+    "explore": "Explorer",
+    "copyright": "© {{year}} Smart Cinema"
+  },
   "common": {
     "close": "Fermer",
     "removeFilter": "Retirer le filtre : {{name}}"

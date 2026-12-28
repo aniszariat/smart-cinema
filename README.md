@@ -29,7 +29,8 @@ npm run dev
 | `npm run dev` | Web app on :5173 with hot reload (the API on :3000 joins in phase B1) |
 | `npm test` | Unit tests (Vitest) in every package |
 | `npm run test:e2e` | End-to-end tests (Playwright) against the dev server |
-| `npm run lint` | ESLint on the whole repository |
+| `npm run lint` | ESLint on the whole repository, then the translation check |
+| `npm run check:i18n` | Checks that the 4 translation files have the same keys, plural forms and placeholders |
 | `npm run typecheck` | TypeScript checks in every package |
 | `npm run format` | Format the code with Prettier |
 | `npm run build` | Production build of the web app (no mocks included) |

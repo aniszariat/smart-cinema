@@ -14,7 +14,8 @@
   "scripts": {
     "dev": "npm run dev -w @smart-cinema/web",
     "build": "npm run build -w @smart-cinema/web",
-    "lint": "eslint . --cache",
+    "lint": "eslint . --cache && npm run check:i18n",
+    "check:i18n": "npm run check:i18n -w @smart-cinema/web",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",

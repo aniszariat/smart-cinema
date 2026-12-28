@@ -7,4 +7,5 @@ export function focusSelf(event: Event): void {
   (event.currentTarget as HTMLElement | null)?.focus();
 }
 
-export const overlayClass = 'fixed inset-0 z-40 animate-fade-in bg-[rgb(10_6_8/0.62)]';
+export const overlayClass =
+  'fixed inset-0 z-40 animate-fade-in bg-[rgb(10_6_8/0.62)] data-[state=closed]:animate-none';

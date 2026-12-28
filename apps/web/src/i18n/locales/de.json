@@ -2,6 +2,29 @@
   "app": {
     "name": "Smart Cinema"
   },
+  "nav": {
+    "main": "Hauptmenü",
+    "films": "Filme",
+    "cinemas": "Kinos"
+  },
+  "header": {
+    "skip": "Zum Inhalt springen",
+    "menu": "Menü",
+    "language": "Sprache",
+    "languageCurrent": "Sprache: {{name}}",
+    "theme": "Design",
+    "toLight": "Zum hellen Design wechseln",
+    "toDark": "Zum dunklen Design wechseln"
+  },
+  "theme": {
+    "dark": "Dunkel",
+    "light": "Hell"
+  },
+  "footer": {
+    "demo": "Demodaten: Kinos, Adressen, Preise und Vorstellungen sind erfunden. Die Plakate sind generiert.",
+    "explore": "Entdecken",
+    "copyright": "© {{year}} Smart Cinema"
+  },
   "common": {
     "close": "Schließen",
     "removeFilter": "Filter entfernen: {{name}}"

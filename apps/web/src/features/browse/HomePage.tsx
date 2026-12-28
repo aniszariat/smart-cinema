@@ -19,37 +19,39 @@ export function HomePage() {
   });
 
   return (
-    <section className="max-w-prose">
-      <h1 className="text-3xl font-semibold">{t('app.name')}</h1>
-      <p className="mt-2 text-muted">{t('home.intro')}</p>
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="max-w-prose">
+        <h1 className="text-h1">{t('app.name')}</h1>
+        <p className="mt-2 text-muted">{t('home.intro')}</p>
 
-      <p
-        className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-3"
-        role="status"
-        data-testid="api-status"
-      >
-        <span className="font-semibold">{t('home.api.label')}</span>
-        {health.isPending && <span className="text-muted">{t('home.api.loading')}</span>}
-        {health.isSuccess && (
-          <span className="text-success">
-            {t('home.api.ok', { time: formatTime(health.data.time, lang) })}
-          </span>
-        )}
-        {health.isError && (
-          <span className="text-danger">
-            {t('home.api.error')}
-            {health.error instanceof ApiError && (
-              <code className="ms-2 text-sm text-muted">{health.error.code}</code>
-            )}
-          </span>
-        )}
-      </p>
-
-      {mockedAreas.length > 0 && (
-        <p className="mt-3 text-sm text-muted" data-testid="mock-areas">
-          {t('home.mock')} <bdi>{mockedAreas.join(', ')}</bdi>
+        <p
+          className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-3"
+          role="status"
+          data-testid="api-status"
+        >
+          <span className="font-semibold">{t('home.api.label')}</span>
+          {health.isPending && <span className="text-muted">{t('home.api.loading')}</span>}
+          {health.isSuccess && (
+            <span className="text-success">
+              {t('home.api.ok', { time: formatTime(health.data.time, lang) })}
+            </span>
+          )}
+          {health.isError && (
+            <span className="text-danger">
+              {t('home.api.error')}
+              {health.error instanceof ApiError && (
+                <code className="ms-2 text-sm text-muted">{health.error.code}</code>
+              )}
+            </span>
+          )}
         </p>
-      )}
+
+        {mockedAreas.length > 0 && (
+          <p className="mt-3 text-sm text-muted" data-testid="mock-areas">
+            {t('home.mock')} <bdi>{mockedAreas.join(', ')}</bdi>
+          </p>
+        )}
+      </div>
     </section>
   );
 }

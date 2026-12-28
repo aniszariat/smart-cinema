@@ -9,7 +9,7 @@ import { Icon, type IconName } from './Icon';
 import { IconButton } from './IconButton';
 
 const dialogPanel =
-  'fixed inset-x-4 top-1/2 z-50 mx-auto max-h-[calc(100dvh-2rem)] max-w-[460px] -translate-y-1/2 animate-rise-in overflow-auto rounded-sheet border border-border bg-surface-raised p-6 text-text shadow-raised outline-none';
+  'fixed inset-x-4 top-1/2 z-50 mx-auto max-h-[calc(100dvh-2rem)] max-w-[460px] -translate-y-1/2 animate-rise-in data-[state=closed]:animate-none overflow-auto rounded-sheet border border-border bg-surface-raised p-6 text-text shadow-raised outline-none';
 
 interface DialogProps {
   open: boolean;

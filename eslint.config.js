@@ -44,11 +44,17 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
 
-  // Plain JavaScript config files: Node globals, no type-aware rules.
+  // Plain JavaScript config files and scripts: Node globals, no type-aware rules.
   {
     files: ['**/*.js', '**/*.mjs', '**/*.cjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
+  },
+
+  // Scripts the web app serves as they are (public/boot.js): browser globals.
+  {
+    files: ['apps/web/public/**/*.js'],
+    languageOptions: { globals: globals.browser },
   },
 
   // Must stay last: turns off rules that clash with Prettier.

@@ -2,6 +2,29 @@
   "app": {
     "name": "Smart Cinema"
   },
+  "nav": {
+    "main": "Main",
+    "films": "Films",
+    "cinemas": "Cinemas"
+  },
+  "header": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "language": "Language",
+    "languageCurrent": "Language: {{name}}",
+    "theme": "Theme",
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "theme": {
+    "dark": "Dark",
+    "light": "Light"
+  },
+  "footer": {
+    "demo": "Demo data: cinemas, addresses, prices and showtimes are invented. Posters are generated placeholders.",
+    "explore": "Explore",
+    "copyright": "© {{year}} Smart Cinema"
+  },
   "common": {
     "close": "Close",
     "removeFilter": "Remove filter: {{name}}"

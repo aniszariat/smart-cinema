@@ -27,7 +27,7 @@ export function Tooltip({ content, shortcut, side = 'bottom', children }: Toolti
           side={side}
           sideOffset={6}
           collisionPadding={8}
-          className="z-50 flex max-w-64 animate-fade-in items-center gap-2 rounded-control bg-text px-2.5 py-1.5 text-small text-bg shadow-raised"
+          className="z-50 flex max-w-64 animate-fade-in data-[state=closed]:animate-none items-center gap-2 rounded-control bg-text px-2.5 py-1.5 text-small text-bg shadow-raised"
         >
           {content}
           {shortcut && (

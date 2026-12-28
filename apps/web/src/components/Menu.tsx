@@ -21,7 +21,7 @@ export function MenuContent({
         sideOffset={6}
         collisionPadding={8}
         className={cx(
-          'z-50 grid min-w-50 animate-fade-in rounded-card border border-border bg-surface-raised p-1.5 text-text shadow-raised',
+          'z-50 grid min-w-50 animate-fade-in data-[state=closed]:animate-none rounded-card border border-border bg-surface-raised p-1.5 text-text shadow-raised',
           className,
         )}
         {...props}

@@ -2,6 +2,29 @@
   "app": {
     "name": "Smart Cinema"
   },
+  "nav": {
+    "main": "القائمة الرئيسية",
+    "films": "الأفلام",
+    "cinemas": "دور السينما"
+  },
+  "header": {
+    "skip": "انتقل إلى المحتوى",
+    "menu": "القائمة",
+    "language": "اللغة",
+    "languageCurrent": "اللغة: {{name}}",
+    "theme": "المظهر",
+    "toLight": "التبديل إلى المظهر الفاتح",
+    "toDark": "التبديل إلى المظهر الداكن"
+  },
+  "theme": {
+    "dark": "داكن",
+    "light": "فاتح"
+  },
+  "footer": {
+    "demo": "بيانات تجريبية: دور السينما والعناوين والأسعار والعروض مُختلَقة. الملصقات مولَّدة.",
+    "explore": "استكشف",
+    "copyright": "© {{year}} Smart Cinema"
+  },
   "common": {
     "close": "إغلاق",
     "removeFilter": "إزالة التصفية: {{name}}"

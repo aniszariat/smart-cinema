@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-28):** planning, the D1 design stage and phase 0 are done. Phase F1 (guest workflow) is in progress on `develop_frontend_v1`: its contract and mock API (F1-01) and the design system (F1-02) are done. Next: languages, right-to-left, language switcher and theme toggle (F1-03). `main` holds the docs and approved designs; `develop_frontend_v1` is not merged into it and there is no remote yet.
+**Current state (2026-12-28):** planning, the D1 design stage and phase 0 are done. Phase F1 (guest workflow) is in progress on `develop_frontend_v1`: its contract and mock API (F1-01), the design system (F1-02) and languages with the header and footer (F1-03) are done. Next: the browsing pages (F1-04). `main` holds the docs and approved designs; `develop_frontend_v1` is not merged into it and there is no remote yet.
 
 ## Phase overview
 
@@ -15,7 +15,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | PL. Planning | ✅ Done | 5 / 5 |
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
-| F1. Guest workflow (frontend) | 🔄 In Progress | 2 / 9 |
+| F1. Guest workflow (frontend) | 🔄 In Progress | 3 / 9 |
 | D2. Customer screen design | ⬜ Pending | 0 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
@@ -74,7 +74,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 |---|---|---|---|---|
 | F1-01 | Contract + mocks: catalogue, seat map, checkouts, popular films, assistant (guest) | ✅ Done | 2026-12-28 | Contract in `packages/shared` (catalogue, popular films, checkouts, assistant, best-seat search, `Accept-Language`); docs 02 v1.3 and 03 v1.1 add cities with translations, `films.year`, the cinema schedule endpoint, `details` shapes and media addresses. In-browser mock server following doc 04 (8-minute hold, 10-person limit, one checkout per visitor, all-or-nothing holds, expiry, lost race), simulated visitors on open seat maps, a scripted assistant in 4 languages and generated SVG posters and backdrops. Dev controls (`sc-mock`, `scMock`) in the README. Tests: shared 33, demo data 29, web 40; checked in the browser |
 | F1-02 | Design system: tokens (dark/light), fonts, logo SVG, base components | ✅ Done | 2026-12-28 | Dark and light tokens from D1 as Tailwind theme colours (Tailwind palette off), type scale with taller Arabic lines, self-hosted IBM Plex fonts, logo mark, wordmark and favicon. Components in `apps/web/src/components` on Radix UI: Button, IconButton with tooltip, fields with linked errors, Chip, SegmentedControl, Badge, RatingStars, Card, Skeleton, EmptyState, Alert, Toast, Dialog, ConfirmDialog, Sheet, Tabs, Menu; `formatPrice` and `formatNumber`. 12 component tests; checked in the browser in both themes, in Arabic and at 375 px. Doc 06 v1.1 fixes the token names |
-| F1-03 | i18n (FR, AR, EN, DE), RTL, language switcher, theme toggle, key-check script | ⬜ Pending | — | |
+| F1-03 | i18n (FR, AR, EN, DE), RTL, language switcher, theme toggle, key-check script | ✅ Done | 2026-12-28 | Header (skip link, nav, language menu, theme button; phone menu sheet with language chips and theme control) and footer. Switching language opens the same page in the other language and is remembered for `/`; the theme is remembered and applied before the first paint by `public/boot.js`. i18next starts in the URL's language. `npm run check:i18n` (also run by `npm run lint`) checks keys, each language's plural forms and placeholders; tried with broken files. 7 new tests; Playwright smoke tests pass; checked in the browser in Arabic at 375 px and in both themes |
 | F1-04 | Browsing pages: home, film list, film page, cinemas, showtime picker | ⬜ Pending | — | |
 | F1-05 | Seat map: live states, instant hold, 8-min countdown, limits, best available, messages | ⬜ Pending | — | |
 | F1-06 | Checkout entry: summary + sign-in/register sheet (UI) | ⬜ Pending | — | |
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-28 | F1-03: header and footer with the language menu, theme button and phone menu; remembered language and theme; the translation check (`npm run check:i18n`, part of `npm run lint`); overlays stop their opening animation when closing so Radix unmounts them at once; doc 02 v1.4 | Every page of F1 sits in this layout, in 4 languages | `apps/web/src/app/**`, `apps/web/public/boot.js`, `apps/web/scripts/check-translations.mjs`, `apps/web/src/i18n/**`, `apps/web/src/components/{Tooltip,Menu,Dialog,Sheet,overlay}.*`, `apps/web/index.html`, `package.json`, `apps/web/package.json`, `eslint.config.js`, `README.md`, `docs/02-architecture.md` |
 | 2026-12-28 | F1-02: design tokens for both themes, self-hosted fonts, logo files and the base components on Radix UI; `/media` is proxied to the API like `/api`; doc 06 v1.1 gives the token names used in code (`--color-muted`, `--color-border-strong`, `--color-hover`, `--color-logo`, `--color-seat-*`), doc 02 pins radix-ui and the font packages | The pages of F1-04 to F1-07 are built from these components | `apps/web/src/styles/index.css`, `apps/web/src/components/**`, `apps/web/src/lib/format.ts`, `apps/web/src/i18n/locales/*.json`, `apps/web/public/favicon.svg`, `apps/web/index.html`, `apps/web/vite.config.ts`, `apps/web/package.json`, `docs/06-design-system.md`, `docs/02-architecture.md` |
 | 2026-12-28 | F1-01: the guest API contract and the mock API that answers it in the browser (catalogue, seat maps, holds, popular films, assistant, generated film artwork, development controls); docs 02 and 03 gain cities, `films.year`, the cinema schedule endpoint, error `details`, language and media rules | Phase F1 builds its screens against this contract; the backend (B2) must follow the same one | `packages/shared/src/**`, `packages/demo-data/src/{cities,artwork,cinemas,types,index}.ts`, `apps/web/src/mocks/**`, `docs/02-architecture.md`, `docs/03-data-model.md`, `README.md` |
 | 2026-12-27 | Phase 0 built on branch `develop_frontend_v1`, one commit per step: workspaces, strict TypeScript, ESLint/Prettier/Vitest, shared contract, demo data, web skeleton, MSW mock layer, scripts and Playwright smoke tests; doc 02 records the pinned versions (TypeScript 6.0.3), the error code names, the root `.env` and the mock settings | The user asked to start phase 0 on its own branch with regular commits | `package.json`, `tsconfig.base.json`, `eslint.config.js`, `.env.example`, `README.md`, `apps/web/**`, `apps/api/**`, `packages/shared/**`, `packages/demo-data/**`, `docs/02-architecture.md`, `.claude/launch.json` |

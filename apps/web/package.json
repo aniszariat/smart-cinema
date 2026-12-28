@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:i18n": "node scripts/check-translations.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "6.0.1",

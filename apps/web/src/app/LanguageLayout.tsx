@@ -1,10 +1,13 @@
 import { isLocale, isRtl, type Locale } from '@smart-cinema/shared';
 import { Direction } from 'radix-ui';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router';
+import { Navigate, Outlet, useLocation, useParams } from 'react-router';
 
-import { Logo } from '../components/Logo';
+import { ToastProvider } from '../components/Toast';
+import { TooltipProvider } from '../components/Tooltip';
+import { Footer } from './Footer';
+import { Header } from './Header';
 import { detectLanguage } from './language';
 
 /**
@@ -24,11 +27,12 @@ export function LanguageLayout() {
 }
 
 function LocalizedShell({ lang }: { lang: Locale }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const dir = isRtl(lang) ? 'rtl' : 'ltr';
 
-  useEffect(() => {
-    void i18n.changeLanguage(lang);
+  // Before the browser paints, so a language switch never shows a frame in the old language.
+  useLayoutEffect(() => {
+    if (i18n.language !== lang) void i18n.changeLanguage(lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
   }, [i18n, lang, dir]);
@@ -36,18 +40,17 @@ function LocalizedShell({ lang }: { lang: Locale }) {
   return (
     // Radix components (tabs, menus, segmented controls) follow the language's direction.
     <Direction.Provider dir={dir}>
-      <div className="min-h-dvh">
-        <header className="border-b border-border">
-          <div className="mx-auto flex h-16 max-w-7xl items-center px-4">
-            <Link to={`/${lang}`} aria-label={t('app.name')} className="no-underline">
-              <Logo />
-            </Link>
+      <TooltipProvider>
+        <ToastProvider>
+          <div className="flex min-h-dvh flex-col">
+            <Header />
+            <main id="main" tabIndex={-1} className="flex-1 outline-none">
+              <Outlet />
+            </main>
+            <Footer />
           </div>
-        </header>
-        <main id="main" className="mx-auto max-w-7xl px-4 py-8">
-          <Outlet />
-        </main>
-      </div>
+        </ToastProvider>
+      </TooltipProvider>
     </Direction.Provider>
   );
 }

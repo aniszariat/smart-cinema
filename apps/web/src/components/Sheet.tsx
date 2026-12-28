@@ -49,8 +49,8 @@ export function Sheet({
         <RadixDialog.Content
           onOpenAutoFocus={focusSelf}
           className={cx(
-            'fixed z-50 flex flex-col bg-surface-raised text-text shadow-raised outline-none',
-            'md:inset-y-0 md:end-0 md:start-auto md:max-h-none md:animate-panel-in md:rounded-none md:border-s md:border-border',
+            'fixed z-50 flex flex-col bg-surface-raised text-text shadow-raised outline-none data-[state=closed]:animate-none',
+            'md:inset-y-0 md:end-0 md:start-auto md:max-h-none md:animate-panel-in md:data-[state=closed]:animate-none md:rounded-none md:border-s md:border-border',
             variant === 'sheet'
               ? 'inset-x-0 bottom-0 max-h-[92dvh] animate-sheet-up rounded-t-sheet md:w-[min(440px,100%)]'
               : 'inset-0 animate-sheet-up md:w-[min(420px,100%)]',
