@@ -9,16 +9,8 @@ function parseDate(date: string): [number, number, number] {
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
-/** Adds days to a YYYY-MM-DD date. */
-export function addDays(date: string, days: number): string {
-  const [year, month, day] = parseDate(date);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}
-
-/** Today's date in Africa/Tunis. */
-export function tunisToday(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(now);
-}
+// Day arithmetic lives in the shared package, which the web app and the API use too.
+export { addDays, tunisToday } from '@smart-cinema/shared';
 
 /** Offset of Africa/Tunis from UTC, in minutes, at a given instant. */
 function tunisOffsetMinutes(instant: Date): number {

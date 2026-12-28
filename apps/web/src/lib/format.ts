@@ -1,4 +1,4 @@
-import { TIME_ZONE, type Locale } from '@smart-cinema/shared';
+import { dateAtNoon, TIME_ZONE, type Locale } from '@smart-cinema/shared';
 
 import i18n from '../i18n';
 
@@ -39,4 +39,46 @@ export function formatTime(iso: string, locale: Locale): string {
     hourCycle: 'h23',
     numberingSystem: 'latn',
   }).format(new Date(iso));
+}
+
+/** A calendar day (YYYY-MM-DD), for example "Wed 30 Dec" or "30 December". */
+export function formatDay(
+  date: string,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' },
+): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    ...options,
+    timeZone: 'UTC',
+    numberingSystem: 'latn',
+  }).format(dateAtNoon(date));
+}
+
+/** "Today", "Tomorrow", or the weekday: the first line of a date chip. */
+export function formatWeekday(date: string, today: string, locale: Locale): string {
+  if (date === today) return i18n.t('common.today', { lng: locale });
+  if (dateAtNoon(date).getTime() - dateAtNoon(today).getTime() === 86_400_000) {
+    return i18n.t('common.tomorrow', { lng: locale });
+  }
+  return formatDay(date, locale, { weekday: 'short' });
+}
+
+/** A day in a menu: "Today 30 Dec", "Fri 1 Jan". */
+export function formatDayOption(date: string, today: string, locale: Locale): string {
+  const short = formatDay(date, locale, { day: 'numeric', month: 'short' });
+  return `${formatWeekday(date, today, locale)} ${short}`;
+}
+
+/** A film's length: "2 h 46 min". */
+export function formatRuntime(minutes: number, locale: Locale): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h === 0
+    ? i18n.t('runtime.minutes', { m, lng: locale })
+    : i18n.t('runtime.hours', { h, m, lng: locale });
+}
+
+/** Names in a sentence: "Action, Adventure and Drama", with each language's own words. */
+export function formatList(items: readonly string[], locale: Locale): string {
+  return new Intl.ListFormat(INTL_LOCALE[locale], { type: 'conjunction' }).format(items);
 }

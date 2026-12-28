@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.1 · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.2 (trailer link) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -149,7 +149,7 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - the assistant button
 - **Film page:**
   - backdrop and poster, title, badges, rating, synopsis
-  - a cast row with photos, and the trailer in a dialog
+  - a cast row with photos, and a "Watch trailer" button that opens the trailer page in a new tab (hidden when the film has none)
   - showtimes: cinema picker (last choice remembered), date strip, time chips grouped by format and version
 - **Seat map:**
   - film, cinema and time at the top, then a curved screen line and the seat grid (pinch to zoom on phones) with its legend

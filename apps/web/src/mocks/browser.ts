@@ -32,6 +32,9 @@ export async function startMockApi(setting: string | undefined): Promise<MockAre
   await worker.start({
     // Requests of areas that aren't mocked go on to the real API through the Vite proxy.
     onUnhandledFrame: 'bypass',
+    // A page loads dozens of posters: logging each answer would bury real messages. The browser's
+    // network panel still lists every request.
+    quiet: true,
   });
   console.info(`[mock API] answering: ${areas.join(', ')}`);
   return areas;

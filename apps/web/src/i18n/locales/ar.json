@@ -27,7 +27,12 @@
   },
   "common": {
     "close": "إغلاق",
-    "removeFilter": "إزالة التصفية: {{name}}"
+    "removeFilter": "إزالة التصفية: {{name}}",
+    "previous": "السابق",
+    "next": "التالي",
+    "today": "اليوم",
+    "tomorrow": "غداً",
+    "retry": "أعد المحاولة"
   },
   "field": {
     "showPassword": "إظهار كلمة المرور",
@@ -50,19 +55,150 @@
     "region": "الإشعارات ({{hotkey}})",
     "announce": "إشعار"
   },
-  "home": {
-    "intro": "هيكل المشروع (المرحلة 0). تأتي الشاشات مع المرحلة F1.",
-    "api": {
-      "label": "API",
-      "loading": "جارٍ الاتصال بالـ API…",
-      "ok": "متصلة · وقت الخادم {{time}}",
-      "error": "تعذّر الوصول"
-    },
-    "mock": "API محاكاة:"
-  },
   "notFound": {
     "title": "الصفحة غير موجودة",
     "body": "هذا العنوان لا يطابق أي صفحة.",
     "home": "العودة إلى الصفحة الرئيسية"
+  },
+  "errors": {
+    "loadTitle": "تعذّر التحميل",
+    "loadBody": "تحقّق من اتصالك ثم أعد المحاولة."
+  },
+  "runtime": {
+    "hours": "{{h}} س {{m}} د",
+    "minutes": "{{m}} د"
+  },
+  "age": {
+    "all": "لجميع الأعمار"
+  },
+  "version": {
+    "vostfr": "نسخة أصلية مترجمة",
+    "vostfrLong": "النسخة الأصلية مع ترجمة فرنسية",
+    "vf": "مدبلج بالفرنسية",
+    "vfLong": "النسخة المدبلجة بالفرنسية",
+    "original": "نسخة أصلية",
+    "originalLong": "النسخة الأصلية",
+    "dubbed": "مدبلج",
+    "dubbedLong": "النسخة المدبلجة"
+  },
+  "showtime": {
+    "from": "ابتداءً من {{price}}",
+    "almostFull": "شبه ممتلئ",
+    "label": "{{time}}، {{format}}، {{version}}، ابتداءً من {{price}}"
+  },
+  "filters": {
+    "city": "المدينة",
+    "allCities": "كل المدن",
+    "cinema": "السينما",
+    "allCinemas": "كل دور السينما",
+    "date": "التاريخ",
+    "anyDay": "أي يوم",
+    "genre": "النوع",
+    "format": "التقنية",
+    "version": "النسخة",
+    "show": "عرض {{films}}",
+    "reset": "إعادة الضبط"
+  },
+  "home": {
+    "hero": {
+      "formats": "بتقنية {{formats}}",
+      "book": "احجز الآن"
+    },
+    "finder": {
+      "title": "ابحث عن عرض",
+      "submit": "عرض المواعيد"
+    },
+    "nowShowing": "يُعرض الآن",
+    "seeAllFilms": "كل الأفلام",
+    "popular": "الأكثر رواجاً هذا الأسبوع",
+    "popularReason": "رائج هذا الأسبوع",
+    "popularAt": "رائج هذا الأسبوع · {{cinema}}",
+    "highlyRated": "تقييم مرتفع من جمهور Smart Cinema",
+    "comingSoon": "قريباً",
+    "releaseFrom": "ابتداءً من {{date}}"
+  },
+  "films": {
+    "title": "الأفلام",
+    "description": "كل ما يُعرض في دور السينما لدينا خلال الأيام الأربعة عشر القادمة.",
+    "view": "الأفلام المعروضة",
+    "nowShowing": "يُعرض الآن",
+    "comingSoon": "قريباً",
+    "search": "بحث",
+    "searchPlaceholder": "العنوان أو الممثل أو المخرج",
+    "filters": "التصفية",
+    "clearAll": "مسح الكل",
+    "empty": {
+      "title": "لا توجد أفلام مطابقة",
+      "body": "جرّب عوامل تصفية أقل أو كلمة أخرى.",
+      "clear": "مسح التصفية"
+    },
+    "count_zero": "لا أفلام",
+    "count_one": "فيلم واحد",
+    "count_two": "فيلمان",
+    "count_few": "{{n}} أفلام",
+    "count_many": "{{n}} فيلماً",
+    "count_other": "{{n}} فيلم"
+  },
+  "film": {
+    "back": "كل الأفلام",
+    "directedBy": "إخراج {{name}}",
+    "trailer": "شاهد الإعلان",
+    "tabs": {
+      "showtimes": "مواعيد العرض",
+      "about": "عن الفيلم"
+    },
+    "noShowsThatDay": "لا عروض في هذا اليوم. جرّب تاريخاً آخر.",
+    "noShows": "لا عروض خلال الأيام الأربعة عشر القادمة.",
+    "soon": {
+      "title": "في دور السينما ابتداءً من {{date}}",
+      "body": "يُفتح الحجز قبل موعد العرض الأول ببضعة أيام."
+    },
+    "synopsis": "القصة",
+    "cast": "الممثلون",
+    "originalTitle": "العنوان الأصلي",
+    "director": "الإخراج",
+    "producers": "الإنتاج",
+    "genres": "الأنواع",
+    "runtime": "المدة",
+    "year": "السنة"
+  },
+  "cinemas": {
+    "title": "دور السينما",
+    "description": "اعثر على سينما قريبة منك واطّلع على برنامجها.",
+    "searchPlaceholder": "الاسم أو المدينة",
+    "columns": {
+      "cinema": "السينما",
+      "city": "المدينة",
+      "formats": "التقنيات",
+      "screens": "القاعات"
+    },
+    "range": "{{from}}–{{to}} من {{total}}",
+    "empty": "لا توجد دور سينما مطابقة. جرّب مدينة أخرى.",
+    "screens_zero": "لا قاعات",
+    "screens_one": "قاعة واحدة",
+    "screens_two": "قاعتان",
+    "screens_few": "{{n}} قاعات",
+    "screens_many": "{{n}} قاعة",
+    "screens_other": "{{n}} قاعة"
+  },
+  "cinema": {
+    "back": "كل دور السينما",
+    "map": "افتح في الخرائط",
+    "tabs": {
+      "schedule": "البرنامج",
+      "info": "الأسعار والقاعات"
+    },
+    "noShows": "لا مزيد من العروض في هذا اليوم.",
+    "prices": "الأسعار",
+    "format": "التقنية",
+    "standardSeat": "مقعد عادي",
+    "coupleSeat": "مقعد ثنائي (شخصان)",
+    "screens": "القاعات",
+    "seats_zero": "لا مقاعد",
+    "seats_one": "مقعد واحد",
+    "seats_two": "مقعدان",
+    "seats_few": "{{n}} مقاعد",
+    "seats_many": "{{n}} مقعداً",
+    "seats_other": "{{n}} مقعد"
   }
 }

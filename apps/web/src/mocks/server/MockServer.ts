@@ -11,11 +11,6 @@ import { tunisToday } from '@smart-cinema/demo-data';
 import {
   AI_GUEST_DAILY_LIMIT,
   ALMOST_FULL_SHARE,
-  findBestSeats,
-  HOLD_MINUTES,
-  MAX_PEOPLE_PER_BOOKING,
-  peopleCount,
-  pickLocalized,
   type AssistantReply,
   type AssistantShowtime,
   type AssistantStatus,
@@ -27,8 +22,14 @@ import {
   type FilmDetail,
   type FilmStatus,
   type FilmSummary,
+  findBestSeats,
   type Genre,
+  HOLD_MINUTES,
   type Locale,
+  MAX_PEOPLE_PER_BOOKING,
+  normalizeForSearch,
+  peopleCount,
+  pickLocalized,
   type Recommendations,
   type SeatMap,
   type Showtime,
@@ -57,7 +58,6 @@ import {
 } from './catalogue';
 import { MockApiError, notFound } from './errors';
 import { effectiveState, OTHER_VISITOR, SeatInventory, type SeatState } from './inventory';
-import { normalize } from './text';
 
 type FilmListQuery = z.output<typeof filmListQuerySchema>;
 type FilmShowtimesQuery = z.output<typeof filmShowtimesQuerySchema>;
@@ -181,7 +181,7 @@ export class MockServer {
   }
 
   films(query: FilmListQuery, locale: Locale): FilmSummary[] {
-    const words = query.q ? normalize(query.q).split(/\s+/).filter(Boolean) : [];
+    const words = query.q ? normalizeForSearch(query.q).split(/\s+/).filter(Boolean) : [];
     const showtimeFilter =
       query.city !== undefined ||
       query.cinema !== undefined ||
@@ -193,7 +193,7 @@ export class MockServer {
     const matches = (film: MockFilm): boolean => {
       if (this.filmStatus(film) !== query.status) return false;
       if (words.length) {
-        const text = normalize(
+        const text = normalizeForSearch(
           [film.demo.originalTitle, ...film.demo.directors, ...film.demo.cast].join(' '),
         );
         if (!words.every((word) => text.includes(word))) return false;

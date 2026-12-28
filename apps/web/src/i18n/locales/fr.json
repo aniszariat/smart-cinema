@@ -27,7 +27,12 @@
   },
   "common": {
     "close": "Fermer",
-    "removeFilter": "Retirer le filtre : {{name}}"
+    "removeFilter": "Retirer le filtre : {{name}}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "today": "Aujourd’hui",
+    "tomorrow": "Demain",
+    "retry": "Réessayer"
   },
   "field": {
     "showPassword": "Afficher le mot de passe",
@@ -47,19 +52,141 @@
     "region": "Notifications ({{hotkey}})",
     "announce": "Notification"
   },
-  "home": {
-    "intro": "Squelette du projet (phase 0). Les écrans arrivent avec la phase F1.",
-    "api": {
-      "label": "API",
-      "loading": "Connexion à l’API…",
-      "ok": "Connectée · heure du serveur {{time}}",
-      "error": "Injoignable"
-    },
-    "mock": "API simulée :"
-  },
   "notFound": {
     "title": "Page introuvable",
     "body": "Cette adresse ne correspond à aucune page.",
     "home": "Retour à l’accueil"
+  },
+  "errors": {
+    "loadTitle": "Le chargement a échoué",
+    "loadBody": "Vérifiez votre connexion, puis réessayez."
+  },
+  "runtime": {
+    "hours": "{{h}} h {{m}} min",
+    "minutes": "{{m}} min"
+  },
+  "age": {
+    "all": "Tous publics"
+  },
+  "version": {
+    "vostfr": "VOSTFR",
+    "vostfrLong": "Version originale sous-titrée en français",
+    "vf": "VF",
+    "vfLong": "Version française",
+    "original": "VO",
+    "originalLong": "Version originale",
+    "dubbed": "Doublé",
+    "dubbedLong": "Version doublée"
+  },
+  "showtime": {
+    "from": "dès {{price}}",
+    "almostFull": "Presque complet",
+    "label": "{{time}}, {{format}}, {{version}}, dès {{price}}"
+  },
+  "filters": {
+    "city": "Ville",
+    "allCities": "Toutes les villes",
+    "cinema": "Cinéma",
+    "allCinemas": "Tous les cinémas",
+    "date": "Date",
+    "anyDay": "N’importe quel jour",
+    "genre": "Genre",
+    "format": "Format",
+    "version": "Version",
+    "show": "Afficher {{films}}",
+    "reset": "Réinitialiser"
+  },
+  "home": {
+    "hero": {
+      "formats": "En {{formats}}",
+      "book": "Réserver"
+    },
+    "finder": {
+      "title": "Trouver une séance",
+      "submit": "Voir les séances"
+    },
+    "nowShowing": "À l’affiche",
+    "seeAllFilms": "Voir tous les films",
+    "popular": "Populaires cette semaine",
+    "popularReason": "Populaire cette semaine",
+    "popularAt": "Populaire cette semaine · {{cinema}}",
+    "highlyRated": "Très bien noté par le public Smart Cinema",
+    "comingSoon": "Prochainement",
+    "releaseFrom": "Dès le {{date}}"
+  },
+  "films": {
+    "title": "Films",
+    "description": "Tout ce qui passe dans nos cinémas pendant les 14 prochains jours.",
+    "view": "Films à afficher",
+    "nowShowing": "À l’affiche",
+    "comingSoon": "Prochainement",
+    "search": "Rechercher",
+    "searchPlaceholder": "Titre, acteur ou réalisateur",
+    "filters": "Filtres",
+    "clearAll": "Tout effacer",
+    "empty": {
+      "title": "Aucun film ne correspond",
+      "body": "Essayez avec moins de filtres ou un autre mot.",
+      "clear": "Effacer les filtres"
+    },
+    "count_one": "{{n}} film",
+    "count_many": "{{n}} films",
+    "count_other": "{{n}} films"
+  },
+  "film": {
+    "back": "Tous les films",
+    "directedBy": "Réalisé par {{name}}",
+    "trailer": "Voir la bande-annonce",
+    "tabs": {
+      "showtimes": "Séances",
+      "about": "À propos du film"
+    },
+    "noShowsThatDay": "Pas de séance ce jour-là. Essayez une autre date.",
+    "noShows": "Aucune séance dans les 14 prochains jours.",
+    "soon": {
+      "title": "Au cinéma dès le {{date}}",
+      "body": "Les réservations ouvrent quelques jours avant la sortie."
+    },
+    "synopsis": "Synopsis",
+    "cast": "Distribution",
+    "originalTitle": "Titre original",
+    "director": "Réalisation",
+    "producers": "Production",
+    "genres": "Genres",
+    "runtime": "Durée",
+    "year": "Année"
+  },
+  "cinemas": {
+    "title": "Cinémas",
+    "description": "Trouvez un cinéma près de chez vous et son programme.",
+    "searchPlaceholder": "Nom ou ville",
+    "columns": {
+      "cinema": "Cinéma",
+      "city": "Ville",
+      "formats": "Formats",
+      "screens": "Salles"
+    },
+    "range": "{{from}}–{{to}} sur {{total}}",
+    "empty": "Aucun cinéma ne correspond. Essayez une autre ville.",
+    "screens_one": "{{n}} salle",
+    "screens_many": "{{n}} salles",
+    "screens_other": "{{n}} salles"
+  },
+  "cinema": {
+    "back": "Tous les cinémas",
+    "map": "Ouvrir dans Maps",
+    "tabs": {
+      "schedule": "Programme",
+      "info": "Tarifs et salles"
+    },
+    "noShows": "Plus de séance ce jour-là.",
+    "prices": "Tarifs",
+    "format": "Format",
+    "standardSeat": "Siège standard",
+    "coupleSeat": "Siège duo (2 personnes)",
+    "screens": "Salles",
+    "seats_one": "{{n}} place",
+    "seats_many": "{{n}} places",
+    "seats_other": "{{n}} places"
   }
 }

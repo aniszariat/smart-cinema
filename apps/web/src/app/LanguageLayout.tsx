@@ -1,9 +1,10 @@
 import { isLocale, isRtl, type Locale } from '@smart-cinema/shared';
 import { Direction } from 'radix-ui';
-import { useLayoutEffect } from 'react';
+import { Suspense, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, useLocation, useParams } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'react-router';
 
+import { Spinner } from '../components/Spinner';
 import { ToastProvider } from '../components/Toast';
 import { TooltipProvider } from '../components/Tooltip';
 import { Footer } from './Footer';
@@ -45,12 +46,35 @@ function LocalizedShell({ lang }: { lang: Locale }) {
           <div className="flex min-h-dvh flex-col">
             <Header />
             <main id="main" tabIndex={-1} className="flex-1 outline-none">
-              <Outlet />
+              <Suspense fallback={<PageLoading />}>
+                <Outlet />
+              </Suspense>
             </main>
             <Footer />
           </div>
+          {/*
+            New pages open at the top; back and forward return to where the visitor was. The first
+            page of a visit has no history key of its own ("default"), so its address stands in:
+            otherwise every first page would share one saved position.
+          */}
+          <ScrollRestoration
+            getKey={(location) =>
+              location.key === 'default' ? location.pathname + location.search : location.key
+            }
+          />
         </ToastProvider>
       </TooltipProvider>
     </Direction.Provider>
+  );
+}
+
+/** While a page's code loads: nothing for 300 ms, then a spinner (most loads are faster). */
+function PageLoading() {
+  return (
+    <div className="grid min-h-[50vh] place-items-center text-muted">
+      <span className="animate-[fade-in_200ms_300ms_both]">
+        <Spinner size={28} />
+      </span>
+    </div>
   );
 }

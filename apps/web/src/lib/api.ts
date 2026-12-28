@@ -1,7 +1,8 @@
 /**
  * API client: a `fetch` wrapper that reads the endpoint definitions of the shared contract
  * (docs/02 §8.2). Responses are validated against the contract, so a mock or API that drifts from
- * it fails loudly in development. The bearer token and the one-time refresh on 401 come in F2.
+ * it fails loudly in development. Each request names the interface language, which the API answers
+ * in (docs/02 §4.5). The bearer token and the one-time refresh on 401 come in F2.
  */
 import {
   apiErrorSchema,
@@ -11,6 +12,8 @@ import {
   type EndpointQuery,
   type EndpointResponse,
   type ErrorCode,
+  LANGUAGE_HEADER,
+  type Locale,
   type PathParams,
 } from '@smart-cinema/shared';
 
@@ -36,6 +39,8 @@ type ParamsOption<E extends EndpointDefinition> = keyof PathParams<E['path']> ex
 export type RequestOptions<E extends EndpointDefinition> = ParamsOption<E> & {
   query?: EndpointQuery<E>;
   body?: EndpointBody<E>;
+  /** Language of the texts in the answer; query keys include it, so a switch refetches. */
+  language?: Locale;
   signal?: AbortSignal;
 };
 
@@ -77,6 +82,7 @@ export async function apiRequest<E extends EndpointDefinition>(
     method: endpoint.method,
     headers: {
       Accept: 'application/json',
+      ...(options?.language ? { [LANGUAGE_HEADER]: options.language } : {}),
       ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
     },
     body: hasBody ? JSON.stringify(options.body) : undefined,

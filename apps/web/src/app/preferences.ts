@@ -2,12 +2,14 @@ import { isLocale, type Locale } from '@smart-cinema/shared';
 import { useSyncExternalStore } from 'react';
 
 /**
- * The visitor's own choices, kept in this browser: theme and language (docs/02 §8.2). Signed-in
+ * The visitor's own choices, kept in this browser: theme, language and cinema (docs/02 §8.2). Signed-in
  * customers also get them saved in their profile (phase F2). `public/boot.js` reads the same keys
  * before the app starts, so the first paint already has the right theme.
  */
 export const THEME_KEY = 'sc-theme';
 export const LANGUAGE_KEY = 'sc-lang';
+/** The cinema the visitor last picked (docs/01 C-04): the film page and the home page start there. */
+export const CINEMA_KEY = 'sc-cinema';
 
 export type Theme = 'dark' | 'light';
 
@@ -19,9 +21,10 @@ function read(key: string): string | null {
   }
 }
 
-function write(key: string, value: string): void {
+function write(key: string, value: string | undefined): void {
   try {
-    localStorage.setItem(key, value);
+    if (value === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {
     // storage blocked: nothing to do
   }
@@ -62,4 +65,16 @@ export function savedLanguage(): Locale | undefined {
 
 export function saveLanguage(lang: Locale): void {
   write(LANGUAGE_KEY, lang);
+}
+
+/* ---------- Cinema ---------- */
+
+/** Slug of the cinema the visitor last picked, if any. */
+export function savedCinema(): string | undefined {
+  return read(CINEMA_KEY) ?? undefined;
+}
+
+/** Remembers a cinema, or forgets it when the visitor picks "All cinemas". */
+export function saveCinema(slug: string | undefined): void {
+  write(CINEMA_KEY, slug);
 }

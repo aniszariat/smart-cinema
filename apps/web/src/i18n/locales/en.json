@@ -27,7 +27,12 @@
   },
   "common": {
     "close": "Close",
-    "removeFilter": "Remove filter: {{name}}"
+    "removeFilter": "Remove filter: {{name}}",
+    "previous": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "retry": "Try again"
   },
   "field": {
     "showPassword": "Show password",
@@ -46,19 +51,138 @@
     "region": "Notifications ({{hotkey}})",
     "announce": "Notification"
   },
-  "home": {
-    "intro": "Project skeleton (phase 0). The screens arrive with phase F1.",
-    "api": {
-      "label": "API",
-      "loading": "Connecting to the API…",
-      "ok": "Connected · server time {{time}}",
-      "error": "Unreachable"
-    },
-    "mock": "Mock API:"
-  },
   "notFound": {
     "title": "Page not found",
     "body": "This address doesn’t match any page.",
     "home": "Back to home"
+  },
+  "errors": {
+    "loadTitle": "This didn’t load",
+    "loadBody": "Check your connection, then try again."
+  },
+  "runtime": {
+    "hours": "{{h}} h {{m}} min",
+    "minutes": "{{m}} min"
+  },
+  "age": {
+    "all": "All ages"
+  },
+  "version": {
+    "vostfr": "VOSTFR",
+    "vostfrLong": "Original version, French subtitles",
+    "vf": "VF",
+    "vfLong": "French dubbed version",
+    "original": "OV",
+    "originalLong": "Original version",
+    "dubbed": "Dubbed",
+    "dubbedLong": "Dubbed version"
+  },
+  "showtime": {
+    "from": "from {{price}}",
+    "almostFull": "Almost full",
+    "label": "{{time}}, {{format}}, {{version}}, from {{price}}"
+  },
+  "filters": {
+    "city": "City",
+    "allCities": "All cities",
+    "cinema": "Cinema",
+    "allCinemas": "All cinemas",
+    "date": "Date",
+    "anyDay": "Any day",
+    "genre": "Genre",
+    "format": "Format",
+    "version": "Language version",
+    "show": "Show {{films}}",
+    "reset": "Reset"
+  },
+  "home": {
+    "hero": {
+      "formats": "Now in {{formats}}",
+      "book": "Book now"
+    },
+    "finder": {
+      "title": "Find a showtime",
+      "submit": "Find showtimes"
+    },
+    "nowShowing": "Now showing",
+    "seeAllFilms": "See all films",
+    "popular": "Popular this week",
+    "popularReason": "Popular this week",
+    "popularAt": "Popular this week · {{cinema}}",
+    "highlyRated": "Highly rated by Smart Cinema audiences",
+    "comingSoon": "Coming soon",
+    "releaseFrom": "From {{date}}"
+  },
+  "films": {
+    "title": "Films",
+    "description": "Everything showing in our cinemas over the next 14 days.",
+    "view": "Films to show",
+    "nowShowing": "Now showing",
+    "comingSoon": "Coming soon",
+    "search": "Search",
+    "searchPlaceholder": "Title, actor or director",
+    "filters": "Filters",
+    "clearAll": "Clear all",
+    "empty": {
+      "title": "No films match your search",
+      "body": "Try fewer filters or another word.",
+      "clear": "Clear filters"
+    },
+    "count_one": "{{n}} film",
+    "count_other": "{{n}} films"
+  },
+  "film": {
+    "back": "All films",
+    "directedBy": "Directed by {{name}}",
+    "trailer": "Watch trailer",
+    "tabs": {
+      "showtimes": "Showtimes",
+      "about": "About the film"
+    },
+    "noShowsThatDay": "No showtimes on this day. Try another date.",
+    "noShows": "No showtimes in the next 14 days.",
+    "soon": {
+      "title": "In cinemas from {{date}}",
+      "body": "Booking opens a few days before the release."
+    },
+    "synopsis": "Synopsis",
+    "cast": "Cast",
+    "originalTitle": "Original title",
+    "director": "Director",
+    "producers": "Producers",
+    "genres": "Genres",
+    "runtime": "Runtime",
+    "year": "Year"
+  },
+  "cinemas": {
+    "title": "Cinemas",
+    "description": "Find a cinema near you and see what’s on.",
+    "searchPlaceholder": "Name or city",
+    "columns": {
+      "cinema": "Cinema",
+      "city": "City",
+      "formats": "Formats",
+      "screens": "Screens"
+    },
+    "range": "{{from}}–{{to}} of {{total}}",
+    "empty": "No cinemas match. Try another city.",
+    "screens_one": "{{n}} screen",
+    "screens_other": "{{n}} screens"
+  },
+  "cinema": {
+    "back": "All cinemas",
+    "map": "Open in Maps",
+    "tabs": {
+      "schedule": "Schedule",
+      "info": "Prices and screens"
+    },
+    "noShows": "No more showtimes on this day.",
+    "prices": "Prices",
+    "format": "Format",
+    "standardSeat": "Standard seat",
+    "coupleSeat": "Couple seat (2 people)",
+    "screens": "Screens",
+    "seats_one": "{{n}} seat",
+    "seats_other": "{{n}} seats"
   }
 }

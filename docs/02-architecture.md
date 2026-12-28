@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.4 (2026-12-28): remembered language and theme (1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
+Status: agreed during planning (2026-12-25) · Version 1.5 (2026-12-28): remembered cinema; Tunis day and search-text helpers in `packages/shared` (1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
 
 ## 1. Overview
 
@@ -234,7 +234,7 @@ If the three `AI_*` values aren't filled in, the assistant is turned off and its
 
 ### 4.5 Time and money
 
-- **Time:** stored as `timestamptz` (UTC) in PostgreSQL and sent as ISO 8601 strings with an offset. The web app displays times in **Africa/Tunis** with a 24-hour clock. Words like "tonight" are worked out in Africa/Tunis. Seat-hold timing uses the database clock (`now()`) only, never the app server's clock.
+- **Time:** stored as `timestamptz` (UTC) in PostgreSQL and sent as ISO 8601 strings with an offset. The web app displays times in **Africa/Tunis** with a 24-hour clock. Words like "tonight" are worked out in Africa/Tunis. Seat-hold timing uses the database clock (`now()`) only, never the app server's clock. Calendar days (`YYYY-MM-DD`, such as the `date` filter and the 14-day strips) are Africa/Tunis days, counted with the helpers in `packages/shared/src/dates.ts`; text search ignores accents and case through `normalizeForSearch` in `packages/shared/src/text.ts`. The web app, the mock API and the API share both.
 - **Money:** whole Tunisian dinars stored as `integer` columns named `*_tnd`. No floats anywhere. The server always calculates prices and totals itself; amounts sent by the browser are only used for the "price changed" check.
 
 ### 4.6 Language and media
@@ -406,7 +406,7 @@ The language is part of every URL (`/fr/...`, `/ar/...`, `/en/...`, `/de/...`), 
 - **API client:** a `fetch` wrapper that adds the bearer token. On a 401 it tries one refresh and repeats the request. Error codes become translated messages.
 - **Code splitting:** the back office and the scanner are loaded only when opened, so customers don't download them.
 - **Live seat map:** the Socket.IO connection opens on the seat map page only. After a reconnect, the page joins its room again and reloads the full seat map, so missed events don't matter.
-- **Theme:** dark by default; light mode via `data-theme` on `<html>`, saved in the browser and in the profile. The browser keeps the theme and the last picked language in `localStorage` (`sc-theme`, `sc-lang`); `public/boot.js`, a plain script allowed by the Content Security Policy, applies the theme and the URL's direction before the first paint.
+- **Theme:** dark by default; light mode via `data-theme` on `<html>`, saved in the browser and in the profile. The browser keeps the theme, the last picked language and the last picked cinema (docs/01 C-04) in `localStorage` (`sc-theme`, `sc-lang`, `sc-cinema`); `public/boot.js`, a plain script allowed by the Content Security Policy, applies the theme and the URL's direction before the first paint.
 - **Right-to-left:** `<html lang dir>` follows the language. The layout uses logical CSS properties only.
 
 ### 8.3 Mock API (frontend-first)

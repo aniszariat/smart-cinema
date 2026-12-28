@@ -6,6 +6,7 @@
  * The reply texts are mock server output, like the model's replies, not interface text.
  */
 import { addDays } from '@smart-cinema/demo-data';
+import { normalizeForSearch } from '@smart-cinema/shared';
 import type {
   AssistantCard,
   AssistantMessage,
@@ -15,7 +16,6 @@ import type {
 } from '@smart-cinema/shared';
 
 import type { MockFilm, MockSeat, MockShowtime } from './catalogue';
-import { normalize } from './text';
 
 export interface ScriptContext {
   locale: Locale;
@@ -170,7 +170,7 @@ function showtimeSearch(text: string, ctx: ScriptContext): Search | undefined {
 
 function mentionedFilms(text: string, ctx: ScriptContext): MockFilm[] {
   return ctx.films.filter((film) => {
-    const title = normalize(film.demo.originalTitle);
+    const title = normalizeForSearch(film.demo.originalTitle);
     return title.length >= 4 && text.includes(title);
   });
 }
@@ -184,7 +184,9 @@ export function scriptedReply(
   ctx: ScriptContext,
 ): { reply: string; cards: AssistantCard[] } {
   const text = TEXT[ctx.locale];
-  const userTexts = messages.filter((m) => m.role === 'user').map((m) => normalize(m.content));
+  const userTexts = messages
+    .filter((m) => m.role === 'user')
+    .map((m) => normalizeForSearch(m.content));
   const last = userTexts.at(-1) ?? '';
   const films = mentionedFilms(last, ctx);
 
