@@ -188,5 +188,76 @@
     "seats_one": "{{n}} place",
     "seats_many": "{{n}} places",
     "seats_other": "{{n}} places"
+  },
+  "steps": {
+    "label": "Étapes de la réservation",
+    "seats": "Places",
+    "payment": "Paiement",
+    "ticket": "Billet"
+  },
+  "seats": {
+    "title": "Choisissez vos places",
+    "back": "Retour au film",
+    "screen": "Écran",
+    "map": "Plan de salle",
+    "legendLabel": "Légende du plan",
+    "legend": {
+      "available": "Libre",
+      "mine": "Vos places",
+      "held": "En cours de réservation",
+      "booked": "Vendue",
+      "blocked": "Indisponible",
+      "couple": "Siège duo"
+    },
+    "party": "Personnes",
+    "fewer": "Moins de personnes",
+    "more": "Plus de personnes",
+    "best": "Meilleures places",
+    "bestNone": "Plus de places côte à côte pour {{people}}. Essayez avec moins de personnes.",
+    "zoomIn": "Agrandir",
+    "zoomOut": "Réduire",
+    "live": "En direct : les places se mettent à jour quand d’autres personnes réservent.",
+    "timeLeft": "Temps restant",
+    "pick": "Choisissez vos places",
+    "total": "Total",
+    "continue": "Continuer",
+    "count_one": "{{count}} place",
+    "count_many": "{{count}} places",
+    "count_other": "{{count}} places",
+    "people_one": "{{count}} personne",
+    "people_many": "{{count}} personnes",
+    "people_other": "{{count}} personnes",
+    "need": "Choisissez au moins une place pour continuer.",
+    "limit": "Vous pouvez réserver pour {{max}} personnes au maximum. Un siège duo compte pour 2.",
+    "lost": "Quelqu’un vient de prendre {{seats}}. Choisissez une autre place.",
+    "failed": "Vos places n’ont pas pu être mises à jour. Réessayez.",
+    "closedTitle": "La vente est terminée pour cette séance",
+    "cancelledTitle": "Cette séance a été annulée",
+    "closedBody": "Choisissez une autre séance pour ce film.",
+    "otherShowtimes": "Voir les autres séances",
+    "seatLabel": "Rang {{row}}, place {{number}}, {{type}}, {{price}}, {{status}}",
+    "type": {
+      "standard": "standard",
+      "couple": "siège duo"
+    },
+    "status": {
+      "available": "libre",
+      "mine": "sélectionnée",
+      "held": "en cours de réservation",
+      "booked": "vendue",
+      "blocked": "indisponible"
+    }
+  },
+  "hold": {
+    "chip": "Revenir à vos places, il reste {{time}}",
+    "warn2": "Plus que 2 minutes pour terminer votre réservation.",
+    "warn1": "Plus qu’une minute.",
+    "expiredTitle": "Temps écoulé",
+    "expiredBody": "Vos places ont été libérées pour que d’autres puissent réserver. Vous pouvez en choisir de nouveau.",
+    "chooseAgain": "Choisir à nouveau",
+    "replaceTitle": "Libérer vos autres places ?",
+    "replaceBody": "Vous tenez {{seats}} pour {{film}}, {{time}}. Vous pouvez tenir des places pour une seule séance à la fois.",
+    "keep": "Garder mes places",
+    "release": "Libérer et continuer"
   }
 }

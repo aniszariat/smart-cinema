@@ -11,18 +11,41 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
 import { routes } from '../app/router';
+import { setRealtimeClientFactory } from '../lib/realtime';
 import { handlersFor } from '../mocks/handlers';
+import { MockRealtimeHub } from '../mocks/realtime/hub';
+import { MockRealtimeClient } from '../mocks/realtime/MockRealtimeClient';
 import { MockServer, type MockServerOptions } from '../mocks/server/MockServer';
 
 // Pages wait for a few requests in a row; leave room when the whole suite runs in parallel.
 configure({ asyncUtilTimeout: 4000 });
 
-// jsdom doesn't scroll; the router's scroll restoration calls this on every page.
+// jsdom doesn't scroll or match media queries; pages call these.
 window.scrollTo = () => undefined;
+Element.prototype.scrollIntoView = () => undefined;
+window.matchMedia = (query: string) => {
+  const list: Pick<
+    MediaQueryList,
+    'matches' | 'media' | 'onchange' | 'addEventListener' | 'removeEventListener' | 'dispatchEvent'
+  > = {
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  };
+  return list as MediaQueryList;
+};
 
-/** Starts the guest mock API for the tests of one file. No simulated visitors unless asked. */
+/**
+ * Starts the guest mock API for the tests of one file, with its real-time events. No simulated
+ * visitors unless asked.
+ */
 export function startMockApi(options: MockServerOptions = {}) {
-  const mock = new MockServer({ visitors: false, ...options });
+  const hub = new MockRealtimeHub();
+  const mock = new MockServer({ visitors: false, hub, ...options });
+  setRealtimeClientFactory(() => new MockRealtimeClient(hub));
   const server = setupServer(...handlersFor(['guest'], mock, { assistantDelayMs: [0, 0] }));
   beforeAll(() => {
     server.listen({ onUnhandledFrame: 'error' });
@@ -34,7 +57,7 @@ export function startMockApi(options: MockServerOptions = {}) {
   afterAll(() => {
     server.close();
   });
-  return { mock, server };
+  return { mock, server, hub };
 }
 
 /** Renders the app at a path; returns the router to check where it went. */

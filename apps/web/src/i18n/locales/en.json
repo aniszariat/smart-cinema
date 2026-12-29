@@ -184,5 +184,74 @@
     "screens": "Screens",
     "seats_one": "{{n}} seat",
     "seats_other": "{{n}} seats"
+  },
+  "steps": {
+    "label": "Booking steps",
+    "seats": "Seats",
+    "payment": "Payment",
+    "ticket": "Ticket"
+  },
+  "seats": {
+    "title": "Choose your seats",
+    "back": "Back to the film",
+    "screen": "Screen",
+    "map": "Seat map",
+    "legendLabel": "What the seats show",
+    "legend": {
+      "available": "Available",
+      "mine": "Your seats",
+      "held": "Held by someone",
+      "booked": "Booked",
+      "blocked": "Unavailable",
+      "couple": "Couple seat"
+    },
+    "party": "People",
+    "fewer": "Fewer people",
+    "more": "More people",
+    "best": "Best available",
+    "bestNone": "No seats side by side left for {{people}}. Try fewer people.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "live": "Live: seats update as other people book.",
+    "timeLeft": "Time left",
+    "pick": "Pick your seats",
+    "total": "Total",
+    "continue": "Continue",
+    "count_one": "{{count}} seat",
+    "count_other": "{{count}} seats",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "need": "Pick at least one seat to continue.",
+    "limit": "You can book up to {{max}} people at once. A couple seat counts as 2.",
+    "lost": "Someone just took {{seats}}. Pick another seat.",
+    "failed": "Your seats couldn’t be updated. Try again.",
+    "closedTitle": "Sales for this showtime have closed",
+    "cancelledTitle": "This showtime was cancelled",
+    "closedBody": "Pick another showtime for this film.",
+    "otherShowtimes": "See other showtimes",
+    "seatLabel": "Row {{row}}, seat {{number}}, {{type}}, {{price}}, {{status}}",
+    "type": {
+      "standard": "standard",
+      "couple": "couple seat"
+    },
+    "status": {
+      "available": "free",
+      "mine": "selected",
+      "held": "held by someone else",
+      "booked": "booked",
+      "blocked": "unavailable"
+    }
+  },
+  "hold": {
+    "chip": "Return to your seats, {{time}} left",
+    "warn2": "2 minutes left to finish your booking.",
+    "warn1": "1 minute left.",
+    "expiredTitle": "Time’s up",
+    "expiredBody": "We released your seats so others can book them. You can choose seats again.",
+    "chooseAgain": "Choose seats again",
+    "replaceTitle": "Release your other seats?",
+    "replaceBody": "You’re holding {{seats}} for {{film}} on {{time}}. You can hold seats for one showtime at a time.",
+    "keep": "Keep my seats",
+    "release": "Release and continue"
   }
 }

@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router';
 
 import { cx } from '../components/cx';
 import { Logo } from '../components/Logo';
+import { HoldChip } from '../features/booking/HoldChip';
 import { useLocale } from './language';
 import { LanguageMenu } from './LanguageMenu';
 import { MobileMenu } from './MobileMenu';
@@ -51,6 +52,7 @@ export function Header() {
             ))}
           </nav>
           <div className="ms-auto flex items-center gap-1.5">
+            <HoldChip />
             <div className="hidden items-center gap-1.5 md:flex">
               <LanguageMenu />
               <ThemeToggle />

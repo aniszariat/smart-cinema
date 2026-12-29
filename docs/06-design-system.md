@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.2 (trailer link) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.3 (hold reminder in the header) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -140,7 +140,7 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
 ### Customer (designed for phones first)
 
 - **Home:**
-  - header with the logo, language switcher and account
+  - header with the logo, language switcher and account; while seats are held, a hold reminder on every other page (time left, turning to the warning colour at 2:00) that leads back to the seat map
   - the featured film's backdrop with "Book now"
   - a cinema and date picker
   - "Now showing" grid (2 columns on phones, 4–6 on computers)

@@ -184,5 +184,74 @@
     "screens": "Säle",
     "seats_one": "{{n}} Platz",
     "seats_other": "{{n}} Plätze"
+  },
+  "steps": {
+    "label": "Buchungsschritte",
+    "seats": "Plätze",
+    "payment": "Zahlung",
+    "ticket": "Ticket"
+  },
+  "seats": {
+    "title": "Wählen Sie Ihre Plätze",
+    "back": "Zurück zum Film",
+    "screen": "Leinwand",
+    "map": "Saalplan",
+    "legendLabel": "Legende des Saalplans",
+    "legend": {
+      "available": "Frei",
+      "mine": "Ihre Plätze",
+      "held": "Von jemandem reserviert",
+      "booked": "Belegt",
+      "blocked": "Gesperrt",
+      "couple": "Pärchensitz"
+    },
+    "party": "Personen",
+    "fewer": "Weniger Personen",
+    "more": "Mehr Personen",
+    "best": "Beste Plätze",
+    "bestNone": "Keine nebeneinanderliegenden Plätze mehr für {{people}}. Versuchen Sie es mit weniger Personen.",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "live": "Live: Plätze aktualisieren sich, wenn andere buchen.",
+    "timeLeft": "Verbleibende Zeit",
+    "pick": "Wählen Sie Ihre Plätze",
+    "total": "Gesamt",
+    "continue": "Weiter",
+    "count_one": "{{count}} Platz",
+    "count_other": "{{count}} Plätze",
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen",
+    "need": "Wählen Sie mindestens einen Platz, um fortzufahren.",
+    "limit": "Sie können höchstens {{max}} Personen auf einmal buchen. Ein Pärchensitz zählt als 2.",
+    "lost": "Jemand hat gerade {{seats}} genommen. Wählen Sie einen anderen Platz.",
+    "failed": "Ihre Plätze konnten nicht aktualisiert werden. Versuchen Sie es erneut.",
+    "closedTitle": "Der Verkauf für diese Vorstellung ist beendet",
+    "cancelledTitle": "Diese Vorstellung wurde abgesagt",
+    "closedBody": "Wählen Sie eine andere Vorstellung dieses Films.",
+    "otherShowtimes": "Andere Vorstellungen ansehen",
+    "seatLabel": "Reihe {{row}}, Platz {{number}}, {{type}}, {{price}}, {{status}}",
+    "type": {
+      "standard": "Standard",
+      "couple": "Pärchensitz"
+    },
+    "status": {
+      "available": "frei",
+      "mine": "ausgewählt",
+      "held": "von jemand anderem reserviert",
+      "booked": "belegt",
+      "blocked": "gesperrt"
+    }
+  },
+  "hold": {
+    "chip": "Zurück zu Ihren Plätzen, noch {{time}}",
+    "warn2": "Noch 2 Minuten, um Ihre Buchung abzuschließen.",
+    "warn1": "Noch 1 Minute.",
+    "expiredTitle": "Zeit abgelaufen",
+    "expiredBody": "Ihre Plätze wurden freigegeben, damit andere buchen können. Sie können erneut Plätze wählen.",
+    "chooseAgain": "Erneut Plätze wählen",
+    "replaceTitle": "Andere Plätze freigeben?",
+    "replaceBody": "Sie halten {{seats}} für {{film}}, {{time}}. Sie können nur für eine Vorstellung gleichzeitig Plätze halten.",
+    "keep": "Plätze behalten",
+    "release": "Freigeben und fortfahren"
   }
 }

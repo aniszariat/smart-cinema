@@ -7,6 +7,7 @@ import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'rea
 import { Spinner } from '../components/Spinner';
 import { ToastProvider } from '../components/Toast';
 import { TooltipProvider } from '../components/Tooltip';
+import { HoldProvider } from '../features/booking/HoldProvider';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { detectLanguage } from './language';
@@ -43,25 +44,27 @@ function LocalizedShell({ lang }: { lang: Locale }) {
     <Direction.Provider dir={dir}>
       <TooltipProvider>
         <ToastProvider>
-          <div className="flex min-h-dvh flex-col">
-            <Header />
-            <main id="main" tabIndex={-1} className="flex-1 outline-none">
-              <Suspense fallback={<PageLoading />}>
-                <Outlet />
-              </Suspense>
-            </main>
-            <Footer />
-          </div>
-          {/*
+          <HoldProvider>
+            <div className="flex min-h-dvh flex-col">
+              <Header />
+              <main id="main" tabIndex={-1} className="flex-1 outline-none">
+                <Suspense fallback={<PageLoading />}>
+                  <Outlet />
+                </Suspense>
+              </main>
+              <Footer />
+            </div>
+            {/*
             New pages open at the top; back and forward return to where the visitor was. The first
             page of a visit has no history key of its own ("default"), so its address stands in:
             otherwise every first page would share one saved position.
           */}
-          <ScrollRestoration
-            getKey={(location) =>
-              location.key === 'default' ? location.pathname + location.search : location.key
-            }
-          />
+            <ScrollRestoration
+              getKey={(location) =>
+                location.key === 'default' ? location.pathname + location.search : location.key
+              }
+            />
+          </HoldProvider>
         </ToastProvider>
       </TooltipProvider>
     </Direction.Provider>

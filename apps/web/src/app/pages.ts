@@ -13,6 +13,9 @@ export const FilmPage = lazy(() =>
 export const CinemasPage = lazy(() =>
   import('../features/browse/CinemasPage').then((m) => ({ default: m.CinemasPage })),
 );
+export const SeatsPage = lazy(() =>
+  import('../features/booking/SeatsPage').then((module) => ({ default: module.SeatsPage })),
+);
 export const CinemaPage = lazy(() =>
   import('../features/browse/CinemaPage').then((m) => ({ default: m.CinemaPage })),
 );

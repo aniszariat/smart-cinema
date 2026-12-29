@@ -2,7 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 
 import { LanguageLayout } from './LanguageLayout';
 import { NotFoundPage } from './NotFoundPage';
-import { CinemaPage, CinemasPage, FilmPage, FilmsPage, HomePage } from './pages';
+import { CinemaPage, CinemasPage, FilmPage, FilmsPage, HomePage, SeatsPage } from './pages';
 import { RedirectToLanguage } from './RedirectToLanguage';
 
 /** Routes of docs/02 §8.1. Each frontend phase adds its pages under `/:lang`. */
@@ -17,6 +17,7 @@ export const routes: RouteObject[] = [
       { path: 'films/:slug', element: <FilmPage /> },
       { path: 'cinemas', element: <CinemasPage /> },
       { path: 'cinemas/:slug', element: <CinemaPage /> },
+      { path: 'showtimes/:id/seats', element: <SeatsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

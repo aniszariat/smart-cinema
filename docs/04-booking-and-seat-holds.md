@@ -1,6 +1,6 @@
 # Smart Cinema: Booking and seat holds
 
-Status: agreed during planning (2026-12-25) · Version 1.0
+Status: agreed during planning (2026-12-25) · Version 1.1 (2026-12-29): when the page releases a hold; how "Best available" moves one
 
 This is the most critical part of the system. It explains how a seat is held, paid for, cancelled and checked in without ever being given to two people.
 
@@ -101,6 +101,8 @@ Seat-hold requests are rate-limited per visitor (for example 60 per minute) to s
 
 - **One seat:** `DELETE /api/checkouts/:id/seats/:seatId` sets the seat back to `available`, but only if this checkout holds it. If no seats are left, the checkout becomes `released`; the next pick starts a new checkout and a new timer.
 - **Everything:** `DELETE /api/checkouts/:id`, or `POST /api/checkouts/:id/release` sent with `navigator.sendBeacon` when the visitor closes the page. This is best effort only: if it never arrives, expiry frees the seats anyway.
+  - The beacon is sent when the seat map or the checkout of the held showtime closes or reloads (the browser's `pagehide`). Other pages leave the hold alone: the header's hold reminder leads back to it. A page restored from the back-forward cache reads its hold and seat map again.
+- **Moving a hold ("Best available"):** the new seats are added before the others are released, so the checkout and its timer stay the same. When adding first would pass 10 people, the seats that are not kept are released first. Only when no seat is kept and adding first would pass 10 people is the hold released and a new one started, exactly as if the visitor had unpicked every seat.
 - Both broadcast `seats:changed` after commit.
 
 ## 7. Expiry

@@ -90,6 +90,7 @@
   --animate-rise-in: rise-in 200ms var(--ease-standard);
   --animate-sheet-up: sheet-up 320ms var(--ease-standard);
   --animate-panel-in: panel-in 320ms var(--ease-standard);
+  --animate-seat-ring: seat-ring 1.2s var(--ease-standard) forwards;
 
   @keyframes pulse-once {
     50% {
@@ -110,6 +111,19 @@
   @keyframes sheet-up {
     from {
       transform: translateY(100%);
+    }
+  }
+  /* A seat someone took just before the visitor: a ring that shows, holds, then fades. */
+  @keyframes seat-ring {
+    0% {
+      opacity: 0;
+    }
+    15%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
     }
   }
   /* Side panels come in from the inline end: the right, or the left in Arabic. */
