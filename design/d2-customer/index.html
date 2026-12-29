@@ -36,6 +36,11 @@
         <option value="verify">Email confirmed (link from the email)</option>
         <option value="verify-expired">Confirmation link expired</option>
       </optgroup>
+      <optgroup label="Payment and ticket (D2)">
+        <option value="pay">Checkout, signed in</option>
+        <option value="confirm-first">Confirmation after a first booking</option>
+        <option value="confirm">Confirmation (returning customer)</option>
+      </optgroup>
       <optgroup label="Guest screens (D1, approved)">
         <option value="home">Home</option>
         <option value="films">Films</option>
@@ -55,6 +60,12 @@
       <p class="pm-h">Sign-in</p>
       <button type="button" data-pscn="fail-in">Next sign-in: wrong email or password</button>
       <button type="button" data-pscn="fail-up">Next account: email already registered</button>
+      <p class="pm-h">Payment</p>
+      <button type="button" data-pscn="pay-declined">Next payment: declined</button>
+      <button type="button" data-pscn="pay-price">Next payment: price changed</button>
+      <button type="button" data-pscn="pay-closed">Next payment: sales closed</button>
+      <button type="button" data-pscn="pay-unverified">Next payment: email not confirmed</button>
+      <button type="button" data-pscn="pay-expired">Next payment: hold expired</button>
       <p class="pm-h">Seats (D1)</p>
       <button type="button" data-pscn="other">Another visitor holds a seat</button>
       <button type="button" data-pscn="lost">Lose the next seat race</button>

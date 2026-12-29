@@ -108,4 +108,78 @@
     'auth.verifySignIn': 'سجّل الدخول لتحصل على رابط جديد', 'auth.linkSent': 'أرسلنا رابطاً جديداً إلى {email}.', 'auth.findFilm': 'ابحث عن فيلم',
     'ver.banner': 'أكّد بريدك الإلكتروني', 'ver.bannerBody': 'أرسلنا رابطاً إلى {email}. حجزك الأول لا يحتاج إليه، أما الحجوزات التالية فتحتاج إليه.', 'ver.resend': 'أعد إرسال الرابط'
   });
+
+  /* ---------- Payment and its errors, confirmation, e-ticket, favourite-genres prompt ---------- */
+  add('en', {
+    'pay.paying': 'Paying…', 'pay.dev': 'Simulate a declined payment', 'pay.devTag': 'Development only',
+    'pay.declinedT': 'Payment declined', 'pay.declined': 'You weren’t charged, and your seats are still held. Try again.',
+    'pay.priceT': 'The price changed', 'pay.price': 'Prices changed while your seats were held. The new total is {new} (it was {old}). Check the summary, then pay again.',
+    'pay.verifyT': 'Confirm your email to book again', 'pay.verify': 'Your first booking didn’t need it, but this one does. Open the link we sent to {email}, then come back: your seats stay held.',
+    'pay.resend': 'Resend the link', 'pay.checked': 'I’ve confirmed it', 'pay.verifiedToast': 'Email confirmed. You can pay now.',
+    'pay.closedT': 'Sales have closed', 'pay.closed': 'This showtime has started, so it can’t be booked any more. You weren’t charged, and we released your seats.',
+    'pay.otherTimes': 'See other showtimes',
+    'pay.expiredBody': 'Your hold ran out before the payment went through, so you weren’t charged. We released your seats; they may still be free.',
+    'conf.title': 'You’re booked', 'conf.lead': 'We emailed your ticket to {email}. Show this QR code at the door.',
+    'conf.calendar': 'Add to calendar', 'conf.tickets': 'See my tickets', 'conf.missing': 'We couldn’t find this booking.',
+    'tk.ref': 'Booking reference', 'tk.qr': 'QR code for booking {ref}', 'tk.bright': 'Turn up your screen brightness at the door.',
+    'tk.people': 'People', 'tk.paid': 'Paid', 'tk.cancelUntil': 'Free cancellation until {time}.',
+    'tk.cancelClosed': 'Cancellation closes 3 hours before the show, so this booking can no longer be cancelled.',
+    'gp.title': 'What do you like to watch?', 'gp.lead': 'Pick a few genres and we’ll suggest films for you. You can change them later in your account.',
+    'gp.save': 'Save genres', 'gp.skip': 'Not now', 'gp.err': 'Pick at least one genre, or choose Not now.',
+    'gp.saved': 'Saved. Your recommendations now start from {genres}.', 'gp.later': 'You can add favourite genres later in your account.'
+  });
+  add('fr', {
+    'pay.paying': 'Paiement…', 'pay.dev': 'Simuler un paiement refusé', 'pay.devTag': 'Développement uniquement',
+    'pay.declinedT': 'Paiement refusé', 'pay.declined': 'Vous n’avez pas été débité et vos places sont toujours réservées. Réessayez.',
+    'pay.priceT': 'Le prix a changé', 'pay.price': 'Les prix ont changé pendant que vos places étaient réservées. Le nouveau total est de {new} (au lieu de {old}). Vérifiez le récapitulatif, puis payez à nouveau.',
+    'pay.verifyT': 'Confirmez votre e-mail pour réserver à nouveau', 'pay.verify': 'Votre première réservation n’en avait pas besoin, celle-ci oui. Ouvrez le lien envoyé à {email}, puis revenez : vos places restent réservées.',
+    'pay.resend': 'Renvoyer le lien', 'pay.checked': 'J’ai confirmé', 'pay.verifiedToast': 'E-mail confirmé. Vous pouvez payer.',
+    'pay.closedT': 'Les ventes sont closes', 'pay.closed': 'Cette séance a commencé et ne peut plus être réservée. Vous n’avez pas été débité et vos places ont été libérées.',
+    'pay.otherTimes': 'Voir d’autres séances',
+    'pay.expiredBody': 'Le délai de réservation a expiré avant le paiement : vous n’avez pas été débité. Vos places ont été libérées ; elles sont peut-être encore disponibles.',
+    'conf.title': 'Réservation confirmée', 'conf.lead': 'Nous avons envoyé votre billet à {email}. Présentez ce QR code à l’entrée.',
+    'conf.calendar': 'Ajouter au calendrier', 'conf.tickets': 'Voir mes billets', 'conf.missing': 'Nous n’avons pas trouvé cette réservation.',
+    'tk.ref': 'Référence de réservation', 'tk.qr': 'QR code de la réservation {ref}', 'tk.bright': 'Augmentez la luminosité de votre écran à l’entrée.',
+    'tk.people': 'Personnes', 'tk.paid': 'Payé', 'tk.cancelUntil': 'Annulation gratuite jusqu’à {time}.',
+    'tk.cancelClosed': 'L’annulation ferme 3 heures avant la séance : cette réservation ne peut plus être annulée.',
+    'gp.title': 'Qu’aimez-vous regarder ?', 'gp.lead': 'Choisissez quelques genres et nous vous suggérerons des films. Vous pourrez les modifier plus tard dans votre compte.',
+    'gp.save': 'Enregistrer les genres', 'gp.skip': 'Pas maintenant', 'gp.err': 'Choisissez au moins un genre, ou « Pas maintenant ».',
+    'gp.saved': 'Enregistré. Vos recommandations partent maintenant de : {genres}.', 'gp.later': 'Vous pourrez ajouter vos genres préférés plus tard dans votre compte.'
+  });
+  add('de', {
+    'pay.paying': 'Zahlung läuft…', 'pay.dev': 'Abgelehnte Zahlung simulieren', 'pay.devTag': 'Nur Entwicklung',
+    'pay.declinedT': 'Zahlung abgelehnt', 'pay.declined': 'Ihnen wurde nichts berechnet, und Ihre Plätze sind weiterhin reserviert. Versuchen Sie es erneut.',
+    'pay.priceT': 'Der Preis hat sich geändert', 'pay.price': 'Die Preise haben sich geändert, während Ihre Plätze reserviert waren. Neuer Gesamtbetrag: {new} (vorher {old}). Prüfen Sie die Übersicht und bezahlen Sie dann erneut.',
+    'pay.verifyT': 'Bestätigen Sie Ihre E-Mail, um erneut zu buchen', 'pay.verify': 'Ihre erste Buchung brauchte das nicht, diese schon. Öffnen Sie den Link, den wir an {email} gesendet haben, und kommen Sie dann zurück: Ihre Plätze bleiben reserviert.',
+    'pay.resend': 'Link erneut senden', 'pay.checked': 'Ich habe bestätigt', 'pay.verifiedToast': 'E-Mail bestätigt. Sie können jetzt bezahlen.',
+    'pay.closedT': 'Verkauf beendet', 'pay.closed': 'Diese Vorstellung hat begonnen und kann nicht mehr gebucht werden. Ihnen wurde nichts berechnet, und wir haben Ihre Plätze freigegeben.',
+    'pay.otherTimes': 'Andere Vorstellungen ansehen',
+    'pay.expiredBody': 'Ihre Reservierung ist vor der Zahlung abgelaufen, daher wurde nichts berechnet. Wir haben Ihre Plätze freigegeben; vielleicht sind sie noch frei.',
+    'conf.title': 'Buchung bestätigt', 'conf.lead': 'Wir haben Ihr Ticket an {email} gesendet. Zeigen Sie diesen QR-Code am Eingang.',
+    'conf.calendar': 'Zum Kalender hinzufügen', 'conf.tickets': 'Meine Tickets ansehen', 'conf.missing': 'Wir konnten diese Buchung nicht finden.',
+    'tk.ref': 'Buchungsnummer', 'tk.qr': 'QR-Code für Buchung {ref}', 'tk.bright': 'Stellen Sie am Eingang die Bildschirmhelligkeit hoch.',
+    'tk.people': 'Personen', 'tk.paid': 'Bezahlt', 'tk.cancelUntil': 'Kostenlose Stornierung bis {time}.',
+    'tk.cancelClosed': 'Stornieren ist bis 3 Stunden vor der Vorstellung möglich. Diese Buchung kann nicht mehr storniert werden.',
+    'gp.title': 'Was schauen Sie gern?', 'gp.lead': 'Wählen Sie ein paar Genres, dann schlagen wir Ihnen Filme vor. Sie können sie später in Ihrem Konto ändern.',
+    'gp.save': 'Genres speichern', 'gp.skip': 'Nicht jetzt', 'gp.err': 'Wählen Sie mindestens ein Genre oder „Nicht jetzt“.',
+    'gp.saved': 'Gespeichert. Ihre Empfehlungen gehen jetzt von {genres} aus.', 'gp.later': 'Sie können Lieblingsgenres später in Ihrem Konto hinzufügen.'
+  });
+  add('ar', {
+    'pay.paying': 'جارٍ الدفع…', 'pay.dev': 'محاكاة رفض الدفع', 'pay.devTag': 'للتطوير فقط',
+    'pay.declinedT': 'رُفض الدفع', 'pay.declined': 'لم يُخصم منك أي مبلغ، ومقاعدك لا تزال محجوزة. حاول مرة أخرى.',
+    'pay.priceT': 'تغيّر السعر', 'pay.price': 'تغيّرت الأسعار أثناء حجز مقاعدك. المجموع الجديد {new} (كان {old}). راجع الملخّص ثم ادفع من جديد.',
+    'pay.verifyT': 'أكّد بريدك الإلكتروني لتحجز مرة أخرى', 'pay.verify': 'حجزك الأول لم يكن يحتاج إلى ذلك، أما هذا الحجز فيحتاج إليه. افتح الرابط الذي أرسلناه إلى {email} ثم عُد إلى هنا: تبقى مقاعدك محجوزة.',
+    'pay.resend': 'أعد إرسال الرابط', 'pay.checked': 'لقد أكّدته', 'pay.verifiedToast': 'تم تأكيد البريد الإلكتروني. يمكنك الدفع الآن.',
+    'pay.closedT': 'أُغلق البيع', 'pay.closed': 'بدأ هذا العرض ولم يعد حجزه ممكناً. لم يُخصم منك أي مبلغ، وحرّرنا مقاعدك.',
+    'pay.otherTimes': 'اطّلع على عروض أخرى',
+    'pay.expiredBody': 'انتهت مدة الحجز قبل إتمام الدفع، لذا لم يُخصم منك أي مبلغ. حرّرنا مقاعدك، وقد تكون لا تزال متاحة.',
+    'conf.title': 'تم الحجز', 'conf.lead': 'أرسلنا تذكرتك إلى {email}. اعرض رمز QR هذا عند المدخل.',
+    'conf.calendar': 'أضف إلى التقويم', 'conf.tickets': 'اطّلع على تذاكري', 'conf.missing': 'لم نعثر على هذا الحجز.',
+    'tk.ref': 'مرجع الحجز', 'tk.qr': 'رمز QR للحجز {ref}', 'tk.bright': 'ارفع سطوع شاشتك عند المدخل.',
+    'tk.people': 'الأشخاص', 'tk.paid': 'المبلغ المدفوع', 'tk.cancelUntil': 'إلغاء مجاني حتى {time}.',
+    'tk.cancelClosed': 'يُغلق الإلغاء قبل العرض بـ 3 ساعات، لذا لم يعد بالإمكان إلغاء هذا الحجز.',
+    'gp.title': 'ماذا تحب أن تشاهد؟', 'gp.lead': 'اختر بعض الأنواع وسنقترح عليك أفلاماً. يمكنك تغييرها لاحقاً في حسابك.',
+    'gp.save': 'احفظ الأنواع', 'gp.skip': 'ليس الآن', 'gp.err': 'اختر نوعاً واحداً على الأقل، أو «ليس الآن».',
+    'gp.saved': 'تم الحفظ. توصياتك تنطلق الآن من: {genres}.', 'gp.later': 'يمكنك إضافة أنواعك المفضّلة لاحقاً في حسابك.'
+  });
 })();

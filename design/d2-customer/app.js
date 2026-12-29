@@ -31,6 +31,7 @@
   const S = {
     lang: store.get('lang', 'fr'), theme: store.get('theme', 'dark'), device: store.get('device', window.innerWidth < 700 ? 'phone' : 'desktop'),
     signedIn: false, email: '', me: null, visitor: 'guest', prevHash: 'home', authFail: null, forgotSent: null, resetDone: false,
+    paying: false, payNext: null, payErr: null, payDev: false, gpick: [], gDone: null,
     cinemaPref: store.get('cinema', ''),
     hold: null, lostArmed: false, autoAuth: null, authTab: 'in',
     filters: freshFilters(),
@@ -347,10 +348,10 @@
   const bookingByRef = ref => (S.me ? S.me.bookings.find(b => b.ref === ref) : null);
   function makeBooking(o) {
     const pr = D.prices[D.cinemas[o.ci].prices][o.fmt];
-    const seats = o.seats.map(x => (typeof x === 'string' ? { id: x, k: 'seat' } : x)).map(x => Object.assign({ p: pr[x.k === 'couple' ? 1 : 0] }, x));
+    const seats = o.seats.map(x => (typeof x === 'string' ? { id: x, k: 'seat' } : x)).map(x => Object.assign({ p: pr[x.k === 'couple' ? 1 : 0] + (o.bump ? (x.k === 'couple' ? 4 : 2) : 0) }, x));
     return Object.assign({ status: 'confirmed', reason: null, used: null, feedback: null, cancelled: null }, o, { seats, total: seats.reduce((n, x) => n + x.p, 0) });
   }
-  const bookingFromShow = (s, cells, ref) => makeBooking({ ref, sid: s.id, fi: s.fi, ci: s.ci, sn: s.sn, fmt: s.fmt, ver: s.ver, d: s.d, t: s.t,
+  const bookingFromShow = (s, cells, ref, bump) => makeBooking({ ref, bump, sid: s.id, fi: s.fi, ci: s.ci, sn: s.sn, fmt: s.fmt, ver: s.ver, d: s.d, t: s.t,
     seats: cells.map(c => ({ id: c.id, k: c.k === 'couple' ? 'couple' : 'seat' })) });
   // A show today that starts in about 1 h 45 min, inside the 3-hour cancellation limit.
   function soonSlot() { let m = Math.ceil((nowMin() + 105) / 15) * 15, d = 0; if (m >= 1440) { d = 1; m -= 1440; } return { d, t: m }; }
@@ -373,6 +374,40 @@
       makeBooking({ ref: 'SC-W6ZA4C', fi: fi('barbie'), ci: ci('pathe-sousse'), sn: 4, fmt: '2D', ver: 'vost', d: -12, t: 18 * 60 + 15, seats: [{ id: 'J4', k: 'couple' }], used: '18:02' })
     );
     return me;
+  }
+  // A stand-in QR code: 25×25 modules with the three finder squares, made from the reference so it never changes.
+  function qrSvg(ref) {
+    const N = 25, r = rng('qr' + ref), on = [], res = [];
+    for (let y = 0; y < N; y++) { on.push(Array(N).fill(0)); res.push(Array(N).fill(false)); }
+    const mark = (x, y, v) => { if (x >= 0 && y >= 0 && x < N && y < N) { on[y][x] = v; res[y][x] = true; } };
+    [[0, 0], [N - 7, 0], [0, N - 7]].forEach(([x0, y0]) => { for (let y = -1; y <= 7; y++) for (let x = -1; x <= 7; x++) { const ring = Math.max(Math.abs(x - 3), Math.abs(y - 3)); mark(x0 + x, y0 + y, ring === 3 || ring <= 1 ? 1 : 0); } });
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const ring = Math.max(Math.abs(x), Math.abs(y)); mark(18 + x, 18 + y, ring === 1 ? 0 : 1); }
+    for (let i = 8; i < N - 8; i++) { mark(i, 6, i % 2 ? 0 : 1); mark(6, i, i % 2 ? 0 : 1); }
+    let d = '';
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (!res[y][x]) on[y][x] = r() < 0.5 ? 1 : 0; if (on[y][x]) d += `M${x} ${y}h1v1h-1z`; }
+    return `<svg class="qr" viewBox="0 0 ${N} ${N}" role="img" aria-label="${esc(t('tk.qr', { ref }))}" shape-rendering="crispEdges"><path fill="#000" d="${d}"/></svg>`;
+  }
+  const bkWhen = b => `${dfmt(b.d, { weekday: 'long', day: 'numeric', month: 'long' })} · ${hm(b.t)}`;
+  function bkSeatLines(b) {
+    const g = groupBy(b.seats, x => x.k);
+    return Object.keys(g).map(k => `<span><bdi>${g[k].map(x => x.id).join(', ')}</bdi> · ${t(k === 'couple' ? 'seat.couple' : 'seat.std')}</span>`).join('');
+  }
+  // BR-04: free cancellation until 3 hours before the start.
+  function cancelRule(b) {
+    if (b.status !== 'confirmed' || b.used || !bkUpcoming(b)) return '';
+    if (!bkCanCancel(b)) return t('tk.cancelClosed');
+    const cut = bkStart(b) - 180, d = Math.floor(cut / 1440);
+    return t('tk.cancelUntil', { time: `<span class="num">${d === b.d ? '' : dayLong(d) + ' · '}${hm(cut - d * 1440)}</span>` });
+  }
+  function ticketCard(b) {
+    const f = D.films[b.fi], c = D.cinemas[b.ci];
+    return `<article class="ticket card" aria-labelledby="tk-film">
+  <div class="tk-top">${poster(f)}<div><h2 class="h3" id="tk-film">${esc(f.title)}</h2><div class="meta">${ageBadge(f)}${fmtBadge(b.fmt)}${verBadge(b)}</div></div></div>
+  <div class="tk-body">
+    <div class="tk-qr"><div class="qr-tile">${qrSvg(b.ref)}</div><p class="tk-ref"><span class="small muted">${t('tk.ref')}</span><strong dir="ltr">${b.ref}</strong></p><p class="small muted tk-hint">${ic('sun', 's16')}<span>${t('tk.bright')}</span></p></div>
+    <dl class="dl"><dt>${t('co.cinema')}</dt><dd>${esc(c.name)}</dd><dt>${t('co.screen')}</dt><dd>${t('film.screen', { n: b.sn })}</dd><dt>${t('co.when')}</dt><dd class="num">${bkWhen(b)}</dd>
+      <dt>${t('co.seats')}</dt><dd class="tk-seats">${bkSeatLines(b)}</dd><dt>${t('tk.people')}</dt><dd>${tp('peopleN', bkPeople(b))}</dd><dt>${t('tk.paid')}</dt><dd class="num">${price(b.total)}</dd></dl>
+  </div></article>`;
   }
   const syncVisitor = () => { const el = document.getElementById('pvisitor'); if (el) el.value = S.visitor; };
   function signIn(me, kind) { S.me = me; S.signedIn = true; S.email = me.email; S.visitor = kind; syncVisitor(); }
@@ -761,11 +796,11 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
       actions: [{ k: 'keep', label: t('rep.keep'), cls: 'secondary' }, { k: 'go', label: t('rep.release'), cls: 'primary', fn: () => { releaseHold(); onYes(); } }]
     });
   }
-  function expire() {
+  function expire(atPay) {
     const sid = S.hold.sid;
     releaseHold(); closeLayer(true); render();
     openDialog({
-      icon: 'clock', iconCls: 'warn', title: t('exp.title'), body: t('exp.body'),
+      icon: 'clock', iconCls: 'warn', title: t('exp.title'), body: t(atPay ? 'pay.expiredBody' : 'exp.body'),
       actions: [{ k: 'close', label: t('common.close'), cls: 'secondary' }, { k: 'again', label: t('exp.again'), cls: 'primary', fn: () => { if (location.hash === '#seats-' + sid) render(); else location.hash = 'seats-' + sid; } }]
     });
   }
@@ -798,21 +833,87 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
   function pageCheckout() {
     const h = S.hold;
     if (!h || !h.seats.length) return `<div class="wrap co">${steps(2)}<div class="empty"><span class="ico">${ic('ticket')}</span><h1 class="h3">${t('co.none')}</h1><a class="btn secondary" href="#films">${t('co.noneCta')}</a></div></div>`;
-    const s = SHOW.get(h.sid), f = D.films[s.fi], c = D.cinemas[s.ci], cells = myCells(s), total = totalOf(s, cells);
+    const s = SHOW.get(h.sid), f = D.films[s.fi], c = D.cinemas[s.ci], cells = myCells(s), total = cells.reduce((n, x) => n + holdPrice(s, x), 0);
     const byType = groupBy(cells, x => x.k);
-    const seatLines = Object.keys(byType).map(k => `<span class="seatline"><span><bdi>${byType[k].map(x => x.id).join(', ')}</bdi> · ${t(k === 'couple' ? 'seat.couple' : 'seat.std')}</span><span class="num">${t('co.each', { price: price(seatPrice(s, byType[k][0])) })}</span></span>`).join('');
+    const seatLines = Object.keys(byType).map(k => `<span class="seatline"><span><bdi>${byType[k].map(x => x.id).join(', ')}</bdi> · ${t(k === 'couple' ? 'seat.couple' : 'seat.std')}</span><span class="num">${t('co.each', { price: price(holdPrice(s, byType[k][0])) })}</span></span>`).join('');
     const sign = `<section class="signcard card" aria-labelledby="sg-t"><h2 class="h3" id="sg-t">${t('co.signTitle')}</h2><p class="muted">${t('co.signBody')}</p><div class="btn-row"><button type="button" class="btn primary" data-act="auth" data-tab="in">${t('co.signIn')}</button><button type="button" class="btn secondary" data-act="auth" data-tab="up">${t('co.register')}</button></div></section>`;
-    const pay = `<section class="paycard card" aria-labelledby="py-t"><h2 class="h3" id="py-t">${t('co.payTitle')}</h2><p class="small muted">${esc(t('co.signed', { email: S.email }))}</p><p class="simtag">${ic('check')}${t('co.sim')}</p><button type="button" class="btn primary lg block" data-act="pay">${t('co.pay', { price: price(total) })}</button><p class="note" id="paynote" hidden>${ic('info')}<span>${t('co.next')}</span></p></section>`;
+    const pay = `<section class="paycard card" aria-labelledby="py-t"><h2 class="h3" id="py-t">${t('co.payTitle')}</h2><p class="small muted">${esc(t('co.signed', { email: S.email }))}</p><p class="simtag">${ic('check')}${t('co.sim')}</p>${payAlert(total)}<button type="button" class="btn primary lg block" data-act="pay">${t('co.pay', { price: price(total) })}</button>
+  <label class="check devsim"><input type="checkbox" id="pay-dev"${S.payDev ? ' checked' : ''}><span>${t('pay.dev')} <span class="badge">${t('pay.devTag')}</span></span></label></section>`;
     return `<div class="wrap co">${steps(2)}
   <h1 class="h1" style="margin-bottom:16px">${t('co.title')}</h1>
   <section class="sum card" aria-labelledby="sum-t">
     <div class="sum-top">${poster(f)}<div><h2 class="h3" id="sum-t">${esc(f.title)}</h2><div class="meta">${ageBadge(f)}${fmtBadge(s.fmt)}${verBadge(s)}</div></div></div>
     <dl class="dl"><dt>${t('co.cinema')}</dt><dd>${esc(c.name)}</dd><dt>${t('co.screen')}</dt><dd>${t('film.screen', { n: s.sn })}</dd><dt>${t('co.when')}</dt><dd class="num">${dayLong(s.d)} · ${hm(s.t)}</dd><dt>${t('co.seats')}</dt><dd style="display:grid;gap:4px">${seatLines}</dd></dl>
-    <div class="sum-total"><span>${t('co.total')}</span><strong>${price(total)}</strong></div>
+    <div class="sum-total"><span>${t('co.total')}</span><span>${h.old ? `<s class="muted num">${price(h.old)}</s> ` : ''}<strong>${price(total)}</strong></span></div>
   </section>
   <div class="holdbar${leftSec() <= 120 ? ' warn' : ''}" data-timer-wrap>${ic('clock')}<span>${t('co.held')} <strong data-timer>${mmss(leftSec())}</strong></span></div>
   ${S.signedIn ? pay : sign}
   <div class="co-actions"><a class="btn ghost" href="#seats-${s.id}">${ic('arrow-start')}${t('co.change')}</a></div>
+</div>`;
+  }
+  const holdPrice = (s, c) => seatPrice(s, c) + (S.hold && S.hold.bump ? (c.k === 'couple' ? 4 : 2) : 0);
+  function payAlert(total) {
+    const e = S.payErr; if (!e) return '';
+    const box = (tone, icon, title, body, extra = '') => `<div class="alert ${tone} pay-alert" role="alert" tabindex="-1">${ic(icon)}<div class="ab"><strong>${title}</strong><p>${body}</p>${extra}</div></div>`;
+    if (e.k === 'declined') return box('error', 'alert', t('pay.declinedT'), t('pay.declined'));
+    if (e.k === 'price') return box('warn', 'info', t('pay.priceT'), t('pay.price', { new: `<strong class="num">${price(total)}</strong>`, old: `<span class="num">${price(e.old)}</span>` }));
+    return box('warn', 'mail', t('pay.verifyT'), esc(t('pay.verify', { email: S.me.email })),
+      `<div class="btn-row"><button type="button" class="btn secondary sm" data-act="resend">${t('pay.resend')}</button><button type="button" class="btn ghost sm" data-act="pay-checked">${t('pay.checked')}</button></div>`);
+  }
+  // POST /checkouts/:id/pay. The server checks in this order (docs/04 §9): sales open, email rule (BR-11), hold, price, then the charge.
+  function pay() {
+    const h = S.hold, btn = $('[data-act="pay"]');
+    if (!h || !btn || S.paying) return; // the button is disabled while paying, so a double click sends nothing (P-04)
+    S.paying = true; S.payErr = null;
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${t('pay.paying')}`;
+    let out = S.payNext; S.payNext = null;
+    if (!out && !S.me.verified && S.me.bookings.length) out = 'unverified';
+    if (!out && S.payDev) out = 'declined';
+    setTimeout(() => {
+      S.paying = false;
+      if (S.hold !== h) return; // the hold ran out meanwhile: the expiry dialog is already showing
+      if (out === 'expired') { expire(true); return; }
+      if (out === 'closed') { salesClosed(); return; }
+      if (out === 'price') { const s = SHOW.get(h.sid); h.old = myCells(s).reduce((n, x) => n + holdPrice(s, x), 0); h.bump = true; }
+      if (out) { S.payErr = { k: out, old: h.old }; render(); const a = $('.pay-alert'); if (a) a.focus(); return; }
+      paySuccess();
+    }, 900);
+  }
+  function paySuccess() {
+    const h = S.hold, s = SHOW.get(h.sid), cells = myCells(s), ref = newRef(h.sid + ':' + h.exp);
+    const b = bookingFromShow(s, cells, ref, h.bump);
+    cells.forEach(c => seatsOf(s).others.set(c.id, 'booked'));
+    releaseHold(); S.payErr = null; S.gpick = []; S.gDone = null;
+    S.me.bookings.unshift(b);
+    closeLayer(true);
+    location.hash = 'confirmation-' + ref;
+  }
+  function salesClosed() {
+    const fslug = D.films[SHOW.get(S.hold.sid).fi].slug;
+    releaseHold(); render();
+    openDialog({ icon: 'clock', iconCls: 'warn', title: t('pay.closedT'), body: t('pay.closed'),
+      actions: [{ k: 'close', label: t('common.close'), cls: 'secondary' }, { k: 'other', label: t('pay.otherTimes'), cls: 'primary', fn: () => { location.hash = 'film-' + fslug; } }] });
+  }
+
+  /* ---------- Page: confirmation (booking step 3) ---------- */
+  function genresPrompt(b) {
+    if (S.gDone === b.ref) return `<div class="alert ok gp-done" id="gp-done" tabindex="-1">${ic('check')}<span>${t('gp.saved', { genres: S.me.genres.map(g => D.genres[g][S.lang]).join(listSep()) })}</span></div>`;
+    if (S.me.asked || S.me.bookings.length !== 1) return ''; // A-02: asked once, after the first booking
+    return `<section class="gprompt card" aria-labelledby="gp-t"><h2 class="h3" id="gp-t">${t('gp.title')}</h2><p class="muted">${t('gp.lead')}</p>
+  <div class="chips" role="group" aria-labelledby="gp-t">${Object.keys(D.genres).map(g => `<button type="button" class="chip" data-act="genre" data-g="${g}" aria-pressed="${S.gpick.includes(g)}">${D.genres[g][S.lang]}</button>`).join('')}</div>
+  <p class="ferr" id="gp-e" hidden></p>
+  <div class="btn-row"><button type="button" class="btn primary" data-act="genres-save">${t('gp.save')}</button><button type="button" class="btn ghost" data-act="genres-skip">${t('gp.skip')}</button></div></section>`;
+  }
+  function pageConfirmation(r) {
+    const b = bookingByRef(r.ref);
+    if (!b) return `<div class="wrap co"><div class="empty"><span class="ico">${ic('ticket')}</span><h1 class="h3">${t('conf.missing')}</h1><a class="btn secondary" href="#tickets">${t('conf.tickets')}</a></div></div>`;
+    const rule = cancelRule(b);
+    return `<div class="wrap co conf">${steps(3)}${verifyBanner()}
+  <div class="conf-h"><span class="sico ok" aria-hidden="true">${ic('check')}</span><div><h1 class="h1">${t('conf.title')}</h1><p class="muted">${esc(t('conf.lead', { email: S.me.email }))}</p></div></div>
+  ${ticketCard(b)}
+  <div class="btn-row conf-acts"><button type="button" class="btn secondary" data-act="calendar" data-ref="${b.ref}">${ic('calendar')}${t('conf.calendar')}</button><a class="btn ghost" href="#tickets">${t('conf.tickets')}</a></div>
+  ${rule ? `<p class="small muted conf-rule">${ic('info', 's16')}<span>${rule}</span></p>` : ''}
+  ${genresPrompt(b)}
 </div>`;
   }
   function maybeAutoAuth() {
@@ -1089,11 +1190,12 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     if (h.startsWith('cinema-')) { const ci = D.cinemas.findIndex(c => c.slug === h.slice(7)); if (ci >= 0) return { name: 'cinema', ci }; }
     if (h.startsWith('seats-')) { const s = SHOW.get(h.slice(6)); if (s) return { name: 'seats', s, flow: true }; }
     if (h === 'checkout') return { name: 'checkout', flow: true };
+    if (h.startsWith('confirmation-')) return { name: 'confirmation', ref: h.slice(13), priv: true };
     if (['signin', 'register', 'forgot', 'reset', 'reset-expired', 'verify', 'verify-expired'].includes(h)) return { name: h, auth: true };
     return { name: 'home' };
   }
   const PAGES = { home: pageHome, films: pageFilms, film: pageFilm, cinemas: pageCinemas, cinema: pageCinema, seats: pageSeats, checkout: pageCheckout,
-    signin: pageSignin, register: pageSignin, forgot: pageForgot, reset: pageReset, 'reset-expired': pageResetExpired, verify: pageVerify, 'verify-expired': pageVerifyExpired };
+    confirmation: pageConfirmation, signin: pageSignin, register: pageSignin, forgot: pageForgot, reset: pageReset, 'reset-expired': pageResetExpired, verify: pageVerify, 'verify-expired': pageVerifyExpired };
   let lastKey = null;
   function focusSig(el) {
     if (el.id) return '#' + CSS.escape(el.id);
@@ -1203,7 +1305,15 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
       inp.type = show ? 'text' : 'password'; a.setAttribute('aria-label', t(show ? 'auth.hide' : 'auth.show')); a.innerHTML = ic(show ? 'eye-off' : 'eye');
     },
     forgot: () => { if (LAY && LAY.kind === 'sheet') openForgot(); else location.hash = 'forgot'; },
-    pay: () => { const n = document.getElementById('paynote'); if (n) n.hidden = false; },
+    pay: () => pay(),
+    'pay-checked': () => { S.me.verified = true; S.payErr = null; render(); toast(t('pay.verifiedToast'), 'ok'); pstatus('In the app this re-reads the account (GET /me). Here we assume you opened the link from the email.'); },
+    calendar: a => pstatus(`In the app this downloads ${a.dataset.ref}.ics (GET /api/bookings/:id/calendar.ics) for any calendar app. Downloads are blocked in this preview.`),
+    genre: a => { toggleArr(S.gpick, a.dataset.g); a.setAttribute('aria-pressed', S.gpick.includes(a.dataset.g)); if (S.gpick.length) document.getElementById('gp-e').hidden = true; },
+    'genres-save': () => {
+      if (!S.gpick.length) { const e = document.getElementById('gp-e'); e.hidden = false; e.innerHTML = `${ic('alert', 's16')}<span>${t('gp.err')}</span>`; return; }
+      S.me.genres = [...S.gpick]; S.me.asked = true; S.gDone = S.route.ref; render(); document.getElementById('gp-done').focus();
+    },
+    'genres-skip': () => { S.me.asked = true; render(); document.getElementById('main').focus(); toast(t('gp.later')); },
     ai: () => openAI(),
     'ai-chip': a => aiSend(t(a.dataset.q)),
     'ai-go': () => closeLayer(true),
@@ -1251,6 +1361,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     else if (el.id === 'f-cin') { S.filters.cinema = el.value; updateFilms(); }
     else if (el.id === 'f-day') { S.filters.day = el.value === '' ? null : +el.value; updateFilms(); }
     else if (el.id === 'c-city') { S.cin.city = el.value; updateCinemas(); }
+    else if (el.id === 'pay-dev') S.payDev = el.checked;
     else if (el.type === 'checkbox' && el.dataset.v) validateField(el);
   });
   device.addEventListener('focusout', e => {
@@ -1330,6 +1441,9 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     'reset-expired': () => go('reset-expired'),
     verify: () => go('verify'),
     'verify-expired': () => go('verify-expired'),
+    pay: () => { if (!S.signedIn) signIn(persona('returning'), 'returning'); ensureHold(); go('checkout'); },
+    'confirm-first': () => { closeLayer(true); signIn(persona('new'), 'new'); ensureHold(); paySuccess(); },
+    confirm: () => { closeLayer(true); signIn(persona('returning'), 'returning'); ensureHold(); paySuccess(); },
     ai: () => { closeLayer(true); openAI(); }
   };
   const SCN = {
@@ -1344,6 +1458,11 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     },
     'fail-in': () => { S.authFail = 'creds'; pstatus('The next sign-in will fail with "Email or password is incorrect". Open Sign in and try it.'); },
     'fail-up': () => { S.authFail = 'taken'; pstatus('The next account you create will be refused: the email already has an account.'); },
+    'pay-declined': () => { S.payNext = 'declined'; pstatus('The next payment will be declined. Go to › Checkout, signed in, then pay.'); },
+    'pay-price': () => { S.payNext = 'price'; pstatus('The next payment will see a price change. Go to › Checkout, signed in, then pay.'); },
+    'pay-closed': () => { S.payNext = 'closed'; pstatus('The next payment will find that sales have closed. Go to › Checkout, signed in, then pay.'); },
+    'pay-unverified': () => { S.payNext = 'unverified'; pstatus('The next payment will ask for a confirmed email. Go to › Checkout, signed in, then pay.'); },
+    'pay-expired': () => { S.payNext = 'expired'; pstatus('The next payment will find that the hold ran out. Go to › Checkout, signed in, then pay.'); },
     lost: () => { S.lostArmed = true; pstatus('The next free seat you click will be taken by someone else a moment earlier.'); },
     two: () => { if (!S.hold) { pstatus('Hold a seat first: open a seat map and pick a seat.'); return; } S.hold.exp = Date.now() + 120500; S.hold.w2 = false; S.hold.w1 = false; pstatus('Timer set to 2:00. Warnings come at 2:00 and 1:00.'); },
     expire: () => { if (!S.hold) { pstatus('Hold a seat first: open a seat map and pick a seat.'); return; } S.hold.exp = Date.now(); },
@@ -1356,7 +1475,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     },
     reset: () => {
       signOut();
-      Object.assign(S, { hold: null, lostArmed: false, autoAuth: null, authFail: null, chat: freshChat(), filters: freshFilters() });
+      Object.assign(S, { hold: null, lostArmed: false, autoAuth: null, authFail: null, payNext: null, payErr: null, payDev: false, chat: freshChat(), filters: freshFilters() });
       Object.keys(SEATS).forEach(k => delete SEATS[k]);
       go('home'); pstatus('Demo reset.');
     }

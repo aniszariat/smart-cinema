@@ -543,3 +543,42 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px}
 .banner p{margin:0}
 .sent{display:grid;gap:10px;justify-items:start}
 .sent p{margin:0}
+
+/* ---------- D2: payment states, e-ticket, confirmation ---------- */
+.alert .ab{display:grid;gap:4px;min-width:0}
+.alert .ab p{margin:0}
+.alert .ab .btn-row{margin-top:6px;gap:8px}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;border-inline-end-color:currentColor;opacity:.6}}
+.btn[aria-busy=true]{cursor:progress;opacity:1}
+.devsim{font-size:14px;color:var(--muted)}
+.devsim .badge{margin-inline-start:4px}
+.sum-total s{font-size:15px;margin-inline-end:6px}
+.conf{max-width:760px}
+.conf .banner{margin-bottom:16px}
+.conf-h{display:flex;gap:16px;align-items:center;margin:8px 0 20px}
+.conf-h p{margin:4px 0 0}
+.conf-acts{margin-top:16px}
+.conf-rule{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0}
+.conf-rule svg{margin-top:2px;flex:none}
+.ticket{padding:20px;display:grid;gap:20px}
+.tk-top{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.tk-top .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tk-body{display:grid;gap:20px}
+.tk-qr{display:grid;justify-items:center;align-content:start;gap:10px;text-align:center;padding-bottom:20px;border-bottom:1px dashed var(--border-strong)}
+.qr-tile{background:#fff;padding:14px;border-radius:12px;width:min(232px,100%);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.qr{display:block;width:100%;height:auto}
+.tk-ref{display:grid;gap:2px;margin:0}
+.tk-ref strong{font:600 22px/1.15 var(--f-head);letter-spacing:.06em}
+.tk-hint{display:inline-flex;align-items:center;gap:6px;margin:0}
+.ticket .dl dd{text-align:end}
+.tk-seats{display:grid;gap:4px}
+@container app (min-width:640px){
+  .ticket{padding:24px}
+  .tk-body{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:24px}
+  .tk-qr{padding:0 24px 0 0;padding-inline:0 24px;border-bottom:0;border-inline-end:1px dashed var(--border-strong)}
+}
+.gprompt{padding:20px;display:grid;gap:12px;margin-top:24px}
+.gprompt p{margin:0}
+.gp-done{margin-top:24px}
