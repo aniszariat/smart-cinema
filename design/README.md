@@ -17,6 +17,6 @@ Then open http://localhost:5180/d2-customer/ (or /d1-guest/). No install needed.
 
 ## What's in a prototype
 
-- A review bar at the top (English only): phone or computer size, a "Go to" list of every screen and state, and scenarios such as another visitor taking a seat or the hold expiring. From D2 it also switches the visitor: a guest, a new customer, or a returning customer with history.
+- A review bar at the top (English only): phone or computer size, a "Go to" list of every screen and state, and scenarios such as another visitor taking a seat or the hold expiring. From D2 it also switches the visitor: a guest, a new customer, or a returning customer with history. In D2, any email and password sign in (a "Prototype" note on the sign-in forms says so): signing in gives the returning customer, creating an account a new one.
 - The app itself, in French by default, with Arabic (right to left), English and German, dark and light.
 - Demo data generated from a fixed seed, so every visit shows the same showtimes and seat maps. Nothing is saved except the language, theme and device choice.

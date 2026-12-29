@@ -1113,12 +1113,18 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
   const emailField = (id, focus) => `<div class="field"><label for="${id}">${t('auth.email')}</label><input class="inp" id="${id}" type="email" autocomplete="email" inputmode="email" data-v="email" aria-describedby="${id}-e"${focus ? ' data-autofocus' : ''}>${errP(id)}</div>`;
   // Current passwords are only required; new ones follow the account rules (8–128 characters, docs/02 §5.4).
   const pwField = (id, label, isNew) => `<div class="field"><label for="${id}">${label}</label><div class="pw"><input class="inp" id="${id}" type="password" autocomplete="${isNew ? 'new-password' : 'current-password'}" data-v="${isNew ? 'newpw' : 'pwcur'}" aria-describedby="${isNew ? id + '-h ' : ''}${id}-e"><button type="button" class="ibtn" data-act="pw-toggle" data-for="${id}" aria-label="${t('auth.show')}">${ic('eye')}</button></div>${isNew ? `<p class="hint" id="${id}-h">${t('auth.pwHint')}</p>` : ''}${errP(id)}</div>`;
+  // Review aid, not part of the product design: English only, like the review bar, and styled like it.
+  const PROTO_NOTE = {
+    in: 'Any email and password work. Signing in gives you a returning customer with bookings, ratings and a watchlist. Create an account instead for a new customer.',
+    up: 'Any name and email work, with a password of 8 characters or more. You get a new customer whose email isn’t confirmed yet. Sign in instead for a returning customer with history.'
+  };
+  const protoNote = mode => `<p class="proto-note" lang="en" dir="ltr"><strong>Prototype</strong> ${PROTO_NOTE[mode]}</p>`;
   function signInForm(page) {
     return `<form class="form" data-form="auth" data-mode="in" novalidate>${formAlert()}
   ${emailField('si-email', true)}
   ${pwField('si-pw', t('auth.pw'), false)}
   <button type="button" class="linkbtn" data-act="forgot">${t('auth.forgot')}</button>
-  <button class="btn primary lg block" type="submit">${t(page ? 'hdr.signIn' : 'auth.submitIn')}</button></form>`;
+  <button class="btn primary lg block" type="submit">${t(page ? 'hdr.signIn' : 'auth.submitIn')}</button>${protoNote('in')}</form>`;
   }
   function registerForm(page) {
     return `<form class="form" data-form="auth" data-mode="up" novalidate>${formAlert()}
@@ -1127,7 +1133,7 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
   ${emailField('ru-email', false)}
   ${pwField('ru-pw', t('auth.pw'), true)}
   <div class="field"><label class="check"><input type="checkbox" id="ru-terms" data-v="terms" aria-describedby="ru-terms-e"><span>${t('auth.terms')}</span></label>${errP('ru-terms')}</div>
-  <button class="btn primary lg block" type="submit">${t(page ? 'auth.tabUp' : 'auth.submitUp')}</button></form>`;
+  <button class="btn primary lg block" type="submit">${t(page ? 'auth.tabUp' : 'auth.submitUp')}</button>${protoNote('up')}</form>`;
   }
   const forgotForm = () => `<form class="form" data-form="forgot" novalidate><p class="muted">${t('auth.forgotLead')}</p>${emailField('fp-email', true)}<button class="btn primary lg block" type="submit">${t('auth.forgotSend')}</button></form>`;
   const sentText = email => `<p>${t('auth.sentBody', { email: `<strong>${esc(email)}</strong>` })}</p><p class="small muted">${t('auth.sentHint')}</p>`;

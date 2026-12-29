@@ -653,3 +653,7 @@ svg.fill{fill:currentColor}
 .badge.ok{border-color:var(--success);color:var(--success)}
 .badge.warn{border-color:var(--warning);color:var(--warning)}
 .setsec .alert .btn-row{margin-top:8px}
+
+/* Prototype review note on the sign-in forms: review-bar colours in both themes, so it never reads as product UI */
+.proto-note{margin:0;padding:10px 12px;border:1px dashed #4A3A41;border-radius:8px;background:#141012;color:#F2ECEE;font-size:13px;line-height:1.45;text-align:left}
+.proto-note strong{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:#2C2226;color:#F26B74;font-weight:600}
