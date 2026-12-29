@@ -1,8 +1,8 @@
 import type { Checkout, CheckoutSeat } from '@smart-cinema/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 
 import { useDocumentTitle } from '../../app/documentTitle';
 import { useLocale } from '../../app/language';
@@ -10,11 +10,13 @@ import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { cx } from '../../components/cx';
+import { ConfirmDialog } from '../../components/Dialog';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
 import { containerClass } from '../../components/layout';
 import { Skeleton } from '../../components/Skeleton';
 import { formatPrice } from '../../lib/format';
+import { useAuth } from '../auth/authContext';
 import { useAuthSheet } from '../auth/authSheetContext';
 import { BookingSteps } from '../booking/BookingSteps';
 import { formatCountdown, WARNING_SECONDS } from '../booking/countdown';
@@ -27,15 +29,20 @@ import { AgeBadge } from '../browse/AgeBadge';
 import { Poster } from '../browse/Poster';
 import { QueryError } from '../browse/QueryError';
 import { versionLabels } from '../browse/versions';
+import { PayCard } from './PayCard';
 
 /**
- * Checkout (docs/06 §9, docs/01 P-02): the booking summary and the countdown. A guest is asked to
- * sign in or create an account; the seats and their timer are kept. Payment arrives in phase F2.
+ * Checkout (docs/06 §9, docs/01 P-02, P-03): the booking summary and the countdown. A guest is asked
+ * to sign in or create an account; the seats and their timer are kept. Signed in, the customer pays
+ * (simulated) and lands on the confirmation page.
  */
 export function CheckoutPage() {
   const { t } = useTranslation();
   const lang = useLocale();
+  const navigate = useNavigate();
   const { checkoutId = '' } = useParams();
+  /** The film whose sales closed during payment, while the dialog says so. */
+  const [closedFilm, setClosedFilm] = useState<string | null>(null);
   const hold = useQuery(currentCheckoutQuery(lang));
   const checkout = hold.data ?? null;
   const title = t('checkout.title');
@@ -53,55 +60,75 @@ export function CheckoutPage() {
   if (checkout && checkout.id !== checkoutId) {
     return <Navigate replace to={`/${lang}/checkout/${checkout.id}`} />;
   }
+  const closeClosed = () => {
+    setClosedFilm(null);
+  };
   return (
     <div className={cx(containerClass, 'max-w-2xl')}>
       <BookingSteps current="payment" />
-      {checkout ? <CheckoutView key={checkout.id} checkout={checkout} /> : <NoHold />}
+      {checkout ? (
+        <CheckoutView key={checkout.id} checkout={checkout} onSalesClosed={setClosedFilm} />
+      ) : (
+        <NoHold />
+      )}
+      <ConfirmDialog
+        open={closedFilm !== null}
+        onOpenChange={(open) => {
+          if (!open) closeClosed();
+        }}
+        icon="clock"
+        tone="warning"
+        title={t('pay.closedTitle')}
+        description={t('pay.closed')}
+        cancelLabel={t('common.close')}
+        onCancel={closeClosed}
+        confirmLabel={t('pay.otherTimes')}
+        onConfirm={() => {
+          if (closedFilm !== null) void navigate(`/${lang}/films/${closedFilm}`);
+          closeClosed();
+        }}
+      />
     </div>
   );
 }
 
-function CheckoutView({ checkout }: { checkout: Checkout }) {
+function CheckoutView({
+  checkout,
+  onSalesClosed,
+}: {
+  checkout: Checkout;
+  onSalesClosed: (filmSlug: string) => void;
+}) {
   const { t } = useTranslation();
   const lang = useLocale();
-  const auth = useAuthSheet();
-  const signId = useId();
+  const { status, user } = useAuth();
+  const sheet = useAuthSheet();
+  /** The total before a price change found at payment, struck through in the summary. */
+  const [previousTotal, setPreviousTotal] = useState<number | null>(null);
   useReleaseOnClose(checkout.showtime.id);
   // A guest arriving here is asked to sign in at once (docs/01 P-02).
+  const guest = status === 'signedOut';
   useEffect(() => {
-    auth.open('signIn');
-  }, [auth]);
+    if (guest) sheet.open('signIn');
+  }, [guest, sheet]);
 
   return (
     <>
       <h1 className="mb-4 text-h1">{t('checkout.title')}</h1>
-      <Summary checkout={checkout} />
+      <Summary checkout={checkout} previousTotal={previousTotal} />
       <HoldLine />
-      <Card asChild className="mt-4 grid gap-3 p-5">
-        <section aria-labelledby={signId}>
-          <h2 id={signId} className="font-body text-h3">
-            {t('checkout.signTitle')}
-          </h2>
-          <p className="text-muted">{t('checkout.signBody')}</p>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              variant="primary"
-              onClick={() => {
-                auth.open('signIn');
-              }}
-            >
-              {t('auth.signIn')}
-            </Button>
-            <Button
-              onClick={() => {
-                auth.open('register');
-              }}
-            >
-              {t('auth.register')}
-            </Button>
-          </div>
-        </section>
-      </Card>
+      {user ? (
+        <PayCard
+          checkout={checkout}
+          user={user}
+          onPriceChanged={setPreviousTotal}
+          onSalesClosed={onSalesClosed}
+        />
+      ) : guest ? (
+        <SignCard />
+      ) : (
+        <Skeleton className="mt-4 h-44 w-full rounded-card" />
+      )}
       <Link
         to={`/${lang}/showtimes/${checkout.showtime.id}/seats`}
         className="group mt-4 inline-flex min-h-11 items-center gap-2 text-text no-underline"
@@ -113,7 +140,46 @@ function CheckoutView({ checkout }: { checkout: Checkout }) {
   );
 }
 
-function Summary({ checkout }: { checkout: Checkout }) {
+function SignCard() {
+  const { t } = useTranslation();
+  const sheet = useAuthSheet();
+  const signId = useId();
+  return (
+    <Card asChild className="mt-4 grid gap-3 p-5">
+      <section aria-labelledby={signId}>
+        <h2 id={signId} className="font-body text-h3">
+          {t('checkout.signTitle')}
+        </h2>
+        <p className="text-muted">{t('checkout.signBody')}</p>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="primary"
+            onClick={() => {
+              sheet.open('signIn');
+            }}
+          >
+            {t('auth.signIn')}
+          </Button>
+          <Button
+            onClick={() => {
+              sheet.open('register');
+            }}
+          >
+            {t('auth.register')}
+          </Button>
+        </div>
+      </section>
+    </Card>
+  );
+}
+
+function Summary({
+  checkout,
+  previousTotal,
+}: {
+  checkout: Checkout;
+  previousTotal: number | null;
+}) {
   const { t } = useTranslation();
   const lang = useLocale();
   const titleId = useId();
@@ -160,7 +226,14 @@ function Summary({ checkout }: { checkout: Checkout }) {
         </dl>
         <div className="flex items-baseline justify-between border-t border-border pt-4">
           <span className="font-medium">{t('checkout.total')}</span>
-          <strong className="num text-h3">{formatPrice(checkout.totalTnd, lang)}</strong>
+          <span>
+            {previousTotal !== null && previousTotal !== checkout.totalTnd && (
+              <s className="num me-1.5 text-[0.9375rem] text-muted">
+                {formatPrice(previousTotal, lang)}
+              </s>
+            )}
+            <strong className="num text-h3">{formatPrice(checkout.totalTnd, lang)}</strong>
+          </span>
         </div>
       </section>
     </Card>

@@ -37,9 +37,10 @@ export function useSecondsLeft(deadline: number): number {
 export interface HoldEvents {
   /**
    * The hold with this id ended on the server (expired, or found expired by a request): forget it,
-   * refresh its seat map and tell the visitor. Ignored when that hold is already gone.
+   * refresh its seat map and tell the visitor. Ignored when that hold is already gone. `payment`:
+   * found at payment, so the message also says nothing was charged.
    */
-  expire: (checkoutId: string) => void;
+  expire: (checkoutId: string, when?: 'payment') => void;
 }
 
 export const HoldEventsContext = createContext<HoldEvents | null>(null);

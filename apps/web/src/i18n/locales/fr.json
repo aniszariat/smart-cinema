@@ -277,7 +277,11 @@
     "signBody": "Vos places restent réservées pendant que vous vous connectez ou créez un compte.",
     "held": "Vos places sont réservées encore",
     "none": "Vous n’avez aucune place réservée pour le moment.",
-    "noneCta": "Trouver un film"
+    "noneCta": "Trouver un film",
+    "payTitle": "Paiement",
+    "sim": "Paiement simulé, aucune carte nécessaire",
+    "pay": "Payer {{price}}",
+    "signedAs": "Connecté en tant que {{email}}"
   },
   "auth": {
     "title": "Connectez-vous pour continuer",
@@ -390,5 +394,56 @@
     "menu": "Menu du compte, {{name}}",
     "signOut": "Se déconnecter",
     "signedOut": "Vous êtes déconnecté."
+  },
+  "pay": {
+    "paying": "Paiement…",
+    "dev": "Simuler un paiement refusé",
+    "devTag": "Développement uniquement",
+    "declinedTitle": "Paiement refusé",
+    "declined": "Vous n’avez pas été débité et vos places sont toujours réservées. Réessayez.",
+    "priceTitle": "Le prix a changé",
+    "price": "Les prix ont changé pendant que vos places étaient réservées. Le nouveau total est de {{new}} (au lieu de {{old}}). Vérifiez le récapitulatif, puis payez à nouveau.",
+    "verifyTitle": "Confirmez votre e-mail pour réserver à nouveau",
+    "verify": "Votre première réservation n’en avait pas besoin, celle-ci oui. Ouvrez le lien envoyé à {{email}}, puis revenez : vos places restent réservées.",
+    "resend": "Renvoyer le lien",
+    "checked": "J’ai confirmé",
+    "verifiedToast": "E-mail confirmé. Vous pouvez payer.",
+    "closedTitle": "Les ventes sont closes",
+    "closed": "Cette séance a commencé et ne peut plus être réservée. Vous n’avez pas été débité et vos places ont été libérées.",
+    "otherTimes": "Voir d’autres séances",
+    "expiredBody": "Le délai de réservation a expiré avant le paiement : vous n’avez pas été débité. Vos places ont été libérées ; elles sont peut-être encore disponibles.",
+    "notVerified": "Votre e-mail n’est pas encore confirmé. Ouvrez le lien que nous avons envoyé, puis réessayez."
+  },
+  "confirmation": {
+    "title": "Réservation confirmée",
+    "lead": "Nous avons envoyé votre billet à {{email}}. Présentez ce QR code à l’entrée.",
+    "calendar": "Ajouter au calendrier",
+    "tickets": "Voir mes billets",
+    "missing": "Nous n’avons pas trouvé cette réservation.",
+    "calendarFailed": "Impossible de créer le fichier de calendrier. Réessayez."
+  },
+  "genres": {
+    "title": "Qu’aimez-vous regarder ?",
+    "lead": "Choisissez quelques genres et nous vous suggérerons des films. Vous pourrez les modifier plus tard dans votre compte.",
+    "save": "Enregistrer les genres",
+    "skip": "Pas maintenant",
+    "error": "Choisissez au moins un genre, ou « Pas maintenant ».",
+    "saved": "Enregistré. Vos recommandations partent maintenant de : {{genres}}.",
+    "later": "Vous pourrez ajouter vos genres préférés plus tard dans votre compte."
+  },
+  "ticket": {
+    "reference": "Référence de réservation",
+    "qr": "QR code de la réservation {{ref}}",
+    "bright": "Augmentez la luminosité de votre écran à l’entrée.",
+    "people": "Personnes",
+    "paid": "Payé",
+    "cancelUntil": "Annulation gratuite jusqu’à {{time}}.",
+    "cancelClosed": "L’annulation ferme 3 heures avant la séance : cette réservation ne peut plus être annulée.",
+    "used": "Utilisé à {{time}}",
+    "ended": "Cette séance est terminée",
+    "void": "Ce billet n’est plus valable",
+    "peopleCount_one": "{{n}} personne",
+    "peopleCount_other": "{{n}} personnes",
+    "peopleCount_many": "{{n}} personnes"
   }
 }

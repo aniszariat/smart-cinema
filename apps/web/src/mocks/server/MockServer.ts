@@ -217,11 +217,18 @@ export class MockServer {
     saveCustomerState(this.storage, this.customers);
   }
 
-  /** Dev control: back to the demo customers, as on first use. Every session ends. */
+  /**
+   * Dev control: back to the demo customers, as on first use. Every session and hold ends, and so do
+   * the payment problems set up with `armPaymentTrouble`.
+   */
   async resetCustomers(): Promise<void> {
     this.customers = demoState(this.catalogue, this.now());
     this.accounts.replaceState(this.customers);
     this.inventory.clear();
+    this.checkouts.clear();
+    this.paymentTrouble = null;
+    this.priceRise.clear();
+    this.closedSales.clear();
     this.ready = this.hashDemoPasswords();
     await this.ready;
   }

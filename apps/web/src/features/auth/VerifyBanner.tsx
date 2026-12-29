@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Icon } from '../../components/Icon';
 import { useAuth } from './authContext';
-import { ResendButton } from './AuthPages';
+import { ResendButton } from './ResendButton';
 
 /**
  * "Confirm your email" on My tickets, the account and the confirmation page (docs/01 BR-11): the

@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.10 (2026-12-29): account pages and the web client's one refresh-and-retry (1.9: F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout; 1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
+Status: agreed during planning (2026-12-25) · Version 1.10 (2026-12-29): account pages, the web client's one refresh-and-retry, `qrcode` pinned, the confirmation route (1.9: F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout; 1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
 
 ## 1. Overview
 
@@ -92,6 +92,12 @@ Pinned in phase 0 (2026-12-27):
 | @playwright/test | 1.66.1 | |
 | eslint / typescript-eslint | 10.17.0 / 8.77.0 | Flat config, strict type-checked rules |
 | prettier | 3.10.3 | |
+
+Added in phase F2 (2026-12-29):
+
+| Package | Version | Note |
+|---|---|---|
+| qrcode / @types/qrcode | 1.5.4 / 1.5.6 | E-ticket QR codes drawn as SVG in the web app; the API uses the same package for email PNGs |
 
 Backend libraries are pinned the same way when phase B1 starts.
 
@@ -405,7 +411,7 @@ The language is part of every URL (`/fr/...`, `/ar/...`, `/en/...`, `/de/...`), 
 
 | Area | Routes |
 |---|---|
-| Customer | `/:lang` (home), `/:lang/films`, `/:lang/films/:slug`, `/:lang/cinemas`, `/:lang/cinemas/:slug`, `/:lang/showtimes/:id/seats`, `/:lang/checkout/:checkoutId`, `/:lang/bookings`, `/:lang/bookings/:id`, `/:lang/watchlist`, `/:lang/account`, `/:lang/auth/signin`, `/:lang/auth/register`, `/:lang/auth/forgot`, `/:lang/auth/verify`, `/:lang/auth/reset` |
+| Customer | `/:lang` (home), `/:lang/films`, `/:lang/films/:slug`, `/:lang/cinemas`, `/:lang/cinemas/:slug`, `/:lang/showtimes/:id/seats`, `/:lang/checkout/:checkoutId`, `/:lang/bookings`, `/:lang/bookings/:id`, `/:lang/bookings/:id/confirmed`, `/:lang/watchlist`, `/:lang/account`, `/:lang/auth/signin`, `/:lang/auth/register`, `/:lang/auth/forgot`, `/:lang/auth/verify`, `/:lang/auth/reset` |
 | Door staff | `/:lang/staff/scan` |
 | Back office | `/:lang/admin/...` (dashboard, cinemas, screens, layouts, films, prices, showtimes, bookings, staff, feedback, reports, audit) |
 

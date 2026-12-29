@@ -61,7 +61,7 @@ Development controls:
   `holdSeconds` shortens the 8-minute hold, `visitors: false` stops the simulated other visitors, `assistant: false` hides the assistant as if the AI settings were empty. Remove the key to go back to the defaults.
   `accessSeconds` shortens the 15-minute access token.
 - **While the app runs:** `scMock.loseNextSeat()` makes the next seat you pick be taken by someone else a moment earlier, and `scMock.settings` changes the settings above.
-- **Payment and sessions:** `scMock.nextPayment('price-changed')` or `scMock.nextPayment('sales-closed')` makes the next payment meet that problem; the payment card's decline switch tries a declined card. `scMock.expireSession()` ends the access token, so the next request refreshes the session silently. `scMock.resetCustomers()` brings back the demo customers as on first use.
+- **Payment and sessions:** `scMock.nextPayment('price-changed')` or `scMock.nextPayment('sales-closed')` makes the next payment meet that problem; the payment card's decline switch tries a declined card. `scMock.expireSession()` ends the access token, so the next request refreshes the session silently. `scMock.resetCustomers()` brings back the demo customers as on first use, and ends every hold and payment problem.
 
 ## Repository layout
 

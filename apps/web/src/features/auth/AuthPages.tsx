@@ -1,4 +1,4 @@
-import { resendVerification, verifyEmail, type Locale } from '@smart-cinema/shared';
+import { verifyEmail, type Locale } from '@smart-cinema/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import { useToast } from '../../components/toastContext';
 import { ApiError, apiRequest } from '../../lib/api';
 import { useAuth } from './authContext';
 import { sendResetLink } from './authRequests';
+import { ResendButton } from './ResendButton';
 import { ForgotForm, RegisterForm, ResetForm, ResetLinkSent, SignInForm } from './AuthForms';
 
 /**
@@ -388,42 +389,4 @@ function SignInLink() {
       {t('auth.verify.signIn')}
     </Link>
   );
-}
-
-/** Sends the confirmation link again to the signed-in customer. */
-export function ResendButton({ block = false, size }: { block?: boolean; size?: 'sm' }) {
-  const { t } = useTranslation();
-  const lang = useLocale();
-  const auth = useAuth();
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  return (
-    <Button
-      variant={block ? 'primary' : 'secondary'}
-      size={size}
-      block={block}
-      loading={busy}
-      onClick={() => {
-        setBusy(true);
-        resendLink(lang)
-          .then(
-            () => {
-              toast(t('auth.linkSent', { email: auth.user?.email ?? '' }), { tone: 'success' });
-            },
-            () => {
-              toast(t('auth.error.generic'), { tone: 'danger' });
-            },
-          )
-          .finally(() => {
-            setBusy(false);
-          });
-      }}
-    >
-      {block ? t('auth.newLink') : t('auth.banner.resend')}
-    </Button>
-  );
-}
-
-function resendLink(lang: Locale): Promise<void> {
-  return apiRequest(resendVerification, { language: lang });
 }

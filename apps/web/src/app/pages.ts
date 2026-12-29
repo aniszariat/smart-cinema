@@ -25,6 +25,9 @@ export const RegisterPage = lazy(() => auth().then((m) => ({ default: m.Register
 export const ForgotPage = lazy(() => auth().then((m) => ({ default: m.ForgotPage })));
 export const ResetPage = lazy(() => auth().then((m) => ({ default: m.ResetPage })));
 export const VerifyPage = lazy(() => auth().then((m) => ({ default: m.VerifyPage })));
+export const ConfirmationPage = lazy(() =>
+  import('../features/tickets/ConfirmationPage').then((m) => ({ default: m.ConfirmationPage })),
+);
 export const CinemaPage = lazy(() =>
   import('../features/browse/CinemaPage').then((m) => ({ default: m.CinemaPage })),
 );

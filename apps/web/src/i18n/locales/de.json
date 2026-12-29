@@ -271,7 +271,11 @@
     "signBody": "Ihre Plätze bleiben reserviert, während Sie sich anmelden oder ein Konto erstellen.",
     "held": "Ihre Plätze sind noch reserviert für",
     "none": "Sie halten gerade keine Plätze.",
-    "noneCta": "Film finden"
+    "noneCta": "Film finden",
+    "payTitle": "Zahlung",
+    "sim": "Simulierte Zahlung, keine Karte nötig",
+    "pay": "{{price}} bezahlen",
+    "signedAs": "Angemeldet als {{email}}"
   },
   "auth": {
     "title": "Anmelden, um fortzufahren",
@@ -383,5 +387,55 @@
     "menu": "Kontomenü, {{name}}",
     "signOut": "Abmelden",
     "signedOut": "Sie sind abgemeldet."
+  },
+  "pay": {
+    "paying": "Zahlung läuft…",
+    "dev": "Abgelehnte Zahlung simulieren",
+    "devTag": "Nur Entwicklung",
+    "declinedTitle": "Zahlung abgelehnt",
+    "declined": "Ihnen wurde nichts berechnet, und Ihre Plätze sind weiterhin reserviert. Versuchen Sie es erneut.",
+    "priceTitle": "Der Preis hat sich geändert",
+    "price": "Die Preise haben sich geändert, während Ihre Plätze reserviert waren. Neuer Gesamtbetrag: {{new}} (vorher {{old}}). Prüfen Sie die Übersicht und bezahlen Sie dann erneut.",
+    "verifyTitle": "Bestätigen Sie Ihre E-Mail, um erneut zu buchen",
+    "verify": "Ihre erste Buchung brauchte das nicht, diese schon. Öffnen Sie den Link, den wir an {{email}} gesendet haben, und kommen Sie dann zurück: Ihre Plätze bleiben reserviert.",
+    "resend": "Link erneut senden",
+    "checked": "Ich habe bestätigt",
+    "verifiedToast": "E-Mail bestätigt. Sie können jetzt bezahlen.",
+    "closedTitle": "Verkauf beendet",
+    "closed": "Diese Vorstellung hat begonnen und kann nicht mehr gebucht werden. Ihnen wurde nichts berechnet, und wir haben Ihre Plätze freigegeben.",
+    "otherTimes": "Andere Vorstellungen ansehen",
+    "expiredBody": "Ihre Reservierung ist vor der Zahlung abgelaufen, daher wurde nichts berechnet. Wir haben Ihre Plätze freigegeben; vielleicht sind sie noch frei.",
+    "notVerified": "Ihre E-Mail ist noch nicht bestätigt. Öffnen Sie den Link, den wir gesendet haben, und versuchen Sie es erneut."
+  },
+  "confirmation": {
+    "title": "Buchung bestätigt",
+    "lead": "Wir haben Ihr Ticket an {{email}} gesendet. Zeigen Sie diesen QR-Code am Eingang.",
+    "calendar": "Zum Kalender hinzufügen",
+    "tickets": "Meine Tickets ansehen",
+    "missing": "Wir konnten diese Buchung nicht finden.",
+    "calendarFailed": "Die Kalenderdatei konnte nicht erstellt werden. Versuchen Sie es erneut."
+  },
+  "genres": {
+    "title": "Was schauen Sie gern?",
+    "lead": "Wählen Sie ein paar Genres, dann schlagen wir Ihnen Filme vor. Sie können sie später in Ihrem Konto ändern.",
+    "save": "Genres speichern",
+    "skip": "Nicht jetzt",
+    "error": "Wählen Sie mindestens ein Genre oder „Nicht jetzt“.",
+    "saved": "Gespeichert. Ihre Empfehlungen gehen jetzt von {{genres}} aus.",
+    "later": "Sie können Lieblingsgenres später in Ihrem Konto hinzufügen."
+  },
+  "ticket": {
+    "reference": "Buchungsnummer",
+    "qr": "QR-Code für Buchung {{ref}}",
+    "bright": "Stellen Sie am Eingang die Bildschirmhelligkeit hoch.",
+    "people": "Personen",
+    "paid": "Bezahlt",
+    "cancelUntil": "Kostenlose Stornierung bis {{time}}.",
+    "cancelClosed": "Stornieren ist bis 3 Stunden vor der Vorstellung möglich. Diese Buchung kann nicht mehr storniert werden.",
+    "used": "Verwendet um {{time}}",
+    "ended": "Diese Vorstellung ist vorbei",
+    "void": "Dieses Ticket ist nicht mehr gültig",
+    "peopleCount_one": "{{n}} Person",
+    "peopleCount_other": "{{n}} Personen"
   }
 }

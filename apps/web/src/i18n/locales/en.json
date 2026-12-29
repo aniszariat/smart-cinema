@@ -271,7 +271,11 @@
     "signBody": "Your seats stay held while you sign in or create an account.",
     "held": "Your seats are held for",
     "none": "You have no seats held right now.",
-    "noneCta": "Find a film"
+    "noneCta": "Find a film",
+    "payTitle": "Payment",
+    "sim": "Simulated payment, no card needed",
+    "pay": "Pay {{price}}",
+    "signedAs": "Signed in as {{email}}"
   },
   "auth": {
     "title": "Sign in to continue",
@@ -314,7 +318,7 @@
     },
     "welcome": "Account created. We sent a confirmation link to {{email}}.",
     "signedIn": "Signed in as {{email}}",
-    "signedInHold": "You're signed in. Your seats are still held.",
+    "signedInHold": "You’re signed in. Your seats are still held.",
     "recover": {
       "title": "Reset your password",
       "lead": "Enter your account’s email. We’ll send you a link to choose a new password.",
@@ -383,5 +387,55 @@
     "menu": "Account menu, {{name}}",
     "signOut": "Sign out",
     "signedOut": "You’re signed out."
+  },
+  "pay": {
+    "paying": "Paying…",
+    "dev": "Simulate a declined payment",
+    "devTag": "Development only",
+    "declinedTitle": "Payment declined",
+    "declined": "You weren’t charged, and your seats are still held. Try again.",
+    "priceTitle": "The price changed",
+    "price": "Prices changed while your seats were held. The new total is {{new}} (it was {{old}}). Check the summary, then pay again.",
+    "verifyTitle": "Confirm your email to book again",
+    "verify": "Your first booking didn’t need it, but this one does. Open the link we sent to {{email}}, then come back: your seats stay held.",
+    "resend": "Resend the link",
+    "checked": "I’ve confirmed it",
+    "verifiedToast": "Email confirmed. You can pay now.",
+    "closedTitle": "Sales have closed",
+    "closed": "This showtime has started, so it can’t be booked any more. You weren’t charged, and we released your seats.",
+    "otherTimes": "See other showtimes",
+    "expiredBody": "Your hold ran out before the payment went through, so you weren’t charged. We released your seats; they may still be free.",
+    "notVerified": "Your email isn’t confirmed yet. Open the link we sent, then try again."
+  },
+  "confirmation": {
+    "title": "You’re booked",
+    "lead": "We emailed your ticket to {{email}}. Show this QR code at the door.",
+    "calendar": "Add to calendar",
+    "tickets": "See my tickets",
+    "missing": "We couldn’t find this booking.",
+    "calendarFailed": "We couldn’t make the calendar file. Try again."
+  },
+  "genres": {
+    "title": "What do you like to watch?",
+    "lead": "Pick a few genres and we’ll suggest films for you. You can change them later in your account.",
+    "save": "Save genres",
+    "skip": "Not now",
+    "error": "Pick at least one genre, or choose Not now.",
+    "saved": "Saved. Your recommendations now start from {{genres}}.",
+    "later": "You can add favourite genres later in your account."
+  },
+  "ticket": {
+    "reference": "Booking reference",
+    "qr": "QR code for booking {{ref}}",
+    "bright": "Turn up your screen brightness at the door.",
+    "people": "People",
+    "paid": "Paid",
+    "cancelUntil": "Free cancellation until {{time}}.",
+    "cancelClosed": "Cancellation closes 3 hours before the show, so this booking can no longer be cancelled.",
+    "used": "Used at {{time}}",
+    "ended": "This showtime has ended",
+    "void": "This ticket is no longer valid",
+    "peopleCount_one": "{{n}} person",
+    "peopleCount_other": "{{n}} people"
   }
 }
