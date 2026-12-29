@@ -1,5 +1,5 @@
 import { AlertDialog, Dialog as RadixDialog } from 'radix-ui';
-import type { ReactNode } from 'react';
+import type { ReactNode, SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from './Button';
@@ -124,6 +124,66 @@ export function ConfirmDialog({
               </Button>
             </AlertDialog.Action>
           </div>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  );
+}
+
+interface ConfirmFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: ReactNode;
+  description: ReactNode;
+  icon?: IconName;
+  /** Fields between the question and the buttons, such as a password. */
+  children: ReactNode;
+  cancelLabel: ReactNode;
+  confirmLabel: ReactNode;
+  busy?: boolean;
+  /** Called on submit; the dialog stays open until the caller closes it. */
+  onSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
+}
+
+/**
+ * A destructive question that needs an answer typed in, such as deleting the account with the
+ * password (role "alertdialog"). The safe choice comes first and has the focus.
+ */
+export function ConfirmFormDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  icon,
+  children,
+  cancelLabel,
+  confirmLabel,
+  busy = false,
+  onSubmit,
+}: ConfirmFormDialogProps) {
+  return (
+    <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
+      <AlertDialog.Portal>
+        <AlertDialog.Overlay className={overlayClass} />
+        <AlertDialog.Content className={dialogPanel}>
+          {icon && (
+            <span className="mb-3 grid size-12 place-items-center rounded-full bg-hover text-warning">
+              <Icon name={icon} size={24} />
+            </span>
+          )}
+          <AlertDialog.Title className="mb-1 font-body text-h3">{title}</AlertDialog.Title>
+          <AlertDialog.Description className="text-muted">{description}</AlertDialog.Description>
+          <form noValidate className="mt-4 grid gap-4" onSubmit={onSubmit}>
+            {children}
+            <div className="flex flex-wrap justify-end gap-2">
+              <AlertDialog.Cancel asChild>
+                <Button variant="secondary">{cancelLabel}</Button>
+              </AlertDialog.Cancel>
+              <Button type="submit" variant="danger" loading={busy}>
+                {confirmLabel}
+              </Button>
+            </div>
+          </form>
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 
+import { Button } from '../../components/Button';
 import { buttonClass } from '../../components/buttonClass';
 import { Card } from '../../components/Card';
 import { cx } from '../../components/cx';
@@ -19,15 +20,24 @@ import { useLocale } from '../../app/language';
 import { NotFoundPage } from '../../app/NotFoundPage';
 import { saveCinema, savedCinema } from '../../app/preferences';
 import { formatDay, formatList, formatRuntime } from '../../lib/format';
+import { useMyFilms } from '../engagement/queries';
+import { RateSheet } from '../engagement/RateSheet';
+import { useWatchlist } from '../engagement/useWatchlist';
+import { ReasonLine } from '../recommendations/ReasonLine';
 import { AgeBadge } from './AgeBadge';
 import { DateStrip } from './DateStrip';
+import { FilmCard } from './FilmCard';
 import { isNotFound } from './notFound';
 import { Poster } from './Poster';
 import { QueryError } from './QueryError';
-import { cinemasQuery, filmQuery, filmShowtimesQuery } from './queries';
+import { cinemasQuery, filmQuery, filmShowtimesQuery, similarFilmsQuery } from './queries';
+import { ScrollRow } from './ScrollRow';
 import { ShowtimeGroups } from './ShowtimeGroups';
 
-/** Film page (docs/01 C-03, C-04): details, then cinema → date → time. */
+/**
+ * Film page (docs/01 C-03, C-04): details with the watchlist button and the customer's rating, then
+ * cinema → date → time, then "You might also like" (docs/05 §A6).
+ */
 export function FilmPage() {
   const { t } = useTranslation();
   const lang = useLocale();
@@ -74,6 +84,7 @@ export function FilmPage() {
           </TabsContent>
         </Tabs>
       </div>
+      <SimilarFilms film={film.data} />
     </>
   );
 }
@@ -85,18 +96,35 @@ function FilmHeader({ film }: { film: FilmDetail }) {
     film.directors.map((d) => d.name),
     lang,
   );
-  const trailer = (className: string) =>
-    film.trailerUrl ? (
-      <a
-        href={film.trailerUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cx(buttonClass({ variant: 'on-media' }), className)}
+  const watchlist = useWatchlist(film);
+  const actions = (className: string, block: boolean) => (
+    <div className={cx('flex gap-3', className)}>
+      {film.trailerUrl && (
+        <a
+          href={film.trailerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cx(buttonClass({ variant: 'on-media' }), block && 'flex-1')}
+        >
+          <Icon name="play" />
+          {t('film.trailer')}
+        </a>
+      )}
+      <Button
+        variant="on-media"
+        aria-pressed={watchlist.onList}
+        loading={watchlist.busy}
+        className={cx(block && 'flex-1')}
+        onClick={watchlist.toggle}
       >
-        <Icon name="play" />
-        {t('film.trailer')}
-      </a>
-    ) : null;
+        <Icon
+          name={watchlist.onList ? 'bookmark-filled' : 'bookmark'}
+          className={cx(watchlist.onList && 'text-gold')}
+        />
+        {t('nav.watchlist')}
+      </Button>
+    </div>
+  );
 
   return (
     <section className="relative isolate overflow-hidden bg-[#140F12] text-white">
@@ -146,12 +174,65 @@ function FilmHeader({ film }: { film: FilmDetail }) {
             {directors && (
               <p className="text-white/86">{t('film.directedBy', { name: directors })}</p>
             )}
-            {trailer('mt-1 hidden md:inline-flex')}
+            <MyFilmLine film={film} onList={watchlist.onList} />
+            {actions('mt-1 hidden md:flex', false)}
           </div>
         </div>
-        {trailer('mt-4 w-full md:hidden')}
+        {actions('mt-4 md:hidden', true)}
       </div>
     </section>
+  );
+}
+
+/** "On your watchlist" and the customer's rating, or "Rate this film" once they've seen it. */
+function MyFilmLine({ film, onList }: { film: FilmDetail; onList: boolean }) {
+  const { t } = useTranslation();
+  const mine = useMyFilms();
+  const [rating, setRating] = useState(false);
+  const canRate = mine?.watched.includes(film.id) ?? false;
+  const rated = mine?.ratings.find((r) => r.filmId === film.id) ?? null;
+  if (!onList && !canRate) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {onList && (
+        <span className="inline-flex items-center gap-1 text-small font-medium text-gold">
+          <Icon name="bookmark-filled" size={14} />
+          {t('watchlist.badge')}
+        </span>
+      )}
+      {canRate && (
+        <>
+          <Button
+            variant="on-media"
+            size="sm"
+            aria-label={
+              rated ? t('rate.editLabel', { film: film.title, n: rated.stars }) : undefined
+            }
+            onClick={() => {
+              setRating(true);
+            }}
+          >
+            <Icon name="star" size={16} className="text-gold" />
+            {rated ? t('rate.yours', { n: rated.stars }) : t('film.rate')}
+          </Button>
+          <RateSheet film={film} current={rated} open={rating} onOpenChange={setRating} />
+        </>
+      )}
+    </p>
+  );
+}
+
+function SimilarFilms({ film }: { film: FilmDetail }) {
+  const { t } = useTranslation();
+  const lang = useLocale();
+  const similar = useQuery(similarFilmsQuery(lang, film.slug));
+  if (!similar.data || similar.data.length === 0) return null;
+  return (
+    <ScrollRow title={t('recommendations.also')} className={cx(containerClass, 'mt-12')}>
+      {similar.data.map(({ film: other, reason }) => (
+        <FilmCard key={other.id} film={other} compact extra={<ReasonLine reason={reason} />} />
+      ))}
+    </ScrollRow>
   );
 }
 

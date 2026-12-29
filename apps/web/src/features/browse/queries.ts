@@ -12,6 +12,7 @@ import {
   getFilmShowtimes,
   getGenres,
   getRecommendations,
+  getSimilarFilms,
   type FilmListQuery,
   type Locale,
 } from '@smart-cinema/shared';
@@ -89,12 +90,33 @@ export function cinemaShowtimesQuery(language: Locale, slug: string, date: strin
   });
 }
 
-/** Popular films for guests, counted at their last chosen cinema when there is one (docs/05 §A5). */
+/**
+ * Personal picks for a signed-in customer; popular films for guests and new customers, counted at
+ * their last chosen cinema when there is one (docs/05 §A5). The key changes with the session, since
+ * signing in or out invalidates every query.
+ */
 export function recommendationsQuery(language: Locale, cinema: string | undefined) {
   return queryOptions({
     queryKey: ['recommendations', language, cinema],
     queryFn: ({ signal }) =>
       apiRequest(getRecommendations, { query: { limit: 8, cinema }, language, signal }),
+    staleTime: CATALOGUE_STALE_MS,
+  });
+}
+
+/** "You might also like" on a film page: the same for every visitor (docs/05 §A6). */
+export function similarFilmsQuery(language: Locale, slug: string) {
+  return queryOptions({
+    queryKey: ['similar', language, slug],
+    queryFn: async ({ signal }) =>
+      (
+        await apiRequest(getSimilarFilms, {
+          params: { slug },
+          query: { limit: 8 },
+          language,
+          signal,
+        })
+      ).items,
     staleTime: CATALOGUE_STALE_MS,
   });
 }

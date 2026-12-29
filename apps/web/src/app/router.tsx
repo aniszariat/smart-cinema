@@ -3,6 +3,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { LanguageLayout } from './LanguageLayout';
 import { NotFoundPage } from './NotFoundPage';
 import {
+  AccountPage,
   CheckoutPage,
   CinemaPage,
   CinemasPage,
@@ -18,6 +19,7 @@ import {
   TicketPage,
   TicketsPage,
   VerifyPage,
+  WatchlistPage,
 } from './pages';
 import { RedirectToLanguage } from './RedirectToLanguage';
 
@@ -36,6 +38,8 @@ export const routes: RouteObject[] = [
       { path: 'showtimes/:id/seats', element: <SeatsPage /> },
       { path: 'checkout/:checkoutId', element: <CheckoutPage /> },
       { path: 'bookings', element: <TicketsPage /> },
+      { path: 'watchlist', element: <WatchlistPage /> },
+      { path: 'account', element: <AccountPage /> },
       { path: 'bookings/:bookingId', element: <TicketPage /> },
       { path: 'bookings/:bookingId/confirmed', element: <ConfirmationPage /> },
       { path: 'auth/signin', element: <SignInPage /> },

@@ -2,11 +2,11 @@
  * What the customer did with films (docs/01 R-01, R-02): ratings, watchlist and the films they can
  * rate. Keys start with `customer`, so signing out forgets them.
  */
-import { getMyFilms } from '@smart-cinema/shared';
-import { queryOptions, type QueryClient } from '@tanstack/react-query';
+import { getMyFilms, getWatchlist, type Locale } from '@smart-cinema/shared';
+import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query';
 
 import { apiRequest } from '../../lib/api';
-import { CUSTOMER_QUERY } from '../auth/authContext';
+import { CUSTOMER_QUERY, useAuth } from '../auth/authContext';
 
 export function myFilmsKey() {
   return [CUSTOMER_QUERY, 'myFilms'] as const;
@@ -18,6 +18,31 @@ export function myFilmsQuery() {
     queryFn: ({ signal }) => apiRequest(getMyFilms, { signal }),
     staleTime: 30_000,
   });
+}
+
+/** The customer's films, or nothing for a guest (no request is made). */
+export function useMyFilms() {
+  const { status } = useAuth();
+  return useQuery({ ...myFilmsQuery(), enabled: status === 'signedIn' }).data;
+}
+
+export function watchlistKey() {
+  return [CUSTOMER_QUERY, 'watchlist'] as const;
+}
+
+export function watchlistQuery(language: Locale) {
+  return queryOptions({
+    queryKey: [...watchlistKey(), language],
+    queryFn: async ({ signal }) => (await apiRequest(getWatchlist, { language, signal })).items,
+    staleTime: 30_000,
+  });
+}
+
+/** After the watchlist changes: the badges, the watchlist page and recommendations (docs/05 §A2). */
+export function refreshAfterWatchlist(client: QueryClient): void {
+  void client.invalidateQueries({ queryKey: myFilmsKey() });
+  void client.invalidateQueries({ queryKey: watchlistKey() });
+  void client.invalidateQueries({ queryKey: ['recommendations'] });
 }
 
 /** After a rating changes: the customer's films, film averages and recommendations. */

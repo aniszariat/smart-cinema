@@ -28,6 +28,12 @@ export const VerifyPage = lazy(() => auth().then((m) => ({ default: m.VerifyPage
 export const ConfirmationPage = lazy(() =>
   import('../features/tickets/ConfirmationPage').then((m) => ({ default: m.ConfirmationPage })),
 );
+export const WatchlistPage = lazy(() =>
+  import('../features/engagement/WatchlistPage').then((m) => ({ default: m.WatchlistPage })),
+);
+export const AccountPage = lazy(() =>
+  import('../features/account/AccountPage').then((m) => ({ default: m.AccountPage })),
+);
 export const TicketsPage = lazy(() =>
   import('../features/tickets/TicketsPage').then((m) => ({ default: m.TicketsPage })),
 );

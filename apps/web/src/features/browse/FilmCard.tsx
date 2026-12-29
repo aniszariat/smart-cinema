@@ -1,10 +1,13 @@
 import type { FilmSummary } from '@smart-cinema/shared';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { Icon } from '../../components/Icon';
 import { RatingStars } from '../../components/RatingStars';
 import { useLocale } from '../../app/language';
 import { formatRuntime } from '../../lib/format';
+import { useMyFilms } from '../engagement/queries';
 import { AgeBadge } from './AgeBadge';
 import { Poster } from './Poster';
 
@@ -23,7 +26,9 @@ export function FilmCard({
   extra?: ReactNode;
   eager?: boolean;
 }) {
+  const { t } = useTranslation();
   const lang = useLocale();
+  const onList = useMyFilms()?.watchlist.includes(film.id) ?? false;
   const genre = film.genres[0]?.name;
   return (
     <Link
@@ -36,6 +41,12 @@ export function FilmCard({
         className="transition-transform duration-200 ease-standard group-hover:-translate-y-0.75 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
       />
       <span className="line-clamp-2 font-semibold group-hover:underline">{film.title}</span>
+      {onList && (
+        <span className="-mt-1 inline-flex items-center gap-1 text-caption font-medium text-gold">
+          <Icon name="bookmark-filled" size={14} />
+          {t('watchlist.badge')}
+        </span>
+      )}
       {!compact && (
         <>
           <span className="-mt-1.5 text-small text-muted">

@@ -43,6 +43,30 @@ describe('assistant conversation', () => {
       'kids',
     ]);
   });
+
+  it('offers a signed-in customer their bookings and picks', () => {
+    expect(chipsAfter([], true)).toEqual(['next', 'recommend', 'funny']);
+    const booking = {
+      id: '1',
+      reference: 'SC-7KQ4M2',
+      startsAt: '2026-12-30T19:00:00.000Z',
+      film: { slug: 'dune-part-two-2024', title: 'Dune: Part Two', posterUrl: null },
+      cinema: {
+        id: '2',
+        slug: 'pathe-tunis-city',
+        name: 'Pathé Tunis City',
+        city: { slug: 'tunis', name: 'Tunis' },
+      },
+      screen: 'Salle 1',
+      seats: ['F7'],
+    };
+    expect(
+      chipsAfter(
+        [{ role: 'assistant', content: 'Next', cards: [{ type: 'booking', booking }] }],
+        true,
+      ),
+    ).toEqual(['recommend', 'funny', 'imax']);
+  });
 });
 
 describe('seats handed to the seat map', () => {

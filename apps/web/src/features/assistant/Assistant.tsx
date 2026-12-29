@@ -8,13 +8,15 @@ import { inputClass } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
 import { Sheet } from '../../components/Sheet';
+import { useAuth } from '../auth/authContext';
 import { AssistantCards } from './AssistantCards';
 import { chipsAfter, type ChatEntry } from './chat';
 import { useAssistantChat } from './useAssistantChat';
 
 /**
  * The AI assistant (docs/05 Part B): a button in the bottom corner of every page, hidden while the
- * assistant isn't configured, and its chat panel.
+ * assistant isn't configured, and its chat panel. Signed in, it greets the customer by name and can
+ * show their bookings and films picked for them (§B3).
  */
 export function Assistant() {
   const { t } = useTranslation();
@@ -63,6 +65,7 @@ function AssistantPanel({
   onLeave: () => void;
 }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const inputId = useId();
   const log = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState('');
@@ -102,7 +105,9 @@ function AssistantPanel({
         aria-label={t('assistant.title')}
         className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 pt-2 pb-4"
       >
-        <Bubble from="assistant">{t('assistant.hello')}</Bubble>
+        <Bubble from="assistant">
+          {user ? t('assistant.helloMe', { name: user.firstName }) : t('assistant.hello')}
+        </Bubble>
         {chat.entries.map((entry, index) => (
           <Entry key={index} entry={entry} onLeave={onLeave} />
         ))}
@@ -130,13 +135,15 @@ function AssistantPanel({
         )}
         {out && (
           <Bubble from="assistant">
-            {t('assistant.out', { count: chat.dailyLimit, more: AI_CUSTOMER_DAILY_LIMIT })}
+            {user
+              ? t('assistant.outMe', { count: chat.dailyLimit })
+              : t('assistant.out', { count: chat.dailyLimit, more: AI_CUSTOMER_DAILY_LIMIT })}
           </Bubble>
         )}
       </div>
       {!chat.busy && !out && (
         <div className="flex flex-wrap gap-2 px-4 pb-3">
-          {chipsAfter(chat.entries).map((chip) => (
+          {chipsAfter(chat.entries, user !== null).map((chip) => (
             <ActionChip
               key={chip}
               onClick={() => {

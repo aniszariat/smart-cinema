@@ -158,7 +158,8 @@
     "producers": "Produktion",
     "genres": "Genres",
     "runtime": "Laufzeit",
-    "year": "Jahr"
+    "year": "Jahr",
+    "rate": "Diesen Film bewerten"
   },
   "cinemas": {
     "title": "Kinos",
@@ -367,7 +368,9 @@
       "funny": "Etwas Lustiges heute Abend",
       "imax": "Was läuft am Wochenende in IMAX?",
       "kids": "Ein Kinderfilm am Samstag",
-      "follow": "3 Plätze in der Mitte finden"
+      "follow": "3 Plätze in der Mitte finden",
+      "next": "Meine nächste Buchung",
+      "recommend": "Empfehlen Sie mir einen Film"
     },
     "placeholder": "Fragen Sie nach Filmen, Vorstellungen oder Plätzen",
     "label": "Nachricht",
@@ -383,12 +386,35 @@
     "you": "Sie",
     "bot": "Assistent",
     "left_one": "Noch {{count}} Nachricht heute",
-    "left_other": "Noch {{count}} Nachrichten heute"
+    "left_other": "Noch {{count}} Nachrichten heute",
+    "helloMe": "Hallo {{name}}! Ich finde Filme, Vorstellungen und Plätze, zeige Ihre Buchungen und schlage Ihnen Filme vor. Was möchten Sie?",
+    "outMe": "Sie haben Ihre {{count}} Nachrichten für heute verbraucht. Morgen können Sie wieder fragen."
   },
   "account": {
     "menu": "Kontomenü, {{name}}",
     "signOut": "Abmelden",
-    "signedOut": "Sie sind abgemeldet."
+    "signedOut": "Sie sind abgemeldet.",
+    "profile": "Profil",
+    "save": "Änderungen speichern",
+    "saved": "Gespeichert.",
+    "verified": "Bestätigt",
+    "unverified": "Nicht bestätigt",
+    "preferences": "Einstellungen",
+    "language": "Sprache",
+    "languageHint": "Ihre E-Mails senden wir ebenfalls in dieser Sprache.",
+    "theme": "Design",
+    "genres": "Lieblingsgenres",
+    "genresLead": "Wir nutzen sie für Ihre Empfehlungen.",
+    "genresSaved": "Lieblingsgenres gespeichert.",
+    "password": "Passwort",
+    "currentPassword": "Aktuelles Passwort",
+    "changePassword": "Passwort ändern",
+    "passwordChanged": "Passwort geändert.",
+    "passwordWrong": "Ihr aktuelles Passwort ist falsch. Prüfen Sie es und versuchen Sie es erneut.",
+    "signOutLead": "Auf diesem Gerät von Smart Cinema abmelden.",
+    "delete": "Konto löschen",
+    "deleteLead": "Wir entfernen Ihren Namen, Ihre E-Mail und Ihre Einstellungen und melden Sie ab. Ihre vergangenen Buchungen bleiben ohne Ihre Daten in den Unterlagen des Kinos.",
+    "deleteBlocked": "Sie haben anstehende Buchungen. Stornieren Sie sie oder warten Sie bis nach der Vorstellung, bevor Sie Ihr Konto löschen."
   },
   "pay": {
     "paying": "Zahlung läuft…",
@@ -514,5 +540,39 @@
     "errorReason": "Wählen Sie mindestens einen Grund.",
     "thanks": "Danke für Ihr Feedback. Wir geben es an das Kinoteam weiter.",
     "closed": "Feedback zu dieser Vorstellung ist geschlossen."
+  },
+  "deleteAccount": {
+    "title": "Ihr Konto löschen?",
+    "body": "Das lässt sich nicht rückgängig machen. Geben Sie zur Bestätigung Ihr Passwort ein.",
+    "keep": "Konto behalten",
+    "confirm": "Konto löschen",
+    "done": "Ihr Konto ist gelöscht."
+  },
+  "watchlist": {
+    "badge": "Auf Ihrer Merkliste",
+    "added": "Zur Merkliste hinzugefügt.",
+    "removed": "Von der Merkliste entfernt.",
+    "lead": "Filme, die Sie sehen möchten. Sie fließen auch in Ihre Empfehlungen ein.",
+    "empty": "Ihre Merkliste ist leer",
+    "emptyLead": "Fügen Sie Filme, die Sie sehen möchten, auf deren Seite hinzu.",
+    "browse": "Filme ansehen",
+    "next": "Nächste Vorstellung: {{when}} im {{cinema}}",
+    "from": "Im Kino ab {{date}}",
+    "see": "Vorstellungen ansehen",
+    "remove": "Entfernen",
+    "removeLabel": "{{film}} von der Merkliste entfernen"
+  },
+  "recommendations": {
+    "title": "Empfohlen für Sie",
+    "also": "Das könnte Ihnen auch gefallen"
+  },
+  "reason": {
+    "watchlist": "Auf Ihrer Merkliste",
+    "watched": "Weil Sie {{film}} gesehen haben",
+    "rated": "Weil Sie {{film}} mit {{n}} Sternen bewertet haben",
+    "director": "Von {{director}}, Regie bei {{film}}",
+    "genre": "Weil Sie {{genre}} mögen",
+    "similar": "Ähnlich wie {{film}}",
+    "watchlistAt": "Auf Ihrer Merkliste · Jetzt im {{cinema}}"
   }
 }

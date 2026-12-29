@@ -160,7 +160,8 @@
     "producers": "Production",
     "genres": "Genres",
     "runtime": "Durée",
-    "year": "Année"
+    "year": "Année",
+    "rate": "Noter ce film"
   },
   "cinemas": {
     "title": "Cinémas",
@@ -373,7 +374,9 @@
       "funny": "Quelque chose de drôle ce soir",
       "imax": "Quoi en IMAX ce week-end ?",
       "kids": "Un film pour enfants samedi",
-      "follow": "Trouver 3 places au milieu"
+      "follow": "Trouver 3 places au milieu",
+      "next": "Ma prochaine réservation",
+      "recommend": "Recommandez-moi un film"
     },
     "placeholder": "Posez une question sur les films, les séances ou les places",
     "label": "Message",
@@ -390,12 +393,35 @@
     "bot": "Assistant",
     "left_one": "{{count}} message restant aujourd’hui",
     "left_many": "{{count}} messages restants aujourd’hui",
-    "left_other": "{{count}} messages restants aujourd’hui"
+    "left_other": "{{count}} messages restants aujourd’hui",
+    "helloMe": "Bonjour {{name}} ! Je peux trouver des films, des séances et des places, afficher vos réservations et vous suggérer des films. Que souhaitez-vous ?",
+    "outMe": "Vous avez utilisé vos {{count}} messages du jour. Vous pourrez reposer vos questions demain."
   },
   "account": {
     "menu": "Menu du compte, {{name}}",
     "signOut": "Se déconnecter",
-    "signedOut": "Vous êtes déconnecté."
+    "signedOut": "Vous êtes déconnecté.",
+    "profile": "Profil",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "verified": "Confirmé",
+    "unverified": "Non confirmé",
+    "preferences": "Préférences",
+    "language": "Langue",
+    "languageHint": "Vos e-mails vous sont aussi envoyés dans cette langue.",
+    "theme": "Thème",
+    "genres": "Genres préférés",
+    "genresLead": "Nous les utilisons pour vos recommandations.",
+    "genresSaved": "Genres préférés enregistrés.",
+    "password": "Mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "changePassword": "Changer le mot de passe",
+    "passwordChanged": "Mot de passe modifié.",
+    "passwordWrong": "Votre mot de passe actuel est incorrect. Vérifiez-le et réessayez.",
+    "signOutLead": "Se déconnecter de Smart Cinema sur cet appareil.",
+    "delete": "Supprimer le compte",
+    "deleteLead": "Nous supprimons votre nom, votre e-mail et vos préférences, puis vous déconnectons. Vos réservations passées restent dans les registres du cinéma, sans vos informations.",
+    "deleteBlocked": "Vous avez des réservations à venir. Annulez-les, ou attendez la fin de la séance, avant de supprimer votre compte."
   },
   "pay": {
     "paying": "Paiement…",
@@ -522,5 +548,39 @@
     "errorReason": "Choisissez au moins une raison.",
     "thanks": "Merci pour votre avis. Nous le transmettons à l’équipe du cinéma.",
     "closed": "Les avis sur cette séance sont fermés."
+  },
+  "deleteAccount": {
+    "title": "Supprimer votre compte ?",
+    "body": "Cette action est définitive. Saisissez votre mot de passe pour confirmer.",
+    "keep": "Garder le compte",
+    "confirm": "Supprimer le compte",
+    "done": "Votre compte est supprimé."
+  },
+  "watchlist": {
+    "badge": "Dans votre liste",
+    "added": "Ajouté à votre liste « À voir ».",
+    "removed": "Retiré de votre liste « À voir ».",
+    "lead": "Les films que vous voulez voir. Ils orientent aussi vos recommandations.",
+    "empty": "Votre liste est vide",
+    "emptyLead": "Ajoutez les films qui vous tentent depuis leur page.",
+    "browse": "Parcourir les films",
+    "next": "Prochaine séance : {{when}} à {{cinema}}",
+    "from": "Au cinéma à partir du {{date}}",
+    "see": "Voir les séances",
+    "remove": "Retirer",
+    "removeLabel": "Retirer {{film}} de votre liste"
+  },
+  "recommendations": {
+    "title": "Recommandés pour vous",
+    "also": "Vous aimerez peut-être"
+  },
+  "reason": {
+    "watchlist": "Dans votre liste « À voir »",
+    "watched": "Parce que vous avez vu {{film}}",
+    "rated": "Parce que vous avez donné {{n}} étoiles à {{film}}",
+    "director": "De {{director}}, réalisateur de {{film}}",
+    "genre": "Parce que vous aimez : {{genre}}",
+    "similar": "Dans la lignée de {{film}}",
+    "watchlistAt": "Dans votre liste « À voir » · À l’affiche : {{cinema}}"
   }
 }

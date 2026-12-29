@@ -1,9 +1,4 @@
-import {
-  upcomingDays,
-  tunisToday,
-  type FilmSummary,
-  type RecommendationReason,
-} from '@smart-cinema/shared';
+import { upcomingDays, tunisToday, type FilmSummary } from '@smart-cinema/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,13 +14,17 @@ import { useDocumentTitle } from '../../app/documentTitle';
 import { useLocale } from '../../app/language';
 import { saveCinema, savedCinema } from '../../app/preferences';
 import { formatDay, formatDayOption } from '../../lib/format';
+import { ReasonLine } from '../recommendations/ReasonLine';
 import { FilmCard, filmGridClass } from './FilmCard';
 import { HomeHero } from './HomeHero';
 import { QueryError } from './QueryError';
 import { cinemasQuery, filmsQuery, recommendationsQuery } from './queries';
 import { ScrollRow } from './ScrollRow';
 
-/** Home (docs/06 §9): featured film, showtime finder, now showing, popular and coming soon. */
+/**
+ * Home (docs/06 §9): featured film, showtime finder, now showing, "Recommended for you" (popular
+ * films for guests and new customers, docs/05 §A5) and coming soon.
+ */
 export function HomePage() {
   const { t } = useTranslation();
   const lang = useLocale();
@@ -80,7 +79,10 @@ export function HomePage() {
       </section>
 
       {popular.data && popular.data.items.length > 0 && (
-        <ScrollRow title={t('home.popular')} className={`${containerClass} mt-12`}>
+        <ScrollRow
+          title={popular.data.personal ? t('recommendations.title') : t('home.popular')}
+          className={`${containerClass} mt-12`}
+        >
           {popular.data.items.map(({ film, reason }) => (
             <FilmCard key={film.id} film={film} compact extra={<ReasonLine reason={reason} />} />
           ))}
@@ -170,24 +172,7 @@ function ShowtimeFinder() {
   );
 }
 
-/** Why a film is suggested. Guests only get popularity reasons; customers' own come in F2. */
-function ReasonLine({ reason }: { reason: RecommendationReason }) {
-  const { t } = useTranslation();
-  let text: string | null = null;
-  if (reason.kind === 'popular') {
-    text = reason.cinema ? t('home.popularAt', { cinema: reason.cinema }) : t('home.popularReason');
-  } else if (reason.kind === 'quality') {
-    text = t('home.highlyRated');
-  }
-  if (!text) return null;
-  return (
-    <span className="flex items-start gap-1.5 text-small text-muted">
-      <Icon name="spark" size={16} className="mt-0.5 text-gold" />
-      <span>{text}</span>
-    </span>
-  );
-}
-
+/** "From 12 March" under a coming-soon film. */
 function ReleaseLine({ film }: { film: FilmSummary }) {
   const { t } = useTranslation();
   const lang = useLocale();

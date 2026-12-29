@@ -158,7 +158,8 @@
     "producers": "Producers",
     "genres": "Genres",
     "runtime": "Runtime",
-    "year": "Year"
+    "year": "Year",
+    "rate": "Rate this film"
   },
   "cinemas": {
     "title": "Cinemas",
@@ -367,7 +368,9 @@
       "funny": "Something funny tonight",
       "imax": "What’s on in IMAX this weekend?",
       "kids": "A film for kids on Saturday",
-      "follow": "Find 3 seats in the middle"
+      "follow": "Find 3 seats in the middle",
+      "next": "My next booking",
+      "recommend": "Recommend me a film"
     },
     "placeholder": "Ask about films, showtimes or seats",
     "label": "Message",
@@ -383,12 +386,35 @@
     "you": "You",
     "bot": "Assistant",
     "left_one": "{{count}} message left today",
-    "left_other": "{{count}} messages left today"
+    "left_other": "{{count}} messages left today",
+    "helloMe": "Hi {{name}}! I can find films, showtimes and seats, show your bookings and suggest films for you. What would you like?",
+    "outMe": "You’ve used today’s {{count}} messages. You can ask again tomorrow."
   },
   "account": {
     "menu": "Account menu, {{name}}",
     "signOut": "Sign out",
-    "signedOut": "You’re signed out."
+    "signedOut": "You’re signed out.",
+    "profile": "Profile",
+    "save": "Save changes",
+    "saved": "Saved.",
+    "verified": "Confirmed",
+    "unverified": "Not confirmed",
+    "preferences": "Preferences",
+    "language": "Language",
+    "languageHint": "We also send your emails in this language.",
+    "theme": "Theme",
+    "genres": "Favourite genres",
+    "genresLead": "We use them for your recommendations.",
+    "genresSaved": "Favourite genres saved.",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed.",
+    "passwordWrong": "Your current password is incorrect. Check it and try again.",
+    "signOutLead": "Sign out of Smart Cinema on this device.",
+    "delete": "Delete account",
+    "deleteLead": "We remove your name, email and preferences, and sign you out. Your past bookings stay in the cinema’s records without your details.",
+    "deleteBlocked": "You have upcoming bookings. Cancel them, or wait until after the show, before deleting your account."
   },
   "pay": {
     "paying": "Paying…",
@@ -514,5 +540,39 @@
     "errorReason": "Choose at least one reason.",
     "thanks": "Thanks for your feedback. We share it with the cinema team.",
     "closed": "Feedback for this screening is closed."
+  },
+  "deleteAccount": {
+    "title": "Delete your account?",
+    "body": "This can’t be undone. Enter your password to confirm.",
+    "keep": "Keep account",
+    "confirm": "Delete account",
+    "done": "Your account is deleted."
+  },
+  "watchlist": {
+    "badge": "On your watchlist",
+    "added": "Added to your watchlist.",
+    "removed": "Removed from your watchlist.",
+    "lead": "Films you want to see. They also shape your recommendations.",
+    "empty": "Your watchlist is empty",
+    "emptyLead": "Add films you’d like to see from their page.",
+    "browse": "Browse films",
+    "next": "Next showing: {{when}} at {{cinema}}",
+    "from": "In cinemas from {{date}}",
+    "see": "See showtimes",
+    "remove": "Remove",
+    "removeLabel": "Remove {{film}} from your watchlist"
+  },
+  "recommendations": {
+    "title": "Recommended for you",
+    "also": "You might also like"
+  },
+  "reason": {
+    "watchlist": "On your watchlist",
+    "watched": "Because you watched {{film}}",
+    "rated": "Because you rated {{film}} {{n}} stars",
+    "director": "From {{director}}, director of {{film}}",
+    "genre": "Because you like {{genre}}",
+    "similar": "Similar to {{film}}",
+    "watchlistAt": "On your watchlist · Now showing at {{cinema}}"
   }
 }

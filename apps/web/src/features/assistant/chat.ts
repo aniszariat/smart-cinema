@@ -50,17 +50,19 @@ export function historyFor(entries: ChatEntry[]): AssistantMessage[] {
     .slice(-AI_HISTORY_MAX_MESSAGES);
 }
 
-export type ChipKey = 'funny' | 'imax' | 'kids' | 'follow';
+export type ChipKey = 'funny' | 'imax' | 'kids' | 'follow' | 'next' | 'recommend';
 
-/** Showtimes on screen invite a seat search; otherwise, the three starting ideas. */
-export function chipsAfter(entries: ChatEntry[]): ChipKey[] {
+/**
+ * Showtimes on screen invite a seat search. Otherwise three starting ideas; a signed-in customer's
+ * begin with their next booking and films picked for them (docs/05 §B3).
+ */
+export function chipsAfter(entries: ChatEntry[], signedIn = false): ChipKey[] {
   const last = entries.at(-1);
-  const showtimes = last?.role === 'assistant' && last.cards.some((card) => isShowtimeCard(card));
-  return showtimes ? ['follow'] : ['funny', 'imax', 'kids'];
-}
-
-function isShowtimeCard(card: AssistantCard): boolean {
-  return card.type === 'showtime';
+  const has = (type: AssistantCard['type']) =>
+    last?.role === 'assistant' && last.cards.some((card) => card.type === type);
+  if (has('showtime')) return ['follow'];
+  if (!signedIn) return ['funny', 'imax', 'kids'];
+  return has('booking') ? ['recommend', 'funny', 'imax'] : ['next', 'recommend', 'funny'];
 }
 
 export const assistantStatusQuery = queryOptions({

@@ -1,9 +1,8 @@
 import { resetPassword, type Me } from '@smart-cinema/shared';
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLocale } from '../../app/language';
-import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Checkbox, PasswordField, TextField } from '../../components/Field';
 import { ApiError, apiRequest } from '../../lib/api';
@@ -11,6 +10,7 @@ import { useAuth } from './authContext';
 import { sendResetLink } from './authRequests';
 import { accepted, currentPassword, email, newPassword, personName } from './formRules';
 import { useForm } from './useForm';
+import { failure, useFormAlert } from './useFormAlert';
 
 /**
  * The account forms (docs/06 §11), used in the sign-in sheet and on the full pages: blur-first
@@ -21,35 +21,6 @@ type T = (key: string) => string;
 
 function errorText(t: T, key: string | undefined): string | undefined {
   return key === undefined ? undefined : t(key);
-}
-
-/** The server's refusal above the form, focused so screen readers read it at once. */
-function useFormAlert() {
-  const [message, setMessage] = useState<string | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
-  const show = (text: string) => {
-    setMessage(text);
-    requestAnimationFrame(() => ref.current?.focus());
-  };
-  const node = message && (
-    <div ref={ref} tabIndex={-1} className="outline-none">
-      <Alert tone="danger" role="alert">
-        {message}
-      </Alert>
-    </div>
-  );
-  return {
-    show,
-    clear: () => {
-      setMessage(null);
-    },
-    node,
-  };
-}
-
-function failure(error: unknown, known: Partial<Record<string, string>>): string {
-  if (error instanceof ApiError) return known[error.code] ?? 'auth.error.generic';
-  return 'auth.error.generic';
 }
 
 export function SignInForm({

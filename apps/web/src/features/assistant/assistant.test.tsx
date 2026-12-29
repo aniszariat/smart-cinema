@@ -1,3 +1,4 @@
+import { DEMO_CUSTOMER_PASSWORD, DEMO_CUSTOMERS } from '@smart-cinema/demo-data';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -22,9 +23,11 @@ afterEach(() => {
   if (current) mock.releaseCheckout(current.id, 'en');
 });
 
-function useMessages(count: number) {
+/** Today's count for the guest, or for a customer by account id. */
+function useMessages(count: number, userId?: string) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis' }).format(new Date());
-  usage.set('sc-mock-assistant-usage', JSON.stringify({ date: today, used: count }));
+  const key = userId ? `sc-mock-assistant-usage:${userId}` : 'sc-mock-assistant-usage';
+  usage.set(key, JSON.stringify({ date: today, used: count }));
 }
 
 async function openAssistant() {
@@ -122,5 +125,68 @@ describe('assistant', () => {
     renderApp('/en/films');
     expect(await screen.findByRole('heading', { level: 1, name: 'Films' })).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Ask the assistant' })).toBeNull();
+  });
+});
+
+describe('assistant for a signed-in customer', () => {
+  const [yasmine] = DEMO_CUSTOMERS;
+
+  async function openSignedIn() {
+    await mock.signIn(yasmine?.email ?? '', DEMO_CUSTOMER_PASSWORD);
+    renderApp('/en/films');
+    await screen.findByRole('button', { name: /^Account menu/ });
+    return openAssistant();
+  }
+
+  it('greets the customer by name with their own ideas', async () => {
+    const panel = await openSignedIn();
+    expect(within(panel).getByText(/^Hi Yasmine! I can find films/)).toBeDefined();
+    for (const idea of ['My next booking', 'Recommend me a film', 'Something funny tonight']) {
+      expect(within(panel).getByRole('button', { name: idea })).toBeDefined();
+    }
+    expect(await within(panel).findByText(/^50 messages left today · /)).toBeDefined();
+  });
+
+  it('shows the next bookings with a link to each ticket', async () => {
+    const panel = await openSignedIn();
+    fireEvent.click(within(panel).getByRole('button', { name: 'My next booking' }));
+    const log = within(panel).getByRole('log');
+    expect(
+      await within(log).findByText(/^Your next booking: /, {}, { timeout: 4000 }),
+    ).toBeDefined();
+    const tickets = within(log).getAllByRole('link', { name: 'Show ticket' });
+    expect(tickets.length).toBeGreaterThan(0);
+    expect(tickets[0]?.getAttribute('href')).toMatch(/^\/en\/bookings\/[\w-]+$/);
+    expect(within(panel).getByRole('button', { name: 'Recommend me a film' })).toBeDefined();
+  });
+
+  it('recommends films with the reason for each', async () => {
+    const panel = await openSignedIn();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Recommend me a film' }));
+    const log = within(panel).getByRole('log');
+    expect(
+      await within(log).findByText(
+        'Here are films picked for you, with the reason for each:',
+        {},
+        {
+          timeout: 4000,
+        },
+      ),
+    ).toBeDefined();
+    expect(within(log).getAllByRole('link', { name: 'See showtimes' }).length).toBeGreaterThan(0);
+    expect(
+      within(log).getAllByText(/^(On your watchlist|Because you|From |Popular|Highly rated)/)
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('says when the day’s messages are used up', async () => {
+    useMessages(50, mock.accounts.byEmail(yasmine?.email ?? '')?.id);
+    const panel = await openSignedIn();
+    expect(
+      await within(panel).findByText(
+        'You’ve used today’s 50 messages. You can ask again tomorrow.',
+      ),
+    ).toBeDefined();
   });
 });

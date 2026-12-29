@@ -12,6 +12,7 @@ import { formatPrice } from '../../lib/format';
 import { seatsHandoff } from '../booking/handoff';
 import { showtimeWhen } from '../booking/when';
 import { Poster } from '../browse/Poster';
+import { ReasonLine } from '../recommendations/ReasonLine';
 import { versionLabels } from '../browse/versions';
 
 const cardClass =
@@ -38,6 +39,7 @@ export function AssistantCards({
           {card.type === 'showtime' && <ShowtimeCard showtime={card.showtime} onOpen={onOpen} />}
           {card.type === 'seats' && <SeatsCard card={card} onOpen={onOpen} />}
           {card.type === 'film' && <FilmCard card={card} onOpen={onOpen} />}
+          {card.type === 'booking' && <BookingCard card={card} onOpen={onOpen} />}
         </li>
       ))}
     </ul>
@@ -148,6 +150,7 @@ function FilmCard({
         <strong className="text-[0.9375rem]">{film.title}</strong>
         <span className="text-muted">{film.year}</span>
         {film.rating && <RatingStars average={film.rating.average} count={film.rating.count} />}
+        {card.reason && <ReasonLine reason={card.reason} className="mt-1" />}
       </div>
       <Link
         to={`/${lang}/films/${film.slug}`}
@@ -155,6 +158,46 @@ function FilmCard({
         className={cx(buttonClass({ size: 'sm', block: true }), 'col-span-full')}
       >
         {t('assistant.showtimes')}
+      </Link>
+    </div>
+  );
+}
+
+/** One of the customer's upcoming bookings (`get_my_bookings`, signed in only). */
+function BookingCard({
+  card,
+  onOpen,
+}: {
+  card: Extract<AssistantCard, { type: 'booking' }>;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const lang = useLocale();
+  const { booking } = card;
+  return (
+    <div className={cardClass}>
+      <Poster film={booking.film} />
+      <div className={infoClass}>
+        <strong className="text-[0.9375rem]">{booking.film.title}</strong>
+        <span>
+          {booking.cinema.name} · {booking.screen}
+        </span>
+        <span className={metaClass}>
+          <span className="num">{showtimeWhen(booking.startsAt, lang)}</span>
+          <span>
+            · <bdi>{booking.seats.join(', ')}</bdi>
+          </span>
+        </span>
+        <span dir="ltr" className="justify-self-start text-muted">
+          {booking.reference}
+        </span>
+      </div>
+      <Link
+        to={`/${lang}/bookings/${booking.id}`}
+        onClick={onOpen}
+        className={cx(buttonClass({ size: 'sm', block: true }), 'col-span-full')}
+      >
+        {t('tickets.show')}
       </Link>
     </div>
   );
