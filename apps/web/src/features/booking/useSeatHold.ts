@@ -312,6 +312,12 @@ export function useSeatHold(showtime: ShowtimeDetail, grid: SeatGrid) {
       toast(t('seats.bestNone', { people }), { tone: 'warning' });
       return undefined;
     }
+    holdGroup(group);
+    return group;
+  };
+
+  /** Moves the hold onto exactly these seats, keeping its timer where possible. */
+  const holdGroup = (group: Seat[]) => {
     withOneHold((replaceExisting) => {
       const target = new Set(group.map((seat) => seat.id));
       const letGo = grid.seats.filter((seat) => statusOf(seat) === 'mine' && !target.has(seat.id));
@@ -323,7 +329,19 @@ export function useSeatHold(showtime: ShowtimeDetail, grid: SeatGrid) {
         unmark(letGo, 'remove');
       });
     });
-    return group;
+  };
+
+  /**
+   * Holds seats chosen elsewhere (the assistant's "Select these seats", docs/05 §B1), on the
+   * visitor's click there. Seats taken since are named, and the others are still held.
+   */
+  const pickSeats = (seatIds: readonly string[]): Seat[] => {
+    const seats = seatIds.flatMap((id) => grid.byId.get(id) ?? []);
+    const free = seats.filter((seat) => ['available', 'mine'].includes(statusOf(seat)));
+    const taken = seats.filter((seat) => !free.includes(seat));
+    if (taken.length) showLost(taken.map((seat) => seat.id));
+    if (free.length) holdGroup(free);
+    return free;
   };
 
   /** Resolves once every click so far has had its answer (before going to the checkout). */
@@ -333,6 +351,7 @@ export function useSeatHold(showtime: ShowtimeDetail, grid: SeatGrid) {
     statusOf,
     toggle,
     pickBest,
+    pickSeats,
     settled,
     lost,
     busy: pending.size > 0,

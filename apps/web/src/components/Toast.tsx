@@ -25,7 +25,7 @@ let nextId = 1;
 /**
  * Short messages at the bottom of the screen: hold warnings, a seat someone else took. Screen
  * readers announce them; warnings and errors politely interrupt ("foreground"). Pages with a
- * bottom bar raise them with the `--toast-offset` CSS variable.
+ * bottom bar raise them with the `--bottom-bar` CSS variable.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         ))}
         <RadixToast.Viewport
           label={t('toast.region', { hotkey: 'F8' })}
-          className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--toast-offset,0px)+1rem+env(safe-area-inset-bottom))] z-60 m-0 grid list-none justify-items-center gap-2 p-0 outline-none"
+          className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--bottom-bar,0px)+1rem+env(safe-area-inset-bottom))] z-60 m-0 grid list-none justify-items-center gap-2 p-0 outline-none"
         />
       </RadixToast.Provider>
     </ToastContext>

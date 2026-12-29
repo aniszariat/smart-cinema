@@ -7,6 +7,7 @@ import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'rea
 import { Spinner } from '../components/Spinner';
 import { ToastProvider } from '../components/Toast';
 import { TooltipProvider } from '../components/Tooltip';
+import { Assistant } from '../features/assistant/Assistant';
 import { AuthSheetProvider } from '../features/auth/AuthSheetProvider';
 import { HoldProvider } from '../features/booking/HoldProvider';
 import { Footer } from './Footer';
@@ -56,6 +57,7 @@ function LocalizedShell({ lang }: { lang: Locale }) {
                 </main>
                 <Footer />
               </div>
+              <Assistant />
               {/*
             New pages open at the top; back and forward return to where the visitor was. The first
             page of a visit has no history key of its own ("default"), so its address stands in:

@@ -1,12 +1,13 @@
 import {
   MAX_PEOPLE_PER_BOOKING,
+  type Seat,
   type SeatMap as SeatMapData,
   type ShowtimeDetail,
 } from '@smart-cinema/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import { useDocumentTitle } from '../../app/documentTitle';
 import { useLocale } from '../../app/language';
@@ -21,12 +22,13 @@ import { IconButton } from '../../components/IconButton';
 import { containerClass } from '../../components/layout';
 import { Skeleton } from '../../components/Skeleton';
 import { useToast } from '../../components/toastContext';
-import { useToastOffset } from '../../components/toastOffset';
+import { useBottomBar } from '../../components/bottomBar';
 import { formatPrice } from '../../lib/format';
 import { isNotFound } from '../browse/notFound';
 import { QueryError } from '../browse/QueryError';
 import { versionLabels } from '../browse/versions';
 import { BookingSteps } from './BookingSteps';
+import { readSeatsHandoff } from './handoff';
 import { useHold } from './hold';
 import { HoldTimer } from './HoldTimer';
 import { useLiveSeats, useReleaseOnClose } from './live';
@@ -161,7 +163,7 @@ function SeatPicker({
   const seatSize = zoom ?? (width === null ? 24 : fittedSeatSize(grid, width));
   usePinchZoom(wrapper, seatSize, setZoom);
   const bar = useRef<HTMLDivElement>(null);
-  useToastOffset(bar);
+  useBottomBar(bar);
 
   const mine = grid.seats.filter((seat) => hold.statusOf(seat) === 'mine');
   const prices = new Map(showtime.prices.map((price) => [price.seatType, price.priceTnd]));
@@ -169,9 +171,7 @@ function SeatPicker({
   const total = mine.reduce((sum, seat) => sum + (prices.get(seat.type) ?? 0), 0);
   const people = mine.reduce((sum, seat) => sum + seat.capacity, 0);
 
-  const pickBest = () => {
-    const group = hold.pickBest(party);
-    const first = group?.[0];
+  const showSeat = (first: Seat | undefined) => {
     if (!first) return;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     mapElement.current?.querySelector(`[data-seat="${first.id}"]`)?.scrollIntoView({
@@ -180,6 +180,25 @@ function SeatPicker({
       behavior: smooth ? 'smooth' : 'auto',
     });
   };
+
+  const pickBest = () => {
+    showSeat(hold.pickBest(party)?.[0]);
+  };
+
+  // Seats chosen in the assistant: held on arrival, once per history entry, then forgotten so a
+  // reload or "back" doesn't hold them again.
+  const location = useLocation();
+  const handled = useRef<string | null>(null);
+  const takeHandoff = useEffectEvent(() => {
+    const seatIds = readSeatsHandoff(location.state);
+    if (!seatIds || handled.current === location.key) return;
+    handled.current = location.key;
+    showSeat(hold.pickSeats(seatIds)[0]);
+    void navigate(location.pathname, { replace: true, state: null });
+  });
+  useEffect(() => {
+    takeHandoff();
+  }, [location.key]);
 
   const goToCheckout = async () => {
     await hold.settled();

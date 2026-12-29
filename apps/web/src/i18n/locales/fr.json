@@ -298,5 +298,33 @@
       "name": "Utilisez 60 caractères au plus.",
       "terms": "Acceptez les conditions pour créer un compte."
     }
+  },
+  "assistant": {
+    "open": "Demander à l’assistant",
+    "title": "Assistant Smart Cinema",
+    "close": "Fermer l’assistant",
+    "hello": "Bonjour, je peux vous trouver des films, des séances et de bonnes places. Qu’est-ce qui vous tente ?",
+    "chip": {
+      "funny": "Quelque chose de drôle ce soir",
+      "imax": "Quoi en IMAX ce week-end ?",
+      "kids": "Un film pour enfants samedi",
+      "follow": "Trouver 3 places au milieu"
+    },
+    "placeholder": "Posez une question sur les films, les séances ou les places",
+    "label": "Message",
+    "send": "Envoyer",
+    "typing": "L’assistant écrit",
+    "note": "L’assistant ne peut ni réserver ni payer : vous le faites depuis les cartes.",
+    "choose": "Choisir les places",
+    "select": "Sélectionner ces places",
+    "showtimes": "Voir les séances",
+    "row": "Rang {{row}}",
+    "out": "Vous avez utilisé vos {{count}} messages du jour. Connectez-vous pour en avoir {{more}} par jour.",
+    "failed": "Je n’ai pas pu répondre pour le moment. Réessayez dans un instant.",
+    "you": "Vous",
+    "bot": "Assistant",
+    "left_one": "{{count}} message restant aujourd’hui",
+    "left_many": "{{count}} messages restants aujourd’hui",
+    "left_other": "{{count}} messages restants aujourd’hui"
   }
 }

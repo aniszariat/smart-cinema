@@ -292,5 +292,32 @@
       "name": "Use at most 60 characters.",
       "terms": "Accept the terms to create an account."
     }
+  },
+  "assistant": {
+    "open": "Ask the assistant",
+    "title": "Smart Cinema assistant",
+    "close": "Close the assistant",
+    "hello": "Hi, I can find films, showtimes and good seats for you. What are you in the mood for?",
+    "chip": {
+      "funny": "Something funny tonight",
+      "imax": "What’s on in IMAX this weekend?",
+      "kids": "A film for kids on Saturday",
+      "follow": "Find 3 seats in the middle"
+    },
+    "placeholder": "Ask about films, showtimes or seats",
+    "label": "Message",
+    "send": "Send",
+    "typing": "The assistant is typing",
+    "note": "The assistant can’t book or pay. You do that from the cards.",
+    "choose": "Choose seats",
+    "select": "Select these seats",
+    "showtimes": "See showtimes",
+    "row": "Row {{row}}",
+    "out": "You’ve used today’s {{count}} messages. Sign in to get {{more}} a day.",
+    "failed": "I couldn’t answer right now. Try again in a moment.",
+    "you": "You",
+    "bot": "Assistant",
+    "left_one": "{{count}} message left today",
+    "left_other": "{{count}} messages left today"
   }
 }

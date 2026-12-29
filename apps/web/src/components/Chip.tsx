@@ -55,3 +55,18 @@ export function RemovableChip({
     </button>
   );
 }
+
+/** A chip that does something once, such as asking the assistant a suggested question. */
+export function ActionChip({ className, type, ...props }: ComponentProps<'button'>) {
+  return (
+    <button
+      type={type ?? 'button'}
+      className={cx(
+        chipBase,
+        'min-h-10 border-border-strong px-3.5 text-text hover:bg-hover',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
