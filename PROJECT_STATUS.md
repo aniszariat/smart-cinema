@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 and D2 design stages, phase 0 and phase F1 (guest workflow frontend) are done. Phase F2 (customer workflow frontend) is in progress on `develop_frontend_v1`, following the approved D2 prototype (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk). `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-29):** planning, the D1 and D2 design stages, phase 0, phase F1 (guest workflow frontend) and phase F2 (customer workflow frontend) are done. Phase F2 (customer workflow frontend) is done on `develop_frontend_v1`, following the approved D2 prototype (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk). Next is D3, the admin panel screen design. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -17,7 +17,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
 | D2. Customer screen design | ✅ Done | 11 / 11 |
-| F2. Customer workflow (frontend) | 🔄 In Progress | 9 / 11 |
+| F2. Customer workflow (frontend) | ✅ Done | 11 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
 | B1. Database design (backend) | ⬜ Pending | 0 / 8 |
@@ -111,8 +111,8 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | F2-07 | Ratings, watchlist, screening-feedback forms | ✅ Done | 2026-12-29 | Rating sheet (stars, optional review with a counter, change or remove) from past bookings and the film page; screening-feedback sheet (reasons required for 3 or lower). Watchlist button on film pages (a guest signs in first, then the film is added), "On your watchlist" on film cards, `/:lang/watchlist` with next showtimes and removal that keeps focus. Tests for each |
 | F2-08 | Recommendations UI with reasons | ✅ Done | 2026-12-29 | Home shows "Recommended for you" when the picks are personal (else "Popular this week"), each film with its reason sentence (all 8 reason kinds of docs/05 §A4, including "On your watchlist · Now showing at {cinema}"). Film pages show "You might also like" with "Similar to {film}" for every visitor |
 | F2-09 | Signed-in assistant extras | ✅ Done | 2026-12-29 | Greeting by name, "My next booking" and "Recommend me a film" ideas, booking cards with "Show ticket", reasons on recommended films, and the customer's own end-of-day message. 4 tests; 208 unit and 13 Playwright tests pass |
-| F2-10 | Playwright journey: guest → register at checkout → pay → ticket → cancel | ⬜ Pending | — | |
-| F2-11 | Phase F2 "done when" checks verified | ⬜ Pending | — | |
+| F2-10 | Playwright journey: guest → register at checkout → pay → ticket → cancel | ✅ Done | 2026-12-29 | `apps/web/e2e/customer.spec.ts` runs the journey once in each of fr, ar, en and de, reading every label from that language's translation file, and checks that nothing overflows the screen |
+| F2-11 | Phase F2 "done when" checks verified | ✅ Done | 2026-12-29 | The full customer journey works against the mock API in the 4 languages (Playwright, 4 runs) and in the browser; 209 web, 50 shared and 32 demo-data unit tests and 17 Playwright tests pass in Edge; typecheck, lint (448 translation keys in each language) and formatting are clean |
 
 ### D3. Admin panel screen design
 
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | F2-10 and F2-11: the Playwright customer journey in the four languages; F2 closed. Two fixes found on the way: the assistant conversation now restarts on sign-in and sign-out (docs/05 §B1 asked for it, the frontend didn't do it yet), and the mock's "Find 3 seats" now tries each showtime it just suggested instead of only the first (late in the evening the first was nearly full and the reply said nothing was found) | F2 steps; docs/05 §B1 | `apps/web/e2e/customer.spec.ts`, `apps/web/src/features/assistant/{chat.ts,useAssistantChat.ts,assistant.test.tsx}`, `apps/web/src/mocks/server/assistant.ts`, `PROJECT_STATUS.md` |
 | 2026-12-29 | F2-06 to F2-09: account page, watchlist (film page button, film card tag, watchlist page), personal recommendations with reasons on home, "You might also like" on film pages, rating from the film page, and the assistant's signed-in extras. New shared pieces: `ReasonLine`/`reasonText`, `useWatchlist`, `ConfirmFormDialog`, `useFormAlert` (moved out of the auth forms), a filled bookmark icon | F2 steps | `apps/web/src/features/{account,engagement,recommendations,assistant}/**`, `apps/web/src/features/browse/{HomePage,FilmPage,FilmCard,queries}.ts(x)`, `apps/web/src/features/auth/{AuthForms,useFormAlert}.tsx`, `apps/web/src/components/{Dialog,Icon}.tsx`, `apps/web/src/app/{pages.ts,router.tsx}`, `apps/web/src/i18n/locales/*.json`, `PROJECT_STATUS.md` |
 | 2026-12-29 | F2-05 and part of F2-07: My tickets (tabs, rows, empty states), ticket page with cancellation behind a confirmation, rating and screening-feedback sheets. New shared pieces: a text area with a character counter, a danger badge and a destructive confirm dialog. 9 tests | F2 steps | `apps/web/src/features/tickets/{TicketsPage,TicketPage,PastActions,tickets.test}.tsx`, `apps/web/src/features/engagement/**`, `apps/web/src/components/{Field,Badge,Dialog}.tsx`, `apps/web/src/app/{pages.ts,router.tsx}`, `apps/web/src/i18n/locales/*.json`, `PROJECT_STATUS.md` |
 | 2026-12-29 | F2-03 and F2-04 payment and confirmation: hold claim after sign-in, pay card with idempotency keys and the five payment errors, confirmation page with the e-ticket QR, calendar download, cancellation rule and genres question. `qrcode` 1.5.4 added (doc 02 v1.10 pins it and adds the confirmation route). The mock's customer reset also ends holds and payment problems | F2 steps | `apps/web/src/features/{checkout,tickets,booking}/**`, `apps/web/src/features/auth/{ResendButton,AuthPages,VerifyBanner}.tsx`, `apps/web/src/app/{pages.ts,router.tsx}`, `apps/web/src/i18n/locales/*.json`, `apps/web/src/mocks/server/MockServer.ts`, `apps/web/package.json`, `package-lock.json`, `docs/02-architecture.md`, `README.md` |
@@ -253,6 +254,21 @@ Newest first.
 | 2026-12-25 | Wrote the planning documents and project rules | Planning rounds finished; requirements, architecture and design agreed | `docs/01`–`docs/07`, `CLAUDE.md` |
 
 ## 3. Session summaries
+
+### Session 7 (2026-12-29)
+
+- **Work completed:**
+  - built phase F2, the customer workflow frontend, on `develop_frontend_v1` against the mock API, following the approved D2 prototype, with a commit per step: the customer API contract and its mocks (F2-01); sign-in, registration, email confirmation, password reset and the checkout sheet (F2-02); payment with its errors and the confirmation page with the e-ticket (F2-03, F2-04); My tickets, the ticket page and cancellation (F2-05); the account page (F2-06); ratings, screening feedback and the watchlist (F2-07); recommendations with reasons and "You might also like" (F2-08); the signed-in assistant (F2-09)
+  - the Playwright customer journey (guest → register at checkout → pay → ticket → cancel) in fr, ar, en and de (F2-10) and the F2 "done when" checks (F2-11)
+- **Key decisions:**
+  - the Playwright journey reads its labels from the translation files, so one test proves each language end to end
+  - the stored assistant conversation records whose it is (an account id or `guest`); it restarts when that changes and survives a reload
+  - unit tests that depend on the time of day pin the mock clock (15:00 Tunis time)
+- **Open issues:**
+  - the user's own `.gitignore` change is left uncommitted
+  - `develop_frontend_v1` isn't merged into `main` and the repository has no remote
+  - carried over: the main script size (revisit at release), Playwright runs in Edge, and the defaults marked `*` in doc 01 still haven't been reviewed by the user
+- **Next steps:** D3, the admin panel screen design: a clickable prototype of the back-office shell and menus by role, dashboard and reports, cinemas and screens with the seat layout editor and price lists, films and TMDB import, the showtime planner, bookings, staff, the feedback inbox and audit log, and the door-staff scanner, for the user to approve before F3.
 
 ### Session 6 (2026-12-29)
 

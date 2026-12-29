@@ -279,16 +279,25 @@ export function scriptedReply(
 
   if (INTENTS.seats.test(last)) {
     const partySize = Math.min(10, Number(/\b(10|[1-9])\b/.exec(last)?.[1] ?? 2));
-    // The showtime being discussed: a film named now, else the first result of the last search.
-    let showtime = films.length
-      ? ctx.upcoming.find((s) => films.includes(s.film) && !ctx.almostFull(s))
-      : undefined;
+    // The showtimes being discussed: a film named now, else the results of the last search, in
+    // order; the first one with a good block of seats is suggested.
+    let candidates = films.length
+      ? ctx.upcoming.filter((s) => films.includes(s.film) && !ctx.almostFull(s))
+      : [];
     for (const earlier of userTexts.slice(0, -1).reverse()) {
-      if (showtime) break;
-      showtime = showtimeSearch(earlier, ctx)?.showtimes[0];
+      if (candidates.length) break;
+      candidates = showtimeSearch(earlier, ctx)?.showtimes ?? [];
     }
-    showtime ??= searchFunny(ctx)?.showtimes[0];
-    const best = showtime ? ctx.bestSeats(showtime, partySize) : null;
+    if (!candidates.length) candidates = searchFunny(ctx)?.showtimes ?? [];
+    let showtime: MockShowtime | undefined;
+    let best: ReturnType<ScriptContext['bestSeats']> = null;
+    for (const candidate of candidates) {
+      best = ctx.bestSeats(candidate, partySize);
+      if (best) {
+        showtime = candidate;
+        break;
+      }
+    }
     if (!showtime || !best) return { reply: text.none, cards: [] };
     const labels = best.seats.map((seat) => `${seat.row}${String(seat.number)}`);
     const separator = ctx.locale === 'ar' ? '، ' : ', ';

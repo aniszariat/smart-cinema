@@ -180,6 +180,40 @@ describe('assistant for a signed-in customer', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('starts a new conversation on sign-in and on sign-out', async () => {
+    renderApp('/en/films');
+    let panel = await openAssistant();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Something funny tonight' }));
+    await within(panel).findAllByRole('link', { name: 'Choose seats' }, { timeout: 4000 });
+    fireEvent.keyDown(panel, { key: 'Escape' });
+
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Sign in' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Sign in to continue' });
+    fireEvent.change(await within(sheet).findByLabelText('Email'), {
+      target: { value: yasmine?.email },
+    });
+    fireEvent.change(within(sheet).getByLabelText('Password'), {
+      target: { value: DEMO_CUSTOMER_PASSWORD },
+    });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Sign in and continue' }));
+    const menu = await screen.findByRole('button', { name: /^Account menu/ });
+
+    panel = await openAssistant();
+    expect(within(panel).getByText(/^Hi Yasmine!/)).toBeDefined();
+    expect(within(panel).queryByText('Something funny tonight', { selector: 'p, div' })).toBeNull();
+    expect(within(panel).queryByRole('link', { name: 'Choose seats' })).toBeNull();
+    fireEvent.click(within(panel).getByRole('button', { name: 'My next booking' }));
+    await within(panel).findAllByRole('link', { name: 'Show ticket' }, { timeout: 4000 });
+    fireEvent.keyDown(panel, { key: 'Escape' });
+
+    fireEvent.pointerDown(menu, { button: 0, ctrlKey: false });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
+    await within(screen.getByRole('banner')).findByRole('button', { name: 'Sign in' });
+    panel = await openAssistant();
+    expect(within(panel).getByText(/^Hi, I can find films/)).toBeDefined();
+    expect(within(panel).queryByRole('link', { name: 'Show ticket' })).toBeNull();
+  });
+
   it('says when the day’s messages are used up', async () => {
     useMessages(50, mock.accounts.byEmail(yasmine?.email ?? '')?.id);
     const panel = await openSignedIn();

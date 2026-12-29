@@ -115,9 +115,7 @@ describe('recommendations', () => {
       .map((node) => node.textContent);
     expect(reasons.length).toBeGreaterThan(0);
     // Personal reasons come first for a customer with history.
-    expect(reasons.some((text) => /^(On your watchlist|Because you|From )/.test(text))).toBe(
-      true,
-    );
+    expect(reasons.some((text) => /^(On your watchlist|Because you|From )/.test(text))).toBe(true);
   });
 
   it('shows guests popular films instead', async () => {

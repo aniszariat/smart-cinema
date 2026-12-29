@@ -15,6 +15,8 @@ import { z } from 'zod';
 import { apiRequest } from '../../lib/api';
 
 export const CHAT_KEY = 'sc-assistant';
+/** Whose conversation is stored: an account id, or `guest`. */
+export const CHAT_OWNER_KEY = 'sc-assistant-owner';
 
 const entrySchema = z.discriminatedUnion('role', [
   z.object({ role: z.literal('user'), content: z.string() }),
@@ -40,6 +42,22 @@ export function saveChat(entries: ChatEntry[]): void {
     sessionStorage.setItem(CHAT_KEY, JSON.stringify(entries));
   } catch {
     // Storage full or blocked: the conversation still works until the tab closes.
+  }
+}
+
+export function loadChatOwner(): string | null {
+  try {
+    return sessionStorage.getItem(CHAT_OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveChatOwner(owner: string): void {
+  try {
+    sessionStorage.setItem(CHAT_OWNER_KEY, owner);
+  } catch {
+    // Blocked storage: the conversation lives only until the tab closes anyway.
   }
 }
 
