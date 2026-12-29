@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2, the customer screen design, is in progress in `design/d2-customer/` (built on the approved D1 prototype): D2-01 to D2-07 are designed (sign-in, payment, confirmation, My tickets, account, ratings, feedback, watchlist, recommendations); next, the signed-in assistant and the phone, language and theme checks, then publishing for review. `main` holds the docs and approved designs; `develop_frontend_v1` holds the frontend and the D2 work in progress, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2, the customer screen design, is in progress in `design/d2-customer/` (built on the approved D1 prototype): D2-01 to D2-09 are designed and checked on phone and computer in the four languages; next, publishing for review and the user's approval. `main` holds the docs and approved designs; `develop_frontend_v1` holds the frontend and the D2 work in progress, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -16,7 +16,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
-| D2. Customer screen design | 🔄 In Progress | 7 / 11 |
+| D2. Customer screen design | 🔄 In Progress | 9 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
@@ -93,8 +93,8 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D2-05 | Account page | ✅ Done | 2026-12-29 | Settings layout: profile (names, email read-only with "Confirmed" / "Not confirmed"), preferences (language, also used for emails; theme), favourite genres, change password (with a "wrong current password" scenario), sign out, delete account (password confirmation dialog that focuses "Keep account"; blocked while upcoming bookings exist, a proposal awaiting approval). Checked in en and ar (phone, light) |
 | D2-06 | Rating, screening feedback, watchlist | ✅ Done | 2026-12-29 | the film rating sheet (1–5 stars as a radio group, optional review with a 0/1000 counter, save, change, remove; offered only once the showtime has ended) and the screening feedback sheet (1–5 score, reasons required at 3 or lower, optional comment, once per booking within 7 days, "Feedback sent" / "Feedback closed" afterwards). Watchlist: a toggle on the film page (a guest gets the sign-in sheet and the film is added after signing in), an "On your watchlist" badge on film cards and the film page, and the Watchlist page (next showing or release date, see showtimes, remove; empty state). Checked in en and ar (phone, light) |
 | D2-07 | Recommendations with reasons | ✅ Done | 2026-12-29 | Home "Recommended for you" replaces "Popular this week" for customers, scored with the docs/05 signals (watchlist, similar films, director, favourite genres, popularity, quality; at most 3 per main genre) and showing the strongest reason ("On your watchlist", "From Christopher Nolan, director of Inception", "Because you like sci-fi", "Because you watched Oppenheimer"). New customers get popularity and quality; saved genres apply at once. Film page "You might also like" ("Similar to {film}") for every visitor, and "Rate this film" / "Your rating: 5/5" once watched |
-| D2-08 | Signed-in assistant extras | ⬜ Pending | — | |
-| D2-09 | Phone and computer layouts, 4 languages, dark and light | ⬜ Pending | — | |
+| D2-08 | Signed-in assistant extras | ✅ Done | 2026-12-29 | Greets the customer by first name; starting chips "My next booking", "Recommend me a film", "Something funny tonight"; booking cards (film, cinema, screen, time, seats, reference, "Show ticket") and film cards (rating, the recommendation reason, "See showtimes"); 50 messages a day instead of 10. A guest asking for bookings is told to sign in. The conversation restarts on sign-in and sign-out |
+| D2-09 | Phone and computer layouts, 4 languages, dark and light | ✅ Done | 2026-12-29 | Every D2 screen and layer (26 review-bar entries) swept on phone and computer in fr, ar, en and de with no page overflow (only the sideways-scrolling date strip extends, by design); spot checks in dark and light, Arabic right to left with references and seat labels kept left to right |
 | D2-10 | Prototype published for review | ⬜ Pending | — | |
 | D2-11 | User approval | ⬜ Pending | — | Closes the stage |
 
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | D2-08 and D2-09: the signed-in assistant (greeting by first name, my bookings, personal recommendations, 50 messages a day) and the phone, language and theme sweep of every D2 screen | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html}` |
 | 2026-12-29 | D2-05, D2-06 and D2-07: account page, watchlist (film-page toggle, badges, Watchlist page), recommendations with reasons on the home page, "You might also like" on the film page | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html, styles.css}` |
 | 2026-12-29 | D2-04 and part of D2-06: My tickets (Upcoming and Past tabs), the ticket page in its four states, the cancel dialog, the film rating sheet and the screening feedback sheet; review-bar shortcuts to each | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html, styles.css}` |
 | 2026-12-29 | D2-02 and D2-03: payment card with its five error states and a development-only decline switch; confirmation page with the e-ticket, add to calendar, the cancellation rule and the favourite-genres prompt; review-bar scenarios for each payment outcome | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html, styles.css}` |

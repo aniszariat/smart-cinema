@@ -354,4 +354,38 @@
     'rc.rated': 'لأنك قيّمت {film} بـ {n} نجوم', 'rc.dir': 'من إخراج {director}، مخرج {film}', 'rc.genre': 'لأنك تحب {genre}',
     'rc.qual': 'تقييم مرتفع من جمهور Smart Cinema', 'rc.similar': 'مشابه لـ {film}', 'fm.rate': 'قيّم هذا الفيلم'
   });
+
+  /* ---------- Assistant, signed in ---------- */
+  add('en', {
+    'ai.helloMe': 'Hi {name}! I can find films, showtimes and seats, show your bookings and suggest films for you. What would you like?',
+    'ai.cNext': 'My next booking', 'ai.cRec': 'Recommend me a film', 'ai.rBk': 'Your next booking: {film}, {when} at {cinema}.',
+    'ai.rNoBk': 'You have no upcoming bookings. Shall I find something for tonight?',
+    'ai.rBkGuest': 'Sign in and I can show your bookings. Meanwhile, I can find films, showtimes and seats.',
+    'ai.rRec': 'Here are films picked for you, with the reason for each:', 'ai.rRecGuest': 'Popular this week:',
+    'ai.outMe': 'You’ve used today’s 50 messages. You can ask again tomorrow.'
+  });
+  add('fr', {
+    'ai.helloMe': 'Bonjour {name} ! Je peux trouver des films, des séances et des places, afficher vos réservations et vous suggérer des films. Que souhaitez-vous ?',
+    'ai.cNext': 'Ma prochaine réservation', 'ai.cRec': 'Recommandez-moi un film', 'ai.rBk': 'Votre prochaine réservation : {film}, {when} à {cinema}.',
+    'ai.rNoBk': 'Vous n’avez aucune réservation à venir. Je vous trouve quelque chose pour ce soir ?',
+    'ai.rBkGuest': 'Connectez-vous et je pourrai afficher vos réservations. En attendant, je peux trouver des films, des séances et des places.',
+    'ai.rRec': 'Voici des films choisis pour vous, avec la raison de chaque choix :', 'ai.rRecGuest': 'Populaires cette semaine :',
+    'ai.outMe': 'Vous avez utilisé vos 50 messages du jour. Vous pourrez reposer vos questions demain.'
+  });
+  add('de', {
+    'ai.helloMe': 'Hallo {name}! Ich finde Filme, Vorstellungen und Plätze, zeige Ihre Buchungen und schlage Ihnen Filme vor. Was möchten Sie?',
+    'ai.cNext': 'Meine nächste Buchung', 'ai.cRec': 'Empfehlen Sie mir einen Film', 'ai.rBk': 'Ihre nächste Buchung: {film}, {when} im {cinema}.',
+    'ai.rNoBk': 'Sie haben keine anstehenden Buchungen. Soll ich etwas für heute Abend suchen?',
+    'ai.rBkGuest': 'Melden Sie sich an, dann zeige ich Ihnen Ihre Buchungen. Bis dahin finde ich Filme, Vorstellungen und Plätze.',
+    'ai.rRec': 'Hier sind Filme für Sie, jeweils mit dem Grund:', 'ai.rRecGuest': 'Beliebt diese Woche:',
+    'ai.outMe': 'Sie haben Ihre 50 Nachrichten für heute verbraucht. Morgen können Sie wieder fragen.'
+  });
+  add('ar', {
+    'ai.helloMe': 'مرحباً {name}! يمكنني إيجاد الأفلام والعروض والمقاعد، وعرض حجوزاتك، واقتراح أفلام لك. ماذا تريد؟',
+    'ai.cNext': 'حجزي القادم', 'ai.cRec': 'اقترح عليّ فيلماً', 'ai.rBk': 'حجزك القادم: {film}، {when} في {cinema}.',
+    'ai.rNoBk': 'ليست لديك حجوزات قادمة. هل أبحث لك عن شيء لهذه الليلة؟',
+    'ai.rBkGuest': 'سجّل الدخول وسأعرض لك حجوزاتك. في الأثناء، يمكنني إيجاد الأفلام والعروض والمقاعد.',
+    'ai.rRec': 'إليك أفلاماً مختارة لك، مع سبب كل اختيار:', 'ai.rRecGuest': 'الأكثر رواجاً هذا الأسبوع:',
+    'ai.outMe': 'استخدمت رسائلك الخمسين لهذا اليوم. يمكنك السؤال مجدداً غداً.'
+  });
 })();

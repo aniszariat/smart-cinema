@@ -27,7 +27,9 @@
 
   /* ---------- State ---------- */
   const freshFilters = () => ({ q: '', tab: 'now', city: '', cinema: '', day: null, genres: [], formats: [], versions: [] });
-  const freshChat = () => ({ msgs: [{ who: 'bot', key: 'ai.hello' }], chips: ['ai.c1', 'ai.c2', 'ai.c3'], left: 10, last: null, busy: false });
+  // Guests get 10 messages a day, customers 50; a customer is greeted by first name (docs/05 B6). The chat restarts on sign-in and sign-out.
+  const startChips = me => (me ? ['ai.cNext', 'ai.cRec', 'ai.c1'] : ['ai.c1', 'ai.c2', 'ai.c3']);
+  const freshChat = me => ({ msgs: [me ? { who: 'bot', key: 'ai.helloMe', vars: { name: esc(me.first) } } : { who: 'bot', key: 'ai.hello' }], chips: startChips(me), left: me ? 50 : 10, last: null, busy: false });
   const S = {
     lang: store.get('lang', 'fr'), theme: store.get('theme', 'dark'), device: store.get('device', window.innerWidth < 700 ? 'phone' : 'desktop'),
     signedIn: false, email: '', me: null, visitor: 'guest', prevHash: 'home', authFail: null, forgotSent: null, resetDone: false,
@@ -417,8 +419,8 @@
   </div></article>`;
   }
   const syncVisitor = () => { const el = document.getElementById('pvisitor'); if (el) el.value = S.visitor; };
-  function signIn(me, kind) { S.me = me; S.signedIn = true; S.email = me.email; S.visitor = kind; syncVisitor(); }
-  function signOut() { S.me = null; S.signedIn = false; S.email = ''; S.visitor = 'guest'; syncVisitor(); }
+  function signIn(me, kind) { S.me = me; S.signedIn = true; S.email = me.email; S.visitor = kind; S.chat = freshChat(me); syncVisitor(); }
+  function signOut() { S.me = null; S.signedIn = false; S.email = ''; S.visitor = 'guest'; S.chat = freshChat(); syncVisitor(); }
   const verifyBanner = () => (S.me && !S.me.verified ? `<div class="banner"><span class="bico" aria-hidden="true">${ic('mail')}</span><div class="bb"><strong>${t('ver.banner')}</strong><p class="small muted">${esc(t('ver.bannerBody', { email: S.me.email }))}</p></div><button type="button" class="btn secondary sm" data-act="resend">${t('ver.resend')}</button></div>` : '');
   const ACCT_LINKS = [['tickets', 'ticket', 'nav.tickets'], ['watchlist', 'bookmark', 'nav.watchlist'], ['account', 'user', 'nav.account']];
   const idBlock = () => `<p class="pop-id"><strong>${esc(fullName())}</strong><span class="small muted">${esc(S.me.email)}</span></p>`;
@@ -1213,6 +1215,16 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
 
   /* ---------- Assistant (scripted for the prototype; the real one calls read-only tools) ---------- */
   function aiCard(cd) {
+    if (cd.type === 'bk') {
+      const b = bookingByRef(cd.ref); if (!b) return '';
+      const bf = D.films[b.fi];
+      return `<div class="aicard">${poster(bf, 'mini')}<div class="info"><strong>${esc(bf.title)}</strong><span>${esc(D.cinemas[b.ci].name)} · ${t('film.screen', { n: b.sn })}</span><span class="muted"><span class="num">${dayLong(b.d)} · ${hm(b.t)}</span><span>· <bdi>${b.seats.map(x => x.id).join(', ')}</bdi></span></span><span class="muted" dir="ltr">${b.ref}</span></div><a class="btn secondary sm" href="#ticket-${b.ref}" data-act="ai-go">${t('tk.show')}</a></div>`;
+    }
+    if (cd.type === 'film') {
+      const ff = filmBySlug(cd.slug), hit = S.me && recommend(S.me).find(x => x.f === ff);
+      const reasonText = hit ? hit.why : t('home.reason', { cinema: D.cinemas[TOP_CINEMA[ff.i]].name });
+      return `<div class="aicard">${poster(ff, 'mini')}<div class="info"><strong>${esc(ff.title)}</strong><span>${stars(ff)}</span><span class="muted">${esc(reasonText)}</span></div><a class="btn secondary sm" href="#film-${ff.slug}" data-act="ai-go">${t('wl.see')}</a></div>`;
+    }
     const s = SHOW.get(cd.sid), f = D.films[s.fi], c = D.cinemas[s.ci];
     if (cd.type === 'st') return `<div class="aicard">${poster(f, 'mini')}<div class="info"><strong>${esc(f.title)}</strong><span>${esc(c.name)}</span><span class="muted"><span class="num">${dayLong(s.d)} · ${hm(s.t)}</span>${fmtBadge(s.fmt)}${verBadge(s)}</span><span>${t('film.from', { price: price(priceOf(s, 'seat')) })}</span></div><a class="btn secondary sm" href="#seats-${s.id}" data-act="ai-go">${t('ai.choose')}</a></div>`;
     const { L } = seatsOf(s), cells = cd.seats.map(id => L.byId.get(id));
@@ -1221,6 +1233,7 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
   function aiMsg(m) {
     if (m.who === 'me') return `<div class="msg me"><span class="sr">${t('ai.you')}: </span>${esc(m.text)}</div>`;
     const vars = Object.assign({}, m.vars || {}); if (vars.total != null) vars.price = price(vars.total);
+    if (vars.ref) { const b = bookingByRef(vars.ref); if (b) Object.assign(vars, { film: esc(D.films[b.fi].title), when: `<span class="num">${dayLong(b.d)} · ${hm(b.t)}</span>`, cinema: esc(D.cinemas[b.ci].name) }); }
     const cards = m.cards && m.cards.length ? `<div class="aicards">${m.cards.map(aiCard).join('')}</div>` : '';
     return `<div class="msg bot${cards ? ' full' : ''}"><span class="sr">${t('ai.bot')}: </span>${t(m.key, vars)}${cards}</div>`;
   }
@@ -1249,7 +1262,7 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
     return out.sort((a, b) => a.d - b.d || a.t - b.t);
   }
   const showCards = (key, list) => { S.chat.last = list[0].id; return { msg: { who: 'bot', key, cards: list.map(s => ({ type: 'st', sid: s.id })) }, chips: ['ai.follow'] }; };
-  const noneReply = () => ({ msg: { who: 'bot', key: 'ai.rNone' }, chips: ['ai.c1', 'ai.c2', 'ai.c3'] });
+  const noneReply = () => ({ msg: { who: 'bot', key: 'ai.rNone' }, chips: startChips(S.me) });
   function replyFunny() {
     const com = s => D.films[s.fi].g.includes('comedy') && !almostFull(s);
     let list = pickDistinct(SHOWS.filter(s => s.d === 0 && upcoming(s) && s.t >= 17 * 60 && com(s)), 3);
@@ -1276,15 +1289,29 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
     const runs = s ? bestRuns(s, 3) : [];
     if (!runs.length) return noneReply();
     const cells = runs[0].cells;
-    return { msg: { who: 'bot', key: 'ai.rSeats', vars: { seats: `<bdi>${cells.map(c => c.id).join(', ')}</bdi>`, row: cells[0].row, total: totalOf(s, cells) }, cards: [{ type: 'seat', sid: s.id, seats: cells.map(c => c.id) }] }, chips: ['ai.c1', 'ai.c2', 'ai.c3'] };
+    return { msg: { who: 'bot', key: 'ai.rSeats', vars: { seats: `<bdi>${cells.map(c => c.id).join(', ')}</bdi>`, row: cells[0].row, total: totalOf(s, cells) }, cards: [{ type: 'seat', sid: s.id, seats: cells.map(c => c.id) }] }, chips: startChips(S.me) };
+  }
+  // get_my_bookings: the signed-in customer's upcoming bookings only.
+  function replyBookings() {
+    if (!S.me) return { msg: { who: 'bot', key: 'ai.rBkGuest' }, chips: startChips(null) };
+    const up = S.me.bookings.filter(bkUpcoming).sort((x, y) => bkStart(x) - bkStart(y)).slice(0, 5);
+    if (!up.length) return { msg: { who: 'bot', key: 'ai.rNoBk' }, chips: startChips(S.me) };
+    return { msg: { who: 'bot', key: 'ai.rBk', vars: { ref: up[0].ref }, cards: up.map(x => ({ type: 'bk', ref: x.ref })) }, chips: ['ai.cRec', 'ai.c1', 'ai.c2'] };
+  }
+  // get_recommendations: personal for customers, popular films for guests.
+  function replyRecs() {
+    const list = S.me ? recommend(S.me).slice(0, 3).map(x => x.f) : NOW_FILMS.slice(0, 3);
+    return { msg: { who: 'bot', key: S.me ? 'ai.rRec' : 'ai.rRecGuest', cards: list.map(f => ({ type: 'film', slug: f.slug })) }, chips: startChips(S.me) };
   }
   function aiReply(text) {
     const q = norm(text);
+    if (/(booking|ticket|reserv|billet|buchung|حجز|حجوز|تذكر|تذاكر)/.test(q)) return replyBookings();
+    if (/(recommend|suggest|recommand|conseil|empfehl|empfiehl|vorschlag|اقترح|انصح|رشح|توصي)/.test(q)) return replyRecs();
     if (/imax|4dx/.test(q)) return replyImax();
     if (/(kid|child|famil|enfant|kinder|طفل|اطفال|عائل)/.test(q)) return replyKids();
     if (/(seat|place|siege|sitz|platz|mitte|milieu|middle|centre|center|مقعد|مقاعد|وسط)/.test(q)) return replySeats();
     if (/(funny|comed|drole|comique|rire|lustig|komod|witzig|مضحك|كوميد|ضحك)/.test(q)) return replyFunny();
-    return { msg: { who: 'bot', key: 'ai.rFallback' }, chips: ['ai.c1', 'ai.c2', 'ai.c3'] };
+    return { msg: { who: 'bot', key: 'ai.rFallback' }, chips: startChips(S.me) };
   }
   function aiSend(text) {
     text = String(text || '').trim();
@@ -1293,7 +1320,7 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
     setTimeout(() => {
       const rep = aiReply(text);
       S.chat.busy = false; S.chat.msgs.push(rep.msg); S.chat.chips = rep.chips;
-      if (S.chat.left <= 0) S.chat.msgs.push({ who: 'bot', key: 'ai.out' });
+      if (S.chat.left <= 0) S.chat.msgs.push({ who: 'bot', key: S.me ? 'ai.outMe' : 'ai.out' });
       refreshAI();
     }, 900 + Math.random() * 500);
   }
@@ -1706,7 +1733,10 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     feedback: () => { asReturning(); S.tkTab = 'past'; go('tickets'); later(() => openFeedback('SC-H2WQ8T')); },
     'confirm-first': () => { closeLayer(true); signIn(persona('new'), 'new'); ensureHold(); paySuccess(); },
     confirm: () => { closeLayer(true); signIn(persona('returning'), 'returning'); ensureHold(); paySuccess(); },
-    ai: () => { closeLayer(true); openAI(); }
+    ai: () => { closeLayer(true); openAI(); },
+    'ai-me': () => { closeLayer(true); asReturning(); render(); openAI(); },
+    'ai-bk': () => { closeLayer(true); asReturning(); render(); openAI(); aiSend(t('ai.cNext')); },
+    'ai-rec': () => { closeLayer(true); asReturning(); render(); openAI(); aiSend(t('ai.cRec')); }
   };
   const SCN = {
     other: () => {
@@ -1738,7 +1768,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     },
     reset: () => {
       signOut();
-      Object.assign(S, { hold: null, lostArmed: false, autoAuth: null, authFail: null, payNext: null, payErr: null, payDev: false, chat: freshChat(), filters: freshFilters() });
+      Object.assign(S, { hold: null, lostArmed: false, autoAuth: null, authFail: null, payNext: null, payErr: null, payDev: false, filters: freshFilters() });
       Object.keys(SEATS).forEach(k => delete SEATS[k]);
       go('home'); pstatus('Demo reset.');
     }
