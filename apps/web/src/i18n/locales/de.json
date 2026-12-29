@@ -5,7 +5,10 @@
   "nav": {
     "main": "Hauptmenü",
     "films": "Filme",
-    "cinemas": "Kinos"
+    "cinemas": "Kinos",
+    "tickets": "Meine Tickets",
+    "watchlist": "Merkliste",
+    "account": "Konto"
   },
   "header": {
     "skip": "Zum Inhalt springen",
@@ -284,13 +287,69 @@
     "terms": "Ich akzeptiere die Nutzungsbedingungen",
     "submitRegister": "Konto erstellen und fortfahren",
     "keep": "Ihre Plätze sind reserviert. Noch {{time}}.",
-    "later": "Konten kommen mit der nächsten Version dieser Demo: Anmelden und Bezahlen sind noch nicht möglich.",
     "error": {
       "required": "Füllen Sie dieses Feld aus.",
       "email": "Geben Sie eine Adresse wie name@beispiel.de ein.",
       "password": "Verwenden Sie 8 bis 128 Zeichen.",
       "name": "Verwenden Sie höchstens 60 Zeichen.",
-      "terms": "Akzeptieren Sie die Bedingungen, um ein Konto zu erstellen."
+      "terms": "Akzeptieren Sie die Bedingungen, um ein Konto zu erstellen.",
+      "credentials": "E-Mail oder Passwort ist falsch. Prüfen Sie beides und versuchen Sie es erneut, oder setzen Sie Ihr Passwort zurück.",
+      "taken": "Für diese E-Mail gibt es schon ein Konto. Melden Sie sich an oder setzen Sie Ihr Passwort zurück, falls Sie es vergessen haben.",
+      "generic": "Etwas ist schiefgelaufen. Versuchen Sie es gleich noch einmal."
+    },
+    "page": {
+      "signInLead": "Willkommen zurück. Melden Sie sich an, um Ihre Tickets zu sehen und schneller zu buchen.",
+      "registerTitle": "Konto erstellen",
+      "registerLead": "Behalten Sie Ihre Tickets an einem Ort und erhalten Sie Filme, die zu Ihnen passen.",
+      "toRegister": "Neu bei Smart Cinema?",
+      "toRegisterLink": "Konto erstellen",
+      "toSignIn": "Sie haben schon ein Konto?",
+      "toSignInLink": "Anmelden"
+    },
+    "gate": {
+      "tickets": "Melden Sie sich an, um Ihre Tickets zu sehen.",
+      "account": "Melden Sie sich an, um Ihr Konto zu verwalten.",
+      "watchlist": "Melden Sie sich an, um Ihre Merkliste zu sehen.",
+      "watch": "Melden Sie sich an, um eine Merkliste zu führen."
+    },
+    "welcome": "Konto erstellt. Wir haben einen Bestätigungslink an {{email}} gesendet.",
+    "signedIn": "Angemeldet als {{email}}",
+    "signedInHold": "Sie sind angemeldet. Ihre Plätze sind weiterhin reserviert.",
+    "recover": {
+      "title": "Passwort zurücksetzen",
+      "lead": "Geben Sie die E-Mail Ihres Kontos ein. Wir senden Ihnen einen Link, um ein neues Passwort zu wählen.",
+      "send": "Link senden",
+      "sentTitle": "Prüfen Sie Ihre E-Mails",
+      "sentBody": "Falls es ein Konto für {{email}} gibt, haben wir einen Link zum Wählen eines neuen Passworts gesendet. Der Link gilt 60 Minuten.",
+      "sentHint": "Nach ein paar Minuten nichts da? Sehen Sie im Spam-Ordner nach oder senden Sie den Link erneut.",
+      "sendAgain": "Link erneut senden",
+      "sentAgain": "Wir haben den Link erneut gesendet."
+    },
+    "backToSignIn": "Zurück zur Anmeldung",
+    "reset": {
+      "title": "Neues Passwort wählen",
+      "newPassword": "Neues Passwort",
+      "save": "Neues Passwort speichern",
+      "done": "Passwort geändert",
+      "doneBody": "Melden Sie sich mit Ihrem neuen Passwort an. Zum Schutz Ihres Kontos haben wir Sie auf allen Geräten abgemeldet.",
+      "expiredBody": "Links zum Zurücksetzen gelten 60 Minuten und nur einmal. Fordern Sie einen neuen an."
+    },
+    "linkExpired": "Dieser Link ist abgelaufen",
+    "newLink": "Neuen Link senden",
+    "linkSent": "Wir haben einen neuen Link an {{email}} gesendet.",
+    "findFilm": "Film finden",
+    "verify": {
+      "done": "E-Mail bestätigt",
+      "doneBody": "Danke, {{email}} ist bestätigt. Sie können so oft buchen, wie Sie möchten.",
+      "expiredBody": "Bestätigungslinks gelten 24 Stunden. Wir können Ihnen einen neuen senden.",
+      "signIn": "Anmelden, um einen neuen Link zu erhalten",
+      "checking": "Ihre E-Mail wird bestätigt…",
+      "doneBodyGuest": "Danke, Ihre E-Mail ist bestätigt. Sie können so oft buchen, wie Sie möchten."
+    },
+    "banner": {
+      "title": "Bestätigen Sie Ihre E-Mail",
+      "body": "Wir haben einen Link an {{email}} gesendet. Ihre erste Buchung braucht ihn nicht, weitere Buchungen schon.",
+      "resend": "Link erneut senden"
     }
   },
   "assistant": {
@@ -319,5 +378,10 @@
     "bot": "Assistent",
     "left_one": "Noch {{count}} Nachricht heute",
     "left_other": "Noch {{count}} Nachrichten heute"
+  },
+  "account": {
+    "menu": "Kontomenü, {{name}}",
+    "signOut": "Abmelden",
+    "signedOut": "Sie sind abgemeldet."
   }
 }

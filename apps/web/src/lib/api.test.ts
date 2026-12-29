@@ -1,8 +1,16 @@
-import { defineEndpoint, errorBody, getHealth } from '@smart-cinema/shared';
+import {
+  CSRF_HEADER,
+  CSRF_HEADER_VALUE,
+  defineEndpoint,
+  errorBody,
+  getBookingCalendar,
+  getHealth,
+} from '@smart-cinema/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { ApiError, apiRequest } from './api';
+import { getAccessToken, onSessionEnded, setAccessToken } from './session';
 
 function respond(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -33,7 +41,24 @@ const createThing = defineEndpoint({
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  setAccessToken(null);
 });
+
+const ME = {
+  id: '00000000-0000-4000-8000-000000000001',
+  email: 'yasmine@example.com',
+  firstName: 'Yasmine',
+  lastName: 'Trabelsi',
+  role: 'customer',
+  language: 'fr',
+  theme: 'dark',
+  emailVerified: true,
+  favouriteGenres: [],
+};
+
+function headersOf(call: Parameters<typeof fetch> | undefined): Record<string, string> {
+  return (call?.[1]?.headers ?? {}) as Record<string, string>;
+}
 
 describe('apiRequest', () => {
   it('calls the endpoint path and returns the validated response', async () => {
@@ -86,5 +111,87 @@ describe('apiRequest', () => {
   it('rejects a response that breaks the contract', async () => {
     mockFetch(respond(200, { status: 'maybe' }));
     await expect(apiRequest(getHealth)).rejects.toThrow();
+  });
+});
+
+describe('apiRequest when signed in', () => {
+  it('sends the access token', async () => {
+    setAccessToken('token-1');
+    const fetchMock = mockFetch(respond(200, { status: 'ok', time: '2026-12-28T10:00:00+01:00' }));
+    await apiRequest(getHealth);
+    expect(headersOf(fetchMock.mock.calls[0])).toMatchObject({ Authorization: 'Bearer token-1' });
+  });
+
+  it('refreshes an expired token once and repeats the request', async () => {
+    setAccessToken('old');
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(respond(401, errorBody('UNAUTHENTICATED', 'Expired')))
+      .mockResolvedValueOnce(respond(200, { accessToken: 'new', user: ME }))
+      .mockResolvedValueOnce(respond(200, { status: 'ok', time: '2026-12-28T10:00:00+01:00' }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(apiRequest(getHealth)).resolves.toMatchObject({ status: 'ok' });
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('/api/auth/refresh');
+    const refresh = headersOf(fetchMock.mock.calls[1]);
+    expect(refresh[CSRF_HEADER]).toBe(CSRF_HEADER_VALUE);
+    expect(refresh.Authorization).toBeUndefined();
+    expect(headersOf(fetchMock.mock.calls[2])).toMatchObject({ Authorization: 'Bearer new' });
+    expect(getAccessToken()).toBe('new');
+  });
+
+  it('refreshes once for requests that fail together', async () => {
+    setAccessToken('old');
+    const fetchMock = vi.fn<typeof fetch>((input, init) => {
+      const auth = (init?.headers as Record<string, string> | undefined)?.Authorization;
+      if (input === '/api/auth/refresh') {
+        return Promise.resolve(respond(200, { accessToken: 'new', user: ME }));
+      }
+      return Promise.resolve(
+        auth === 'Bearer new'
+          ? respond(200, { status: 'ok', time: '2026-12-28T10:00:00+01:00' })
+          : respond(401, errorBody('UNAUTHENTICATED', 'Expired')),
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await Promise.all([apiRequest(getHealth), apiRequest(getHealth), apiRequest(getHealth)]);
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/auth/refresh')).toHaveLength(1);
+  });
+
+  it('ends the session when the refresh is refused', async () => {
+    setAccessToken('old');
+    const ended = vi.fn();
+    const off = onSessionEnded(ended);
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(respond(401, errorBody('UNAUTHENTICATED', 'Expired')))
+        .mockResolvedValueOnce(respond(401, errorBody('UNAUTHENTICATED', 'No session'))),
+    );
+    await expect(apiRequest(getHealth)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    expect(ended).toHaveBeenCalledOnce();
+    expect(getAccessToken()).toBeNull();
+    off();
+  });
+
+  it('does not refresh for a guest', async () => {
+    const fetchMock = mockFetch(respond(401, errorBody('UNAUTHENTICATED', 'Sign in')));
+    await expect(apiRequest(getHealth)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('adds extra headers and reads a text answer', async () => {
+    const fetchMock = mockFetch(
+      new Response('BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n', {
+        status: 200,
+        headers: { 'Content-Type': 'text/calendar' },
+      }),
+    );
+    const text = await apiRequest(getBookingCalendar, {
+      params: { id: ME.id },
+      headers: { 'X-Test': 'yes' },
+    });
+    expect(text.startsWith('BEGIN:VCALENDAR')).toBe(true);
+    expect(headersOf(fetchMock.mock.calls[0])).toMatchObject({ 'X-Test': 'yes' });
   });
 });

@@ -35,6 +35,10 @@ export function MenuContent({
 const itemClass =
   'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control px-3 text-[0.9375rem] leading-[1.2] font-medium outline-none select-none data-[highlighted]:bg-hover';
 
+export function MenuSeparator({ className }: { className?: string }) {
+  return <DropdownMenu.Separator className={cx('my-1.5 h-px bg-border', className)} />;
+}
+
 export function MenuItem({ className, ...props }: ComponentProps<typeof DropdownMenu.Item>) {
   return <DropdownMenu.Item className={cx(itemClass, className)} {...props} />;
 }

@@ -5,7 +5,10 @@
   "nav": {
     "main": "Principal",
     "films": "Films",
-    "cinemas": "Cinémas"
+    "cinemas": "Cinémas",
+    "tickets": "Mes billets",
+    "watchlist": "À voir",
+    "account": "Compte"
   },
   "header": {
     "skip": "Aller au contenu",
@@ -290,13 +293,69 @@
     "terms": "J’accepte les conditions d’utilisation",
     "submitRegister": "Créer le compte et continuer",
     "keep": "Vos places sont réservées. Il reste {{time}}.",
-    "later": "Les comptes ouvrent dans la prochaine version de cette démo : la connexion et le paiement ne sont pas encore disponibles.",
     "error": {
       "required": "Remplissez ce champ.",
       "email": "Saisissez une adresse comme nom@exemple.com.",
       "password": "Utilisez de 8 à 128 caractères.",
       "name": "Utilisez 60 caractères au plus.",
-      "terms": "Acceptez les conditions pour créer un compte."
+      "terms": "Acceptez les conditions pour créer un compte.",
+      "credentials": "E-mail ou mot de passe incorrect. Vérifiez-les et réessayez, ou réinitialisez votre mot de passe.",
+      "taken": "Cet e-mail a déjà un compte. Connectez-vous, ou réinitialisez votre mot de passe si vous l’avez oublié.",
+      "generic": "Une erreur s’est produite. Réessayez dans un instant."
+    },
+    "page": {
+      "signInLead": "Bon retour. Connectez-vous pour retrouver vos billets et réserver plus vite.",
+      "registerTitle": "Créez votre compte",
+      "registerLead": "Gardez vos billets au même endroit et recevez des films choisis pour vous.",
+      "toRegister": "Nouveau sur Smart Cinema ?",
+      "toRegisterLink": "Créer un compte",
+      "toSignIn": "Vous avez déjà un compte ?",
+      "toSignInLink": "Se connecter"
+    },
+    "gate": {
+      "tickets": "Connectez-vous pour voir vos billets.",
+      "account": "Connectez-vous pour gérer votre compte.",
+      "watchlist": "Connectez-vous pour voir votre liste « À voir ».",
+      "watch": "Connectez-vous pour garder une liste de films à voir."
+    },
+    "welcome": "Compte créé. Nous avons envoyé un lien de confirmation à {{email}}.",
+    "signedIn": "Connecté en tant que {{email}}",
+    "signedInHold": "Vous êtes connecté. Vos places sont toujours réservées.",
+    "recover": {
+      "title": "Réinitialiser le mot de passe",
+      "lead": "Saisissez l’e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "send": "Envoyer le lien",
+      "sentTitle": "Consultez vos e-mails",
+      "sentBody": "Si un compte existe pour {{email}}, nous lui avons envoyé un lien pour choisir un nouveau mot de passe. Le lien est valable 60 minutes.",
+      "sentHint": "Rien reçu après quelques minutes ? Regardez dans vos courriers indésirables, ou renvoyez le lien.",
+      "sendAgain": "Renvoyer le lien",
+      "sentAgain": "Nous avons renvoyé le lien."
+    },
+    "backToSignIn": "Retour à la connexion",
+    "reset": {
+      "title": "Choisissez un nouveau mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "save": "Enregistrer le mot de passe",
+      "done": "Mot de passe modifié",
+      "doneBody": "Connectez-vous avec votre nouveau mot de passe. Pour protéger votre compte, nous vous avons déconnecté de tous vos appareils.",
+      "expiredBody": "Les liens de réinitialisation sont valables 60 minutes et une seule fois. Demandez-en un nouveau."
+    },
+    "linkExpired": "Ce lien a expiré",
+    "newLink": "Recevoir un nouveau lien",
+    "linkSent": "Nous avons envoyé un nouveau lien à {{email}}.",
+    "findFilm": "Trouver un film",
+    "verify": {
+      "done": "E-mail confirmé",
+      "doneBody": "Merci, {{email}} est confirmé. Vous pouvez réserver autant que vous le souhaitez.",
+      "expiredBody": "Les liens de confirmation sont valables 24 heures. Nous pouvons vous en envoyer un nouveau.",
+      "signIn": "Se connecter pour recevoir un lien",
+      "checking": "Confirmation de votre e-mail…",
+      "doneBodyGuest": "Merci, votre e-mail est confirmé. Vous pouvez réserver autant que vous le souhaitez."
+    },
+    "banner": {
+      "title": "Confirmez votre e-mail",
+      "body": "Nous avons envoyé un lien à {{email}}. Votre première réservation n’en a pas besoin ; les suivantes, oui.",
+      "resend": "Renvoyer le lien"
     }
   },
   "assistant": {
@@ -326,5 +385,10 @@
     "left_one": "{{count}} message restant aujourd’hui",
     "left_many": "{{count}} messages restants aujourd’hui",
     "left_other": "{{count}} messages restants aujourd’hui"
+  },
+  "account": {
+    "menu": "Menu du compte, {{name}}",
+    "signOut": "Se déconnecter",
+    "signedOut": "Vous êtes déconnecté."
   }
 }

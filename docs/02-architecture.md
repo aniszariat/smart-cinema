@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.9 (2026-12-29): F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout (1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
+Status: agreed during planning (2026-12-25) · Version 1.10 (2026-12-29): account pages and the web client's one refresh-and-retry (1.9: F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout; 1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
 
 ## 1. Overview
 
@@ -266,6 +266,7 @@ sequenceDiagram
   - It's **replaced on every use**. If an old token is used again, the whole token family is revoked, because that signals theft.
   - It's valid for 30 days.
 - **Page reload:** the app calls `POST /api/auth/refresh` to get a new access token if the cookie exists, so customers stay signed in.
+- **Expired access token:** when a request answers 401 `UNAUTHENTICATED`, the web client refreshes once and repeats the request once. Requests that fail together share one refresh. If the refresh is refused, the app shows the visitor signed out.
 - **Sign out:** revokes the token family and clears the cookie.
 - **CSRF protection:** the refresh and sign-out endpoints accept only requests with the custom header `X-Requested-With: smart-cinema`, on top of `SameSite=Lax`. Every other endpoint uses the `Authorization` header, which browsers never send automatically.
 
@@ -404,9 +405,11 @@ The language is part of every URL (`/fr/...`, `/ar/...`, `/en/...`, `/de/...`), 
 
 | Area | Routes |
 |---|---|
-| Customer | `/:lang` (home), `/:lang/films`, `/:lang/films/:slug`, `/:lang/cinemas`, `/:lang/cinemas/:slug`, `/:lang/showtimes/:id/seats`, `/:lang/checkout/:checkoutId`, `/:lang/bookings`, `/:lang/bookings/:id`, `/:lang/account`, `/:lang/auth/verify`, `/:lang/auth/reset` |
+| Customer | `/:lang` (home), `/:lang/films`, `/:lang/films/:slug`, `/:lang/cinemas`, `/:lang/cinemas/:slug`, `/:lang/showtimes/:id/seats`, `/:lang/checkout/:checkoutId`, `/:lang/bookings`, `/:lang/bookings/:id`, `/:lang/watchlist`, `/:lang/account`, `/:lang/auth/signin`, `/:lang/auth/register`, `/:lang/auth/forgot`, `/:lang/auth/verify`, `/:lang/auth/reset` |
 | Door staff | `/:lang/staff/scan` |
 | Back office | `/:lang/admin/...` (dashboard, cinemas, screens, layouts, films, prices, showtimes, bookings, staff, feedback, reports, audit) |
+
+Pages that need an account (bookings, watchlist, account) show the sign-in form in their place, with a line saying why, and the page itself once the visitor signs in. The sign-in and register pages take `?next=` to go back to a page of the site in the same language; any other value goes to the home page.
 
 ### 8.2 Main patterns
 

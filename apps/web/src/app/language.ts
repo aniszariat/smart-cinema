@@ -1,6 +1,8 @@
-import { DEFAULT_LOCALE, isLocale, LOCALES, type Locale } from '@smart-cinema/shared';
+import { DEFAULT_LOCALE, isLocale, LOCALES, type Locale, updateMe } from '@smart-cinema/shared';
 import { useLocation, useNavigate, useParams } from 'react-router';
 
+import { useAuth } from '../features/auth/authContext';
+import { apiRequest } from '../lib/api';
 import { saveLanguage, savedLanguage } from './preferences';
 
 /**
@@ -53,8 +55,13 @@ export function useLocale(): Locale {
 export function useSwitchLanguage(): (lang: Locale) => void {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, setUser } = useAuth();
   return (lang) => {
     saveLanguage(lang);
+    // Signed in, the choice is saved to the profile too: emails then come in this language.
+    if (user && user.language !== lang) {
+      apiRequest(updateMe, { body: { language: lang } }).then(setUser, () => undefined);
+    }
     void navigate(`${pathInLanguage(location.pathname, lang)}${location.search}${location.hash}`);
   };
 }

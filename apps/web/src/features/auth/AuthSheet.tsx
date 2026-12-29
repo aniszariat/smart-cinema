@@ -1,78 +1,155 @@
-import { useState, type ReactNode } from 'react';
+import type { Me } from '@smart-cinema/shared';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Alert } from '../../components/Alert';
+import { useLocale } from '../../app/language';
 import { Button } from '../../components/Button';
 import { cx } from '../../components/cx';
-import { Checkbox, PasswordField, TextField } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/Tabs';
+import { useToast } from '../../components/toastContext';
 import { formatCountdown, WARNING_SECONDS } from '../booking/countdown';
 import { useHold, useSecondsLeft } from '../booking/hold';
+import { ForgotForm, RegisterForm, ResetLinkSent, SignInForm } from './AuthForms';
+import { sendResetLink } from './authRequests';
 import type { AuthTab } from './authSheetContext';
-import { accepted, currentPassword, email, newPassword, personName } from './formRules';
-import { useForm } from './useForm';
+
+export type SheetView = AuthTab | 'forgot';
 
 /**
- * Sign in or create an account, over the page (docs/01 P-02). Held seats and their timer are kept.
- * The forms check what is typed; signing in itself arrives with customer accounts (phase F2).
+ * Sign in or create an account over the page (docs/01 P-02, docs/06 §11). Held seats and their timer
+ * are kept, and so is a forgotten password: the reset link is asked for inside the sheet.
  */
 export function AuthSheet({
   open,
-  tab,
+  view,
+  note,
   onOpenChange,
-  onTabChange,
+  onViewChange,
+  onSignedIn,
   onCloseAutoFocus,
 }: {
   open: boolean;
-  tab: AuthTab;
+  view: SheetView;
+  note: string | undefined;
   onOpenChange: (open: boolean) => void;
-  onTabChange: (tab: AuthTab) => void;
+  onViewChange: (view: SheetView) => void;
+  onSignedIn: (user: Me, how: AuthTab) => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
   const { t } = useTranslation();
-  const [notice, setNotice] = useState(false);
-  const later = () => {
-    setNotice(true);
-  };
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const forgot = view === 'forgot';
   return (
     <Sheet
       open={open}
       onOpenChange={(next) => {
-        if (!next) setNotice(false);
+        if (!next) setSentTo(null);
         onOpenChange(next);
       }}
-      title={t('auth.title')}
+      title={forgot ? t('auth.recover.title') : t('auth.title')}
       onCloseAutoFocus={onCloseAutoFocus}
     >
-      <KeepLine />
-      <Tabs
-        value={tab}
-        onValueChange={(value) => {
-          setNotice(false);
-          onTabChange(value as AuthTab);
-        }}
-      >
-        <TabsList className="mt-0 mb-5">
-          <TabsTrigger value="signIn">{t('auth.signIn')}</TabsTrigger>
-          <TabsTrigger value="register">{t('auth.register')}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="signIn">
-          <SignInForm onDone={later} notice={notice && <Later />} />
-        </TabsContent>
-        <TabsContent value="register">
-          <RegisterForm onDone={later} notice={notice && <Later />} />
-        </TabsContent>
-      </Tabs>
+      {note ? <NoteLine text={note} /> : <KeepLine />}
+      {forgot ? (
+        <div className="grid gap-4">
+          {sentTo ? (
+            <SentAgain address={sentTo} />
+          ) : (
+            <ForgotForm initialEmail={forgotEmail} onSent={setSentTo} />
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSentTo(null);
+              onViewChange('signIn');
+            }}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 justify-self-start text-link underline-offset-2 hover:underline"
+          >
+            <Icon name="arrow-start" size={16} />
+            {t('auth.backToSignIn')}
+          </button>
+        </div>
+      ) : (
+        <Tabs
+          value={view}
+          onValueChange={(value) => {
+            onViewChange(value as AuthTab);
+          }}
+        >
+          <TabsList className="mt-0 mb-5">
+            <TabsTrigger value="signIn">{t('auth.signIn')}</TabsTrigger>
+            <TabsTrigger value="register">{t('auth.register')}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="signIn">
+            <SignInForm
+              submitLabel={t('auth.submitSignIn')}
+              onDone={(user) => {
+                onSignedIn(user, 'signIn');
+              }}
+              onForgot={(address) => {
+                setForgotEmail(address);
+                onViewChange('forgot');
+              }}
+            />
+          </TabsContent>
+          <TabsContent value="register">
+            <RegisterForm
+              submitLabel={t('auth.submitRegister')}
+              onDone={(user) => {
+                onSignedIn(user, 'register');
+              }}
+            />
+          </TabsContent>
+        </Tabs>
+      )}
     </Sheet>
   );
 }
 
-/** Accounts open in phase F2; until then a valid form says so. */
-function Later() {
+/** The link went out; it can be sent again from here. */
+function SentAgain({ address }: { address: string }) {
   const { t } = useTranslation();
-  return <Alert role="status">{t('auth.later')}</Alert>;
+  const lang = useLocale();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="grid gap-4">
+      <ResetLinkSent address={address} />
+      <Button
+        className="justify-self-start"
+        loading={busy}
+        onClick={() => {
+          setBusy(true);
+          sendResetLink(address, lang)
+            .then(
+              () => {
+                toast(t('auth.recover.sentAgain'), { tone: 'success' });
+              },
+              () => {
+                toast(t('auth.error.generic'), { tone: 'danger' });
+              },
+            )
+            .finally(() => {
+              setBusy(false);
+            });
+        }}
+      >
+        {t('auth.recover.sendAgain')}
+      </Button>
+    </div>
+  );
+}
+
+function NoteLine({ text }: { text: string }) {
+  return (
+    <p className="flex items-center gap-2 rounded-control bg-surface px-3 py-2.5 text-small text-muted">
+      <Icon name="info" size={16} />
+      <span>{text}</span>
+    </p>
+  );
 }
 
 /** "Your seats are held. 7:42 left." while the visitor has seats. */
@@ -95,112 +172,4 @@ function KeepCountdown({ deadline }: { deadline: number }) {
       <span className="num">{t('auth.keep', { time: formatCountdown(seconds) })}</span>
     </p>
   );
-}
-
-function SignInForm({ onDone, notice }: { onDone: () => void; notice: ReactNode }) {
-  const { t } = useTranslation();
-  const form = useForm({ email, password: currentPassword }, { email: '', password: '' });
-  return (
-    <form
-      noValidate
-      className="grid gap-4"
-      onSubmit={(event) => {
-        if (form.submit(event)) onDone();
-      }}
-    >
-      <TextField
-        {...form.field('email')}
-        label={t('auth.email')}
-        error={errorText(t, form.field('email').error)}
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-        value={String(form.values.email)}
-        onChange={(event) => {
-          form.set('email', event.target.value);
-        }}
-      />
-      <PasswordField
-        {...form.field('password')}
-        label={t('auth.password')}
-        error={errorText(t, form.field('password').error)}
-        autoComplete="current-password"
-        value={String(form.values.password)}
-        onChange={(event) => {
-          form.set('password', event.target.value);
-        }}
-      />
-      <button
-        type="button"
-        onClick={onDone}
-        className="min-h-11 cursor-pointer justify-self-start text-link underline-offset-2 hover:underline"
-      >
-        {t('auth.forgot')}
-      </button>
-      {notice}
-      <Button type="submit" variant="primary" size="lg" block>
-        {t('auth.submitSignIn')}
-      </Button>
-    </form>
-  );
-}
-
-function RegisterForm({ onDone, notice }: { onDone: () => void; notice: ReactNode }) {
-  const { t } = useTranslation();
-  const form = useForm(
-    { firstName: personName, lastName: personName, email, password: newPassword, terms: accepted },
-    { firstName: '', lastName: '', email: '', password: '', terms: false },
-  );
-  const text = (key: 'firstName' | 'lastName' | 'email' | 'password') => ({
-    ...form.field(key),
-    error: errorText(t, form.field(key).error),
-    value: String(form.values[key]),
-    onChange: (event: { target: { value: string } }) => {
-      form.set(key, event.target.value);
-    },
-  });
-  return (
-    <form
-      noValidate
-      className="grid gap-4"
-      onSubmit={(event) => {
-        if (form.submit(event)) onDone();
-      }}
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField {...text('firstName')} label={t('auth.firstName')} autoComplete="given-name" />
-        <TextField {...text('lastName')} label={t('auth.lastName')} autoComplete="family-name" />
-      </div>
-      <TextField
-        {...text('email')}
-        label={t('auth.email')}
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-      />
-      <PasswordField
-        {...text('password')}
-        label={t('auth.password')}
-        hint={t('auth.passwordHint')}
-        autoComplete="new-password"
-      />
-      <Checkbox
-        {...form.field('terms')}
-        error={errorText(t, form.field('terms').error)}
-        label={t('auth.terms')}
-        checked={form.values.terms === true}
-        onChange={(event) => {
-          form.set('terms', event.target.checked);
-        }}
-      />
-      {notice}
-      <Button type="submit" variant="primary" size="lg" block>
-        {t('auth.submitRegister')}
-      </Button>
-    </form>
-  );
-}
-
-function errorText(t: (key: string) => string, key: string | undefined): string | undefined {
-  return key === undefined ? undefined : t(key);
 }

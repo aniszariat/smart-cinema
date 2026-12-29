@@ -8,8 +8,13 @@ import {
   CinemasPage,
   FilmPage,
   FilmsPage,
+  ForgotPage,
   HomePage,
+  RegisterPage,
+  ResetPage,
   SeatsPage,
+  SignInPage,
+  VerifyPage,
 } from './pages';
 import { RedirectToLanguage } from './RedirectToLanguage';
 
@@ -27,6 +32,11 @@ export const routes: RouteObject[] = [
       { path: 'cinemas/:slug', element: <CinemaPage /> },
       { path: 'showtimes/:id/seats', element: <SeatsPage /> },
       { path: 'checkout/:checkoutId', element: <CheckoutPage /> },
+      { path: 'auth/signin', element: <SignInPage /> },
+      { path: 'auth/register', element: <RegisterPage /> },
+      { path: 'auth/forgot', element: <ForgotPage /> },
+      { path: 'auth/reset', element: <ResetPage /> },
+      { path: 'auth/verify', element: <VerifyPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

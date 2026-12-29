@@ -5,7 +5,10 @@
   "nav": {
     "main": "Main",
     "films": "Films",
-    "cinemas": "Cinemas"
+    "cinemas": "Cinemas",
+    "tickets": "My tickets",
+    "watchlist": "Watchlist",
+    "account": "Account"
   },
   "header": {
     "skip": "Skip to content",
@@ -284,13 +287,69 @@
     "terms": "I accept the terms of use",
     "submitRegister": "Create account and continue",
     "keep": "Your seats are held. {{time}} left.",
-    "later": "Accounts open in the next version of this demo: signing in and paying aren’t available yet.",
     "error": {
       "required": "Fill in this field.",
       "email": "Enter an email address like name@example.com.",
       "password": "Use 8 to 128 characters.",
       "name": "Use at most 60 characters.",
-      "terms": "Accept the terms to create an account."
+      "terms": "Accept the terms to create an account.",
+      "credentials": "Email or password is incorrect. Check them and try again, or reset your password.",
+      "taken": "This email already has an account. Sign in instead, or reset your password if you forgot it.",
+      "generic": "Something went wrong. Try again in a moment."
+    },
+    "page": {
+      "signInLead": "Welcome back. Sign in to see your tickets and book faster.",
+      "registerTitle": "Create your account",
+      "registerLead": "Keep your tickets in one place and get films picked for you.",
+      "toRegister": "New to Smart Cinema?",
+      "toRegisterLink": "Create an account",
+      "toSignIn": "Already have an account?",
+      "toSignInLink": "Sign in"
+    },
+    "gate": {
+      "tickets": "Sign in to see your tickets.",
+      "account": "Sign in to manage your account.",
+      "watchlist": "Sign in to see your watchlist.",
+      "watch": "Sign in to keep a watchlist."
+    },
+    "welcome": "Account created. We sent a confirmation link to {{email}}.",
+    "signedIn": "Signed in as {{email}}",
+    "signedInHold": "You're signed in. Your seats are still held.",
+    "recover": {
+      "title": "Reset your password",
+      "lead": "Enter your account’s email. We’ll send you a link to choose a new password.",
+      "send": "Send reset link",
+      "sentTitle": "Check your email",
+      "sentBody": "If an account exists for {{email}}, we sent it a link to choose a new password. The link works for 60 minutes.",
+      "sentHint": "Nothing after a few minutes? Check your spam folder, or send the link again.",
+      "sendAgain": "Send the link again",
+      "sentAgain": "We sent the link again."
+    },
+    "backToSignIn": "Back to sign in",
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "save": "Save new password",
+      "done": "Password changed",
+      "doneBody": "Sign in with your new password. To keep your account safe, we signed you out on all your devices.",
+      "expiredBody": "Reset links work for 60 minutes and only once. Ask for a new one."
+    },
+    "linkExpired": "This link has expired",
+    "newLink": "Send a new link",
+    "linkSent": "We sent a new link to {{email}}.",
+    "findFilm": "Find a film",
+    "verify": {
+      "done": "Email confirmed",
+      "doneBody": "Thanks, {{email}} is confirmed. You can book as often as you like.",
+      "expiredBody": "Confirmation links work for 24 hours. We can send you a new one.",
+      "signIn": "Sign in to get a new link",
+      "checking": "Confirming your email…",
+      "doneBodyGuest": "Thanks, your email is confirmed. You can book as often as you like."
+    },
+    "banner": {
+      "title": "Confirm your email",
+      "body": "We sent a link to {{email}}. Your first booking doesn’t need it; later bookings do.",
+      "resend": "Resend link"
     }
   },
   "assistant": {
@@ -319,5 +378,10 @@
     "bot": "Assistant",
     "left_one": "{{count}} message left today",
     "left_other": "{{count}} messages left today"
+  },
+  "account": {
+    "menu": "Account menu, {{name}}",
+    "signOut": "Sign out",
+    "signedOut": "You’re signed out."
   }
 }

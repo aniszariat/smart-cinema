@@ -8,7 +8,10 @@ import { Icon } from '../components/Icon';
 import { IconButton } from '../components/IconButton';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Sheet } from '../components/Sheet';
+import { useAuth } from '../features/auth/authContext';
 import { useAuthSheet } from '../features/auth/authSheetContext';
+import { ACCOUNT_LINKS, useSignOut } from './account';
+import { AccountIdentity } from './AccountMenu';
 import { LANGUAGES, languageName, useLocale, useSwitchLanguage } from './language';
 import { useTheme } from './preferences';
 
@@ -19,10 +22,14 @@ export function MobileMenu({ className }: { className?: string }) {
   const switchLanguage = useSwitchLanguage();
   const [theme, setTheme] = useTheme();
   const [open, setOpen] = useState(false);
-  const auth = useAuthSheet();
+  const sheet = useAuthSheet();
+  const { status, user } = useAuth();
+  const signOut = useSignOut();
   const close = () => {
     setOpen(false);
   };
+  const linkClass =
+    'flex min-h-13 items-center justify-between rounded-control px-3 text-lg leading-none font-medium text-text no-underline hover:bg-hover';
 
   return (
     <>
@@ -38,17 +45,30 @@ export function MobileMenu({ className }: { className?: string }) {
       <Sheet open={open} onOpenChange={setOpen} title={t('header.menu')}>
         <nav aria-label={t('nav.main')} className="grid gap-1">
           {(['films', 'cinemas'] as const).map((page) => (
-            <Link
-              key={page}
-              to={`/${lang}/${page}`}
-              onClick={close}
-              className="flex min-h-13 items-center justify-between rounded-control px-3 text-lg leading-none font-medium text-text no-underline hover:bg-hover"
-            >
+            <Link key={page} to={`/${lang}/${page}`} onClick={close} className={linkClass}>
               {t(`nav.${page}`)}
               <Icon name="chevron-end" />
             </Link>
           ))}
         </nav>
+        {user && (
+          <div className="grid gap-1 border-t border-border pt-3">
+            <AccountIdentity user={user} />
+            <nav aria-label={t('nav.account')} className="grid gap-1">
+              {ACCOUNT_LINKS.map((link) => (
+                <Link
+                  key={link.page}
+                  to={`/${lang}/${link.page}`}
+                  onClick={close}
+                  className={linkClass}
+                >
+                  {t(link.label)}
+                  <Icon name="chevron-end" />
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
         <div className="grid gap-2 border-t border-border pt-4">
           <span className="text-small font-medium">{t('header.language')}</span>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t('header.language')}>
@@ -78,19 +98,35 @@ export function MobileMenu({ className }: { className?: string }) {
             ]}
           />
         </div>
-        <div className="border-t border-border pt-4">
-          <Button
-            variant="primary"
-            block
-            aria-haspopup="dialog"
-            onClick={() => {
-              close();
-              auth.open('signIn');
-            }}
-          >
-            {t('header.signIn')}
-          </Button>
-        </div>
+        {status === 'signedOut' && (
+          <div className="border-t border-border pt-4">
+            <Button
+              variant="primary"
+              block
+              aria-haspopup="dialog"
+              onClick={() => {
+                close();
+                sheet.open('signIn');
+              }}
+            >
+              {t('header.signIn')}
+            </Button>
+          </div>
+        )}
+        {user && (
+          <div className="border-t border-border pt-4">
+            <Button
+              block
+              onClick={() => {
+                close();
+                signOut();
+              }}
+            >
+              <Icon name="logout" />
+              {t('account.signOut')}
+            </Button>
+          </div>
+        )}
       </Sheet>
     </>
   );

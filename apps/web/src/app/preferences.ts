@@ -1,9 +1,9 @@
-import { isLocale, type Locale } from '@smart-cinema/shared';
+import { isLocale, type Locale, type Theme } from '@smart-cinema/shared';
 import { useSyncExternalStore } from 'react';
 
 /**
  * The visitor's own choices, kept in this browser: theme, language and cinema (docs/02 §8.2). Signed-in
- * customers also get them saved in their profile (phase F2). `public/boot.js` reads the same keys
+ * customers also get theme and language saved in their profile (see AuthProvider). `public/boot.js` reads the same keys
  * before the app starts, so the first paint already has the right theme.
  */
 export const THEME_KEY = 'sc-theme';
@@ -11,7 +11,7 @@ export const LANGUAGE_KEY = 'sc-lang';
 /** The cinema the visitor last picked (docs/01 C-04): the film page and the home page start there. */
 export const CINEMA_KEY = 'sc-cinema';
 
-export type Theme = 'dark' | 'light';
+export type { Theme };
 
 function read(key: string): string | null {
   try {
@@ -44,7 +44,8 @@ export function setTheme(theme: Theme): void {
   for (const listener of themeListeners) listener();
 }
 
-function subscribeTheme(listener: () => void): () => void {
+/** Called after every theme change, from any toggle. */
+export function subscribeTheme(listener: () => void): () => void {
   themeListeners.add(listener);
   return () => themeListeners.delete(listener);
 }

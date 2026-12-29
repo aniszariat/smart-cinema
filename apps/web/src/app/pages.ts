@@ -19,6 +19,12 @@ export const SeatsPage = lazy(() =>
 export const CheckoutPage = lazy(() =>
   import('../features/checkout/CheckoutPage').then((module) => ({ default: module.CheckoutPage })),
 );
+const auth = () => import('../features/auth/AuthPages');
+export const SignInPage = lazy(() => auth().then((m) => ({ default: m.SignInPage })));
+export const RegisterPage = lazy(() => auth().then((m) => ({ default: m.RegisterPage })));
+export const ForgotPage = lazy(() => auth().then((m) => ({ default: m.ForgotPage })));
+export const ResetPage = lazy(() => auth().then((m) => ({ default: m.ResetPage })));
+export const VerifyPage = lazy(() => auth().then((m) => ({ default: m.VerifyPage })));
 export const CinemaPage = lazy(() =>
   import('../features/browse/CinemaPage').then((m) => ({ default: m.CinemaPage })),
 );

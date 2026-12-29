@@ -40,6 +40,12 @@ const PATHS = {
   lock: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8.5a3 3 0 0 1 6 0V11"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.4-5 8-5s6.5 1.5 8 5"/>',
   calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  bookmark: '<path d="M6 3.5h12V21l-6-4.5L6 21z"/>',
+  logout: '<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="M9 8l-4 4 4 4M5 12h10"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  'x-circle': '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  message: '<path d="M4 5h16v11H9l-5 4z"/>',
 } as const;
 
 /** Filled shapes: the play triangle is never mirrored (docs/06 §7). */
@@ -55,6 +61,7 @@ const MIRRORED = new Set<IconName>([
   'arrow-start',
   'send',
   'external',
+  'logout',
 ]);
 
 export type IconName = keyof typeof PATHS | keyof typeof FILLED;

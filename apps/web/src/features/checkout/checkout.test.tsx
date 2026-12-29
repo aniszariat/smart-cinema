@@ -167,9 +167,12 @@ describe('sign-in sheet', () => {
       target: { value: 'popcorn-night' },
     });
     fireEvent.click(within(sheet).getByLabelText('I accept the terms of use'));
-    fireEvent.click(submit);
-    // Accounts open in phase F2; until then a valid form says so.
-    expect(within(sheet).getByRole('status').textContent).toMatch(/^Accounts open in the next/);
     expect(within(sheet).queryByText('Fill in this field.')).toBeNull();
+    fireEvent.click(submit);
+    // A valid form opens the account and closes the sheet.
+    expect(
+      await screen.findByRole('button', { name: 'Account menu, Leila Ben Salah' }),
+    ).toBeDefined();
+    expect(screen.queryByRole('dialog', { name: 'Sign in to continue' })).toBeNull();
   });
 });

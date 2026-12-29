@@ -5,8 +5,10 @@ import { Link, NavLink } from 'react-router';
 import { cx } from '../components/cx';
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
+import { useAuth } from '../features/auth/authContext';
 import { useAuthSheet } from '../features/auth/authSheetContext';
 import { HoldChip } from '../features/booking/HoldChip';
+import { AccountMenu } from './AccountMenu';
 import { useLocale } from './language';
 import { LanguageMenu } from './LanguageMenu';
 import { MobileMenu } from './MobileMenu';
@@ -21,7 +23,8 @@ function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
 export function Header() {
   const { t } = useTranslation();
   const lang = useLocale();
-  const auth = useAuthSheet();
+  const sheet = useAuthSheet();
+  const { status, user } = useAuth();
   return (
     <>
       <a
@@ -59,16 +62,19 @@ export function Header() {
             <div className="hidden items-center gap-1.5 md:flex">
               <LanguageMenu />
               <ThemeToggle />
-              <Button
-                size="sm"
-                className="ms-1.5"
-                aria-haspopup="dialog"
-                onClick={() => {
-                  auth.open('signIn');
-                }}
-              >
-                {t('header.signIn')}
-              </Button>
+              {user && <AccountMenu user={user} />}
+              {status === 'signedOut' && (
+                <Button
+                  size="sm"
+                  className="ms-1.5"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    sheet.open('signIn');
+                  }}
+                >
+                  {t('header.signIn')}
+                </Button>
+              )}
             </div>
             <div className="md:hidden">
               <MobileMenu />

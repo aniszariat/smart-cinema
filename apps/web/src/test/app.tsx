@@ -1,6 +1,6 @@
 /**
- * Test helpers: the app's routes in a memory router, talking to the guest mock API through MSW in
- * Node, the same handlers the browser uses in development.
+ * Test helpers: the app's routes in a memory router, talking to the guest and customer mock API
+ * through MSW in Node, the same handlers the browser uses in development.
  */
 import '../i18n';
 
@@ -11,7 +11,9 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
 import { routes } from '../app/router';
+import { AuthProvider } from '../features/auth/AuthProvider';
 import { setRealtimeClientFactory } from '../lib/realtime';
+import { setAccessToken } from '../lib/session';
 import { handlersFor } from '../mocks/handlers';
 import { MockRealtimeHub } from '../mocks/realtime/hub';
 import { MockRealtimeClient } from '../mocks/realtime/MockRealtimeClient';
@@ -39,20 +41,24 @@ window.matchMedia = (query: string) => {
 };
 
 /**
- * Starts the guest mock API for the tests of one file, with its real-time events. No simulated
- * visitors unless asked.
+ * Starts the mock API for the tests of one file, with its real-time events. No simulated visitors
+ * unless asked. Each test starts signed out, with the demo customers as they were seeded.
  */
 export function startMockApi(options: MockServerOptions = {}) {
   const hub = new MockRealtimeHub();
   const mock = new MockServer({ visitors: false, hub, ...options });
   setRealtimeClientFactory(() => new MockRealtimeClient(hub));
-  const server = setupServer(...handlersFor(['guest'], mock, { assistantDelayMs: [0, 0] }));
+  const server = setupServer(
+    ...handlersFor(['guest', 'customer'], mock, { assistantDelayMs: [0, 0] }),
+  );
   beforeAll(() => {
     server.listen({ onUnhandledFrame: 'error' });
   });
-  afterEach(() => {
+  afterEach(async () => {
     server.resetHandlers();
+    setAccessToken(null);
     localStorage.clear();
+    await mock.resetCustomers();
   });
   afterAll(() => {
     server.close();
@@ -66,8 +72,10 @@ export function renderApp(path: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </QueryClientProvider>,
   );
-  return { router, ...view };
+  return { router, queryClient, ...view };
 }

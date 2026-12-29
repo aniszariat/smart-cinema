@@ -17,7 +17,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
 | D2. Customer screen design | ✅ Done | 11 / 11 |
-| F2. Customer workflow (frontend) | 🔄 In Progress | 1 / 11 |
+| F2. Customer workflow (frontend) | 🔄 In Progress | 2 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
 | B1. Database design (backend) | ⬜ Pending | 0 / 8 |
@@ -103,7 +103,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | ID | Task | Status | Last Updated | Notes |
 |---|---|---|---|---|
 | F2-01 | Contract + mocks: auth, claim/pay, bookings, profile, engagement, recommendations, assistant | ✅ Done | 2026-12-29 | Contract in `packages/shared` (auth, account, engagement, bookings, claim and pay, similar films, booking cards). Mock customer area with saved accounts, bookings, ratings, watchlist and feedback; demo customers Yasmine and Karim in `packages/demo-data`; dev controls for payment problems and sessions. 60 mock tests pass |
-| F2-02 | Authentication UI: auth context, silent refresh, forms, verify/reset pages | ⬜ Pending | — | |
+| F2-02 | Authentication UI: auth context, silent refresh, forms, verify/reset pages | ✅ Done | 2026-12-29 | Token in memory with a silent refresh on load; the API client refreshes once and repeats the request on `UNAUTHENTICATED`. The sign-in sheet really signs in and registers, with forgot password inside it. Pages for sign in, register, forgot, reset and verify, a sign-in gate for account pages, the "confirm your email" banner, and the account menu in the header and phone menu. Theme and language changes are saved to the profile. 13 auth tests, 6 API client tests; 168 unit and 13 Playwright tests pass |
 | F2-03 | Checkout: claim, simulated payment, idempotency key, error handling | ⬜ Pending | — | |
 | F2-04 | Confirmation page: e-ticket QR, genres prompt, add to calendar | ⬜ Pending | — | |
 | F2-05 | My tickets, ticket page, cancellation (3-hour rule) | ⬜ Pending | — | |
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | F2-02 sign-in and account access: in-memory session with silent refresh, one refresh-and-retry in the API client, real sign-in and register in the sheet with forgot password inside it, account pages (sign in, register, forgot, reset, verify), sign-in gate, email banner, account menu, D2 icons, theme and language saved to the profile. The F1 "accounts open in the next phase" notice is gone. Doc 02 v1.10 adds the account routes and the refresh rule | F2 step | `apps/web/src/{lib/{api,session}.ts, features/auth/**, app/{App,Header,MobileMenu,AccountMenu}.tsx, app/{account,language,pages,preferences}.ts, app/router.tsx, components/{Icon,Menu}.tsx, i18n/locales/*.json, test/app.tsx}`, `docs/02-architecture.md` |
 | 2026-12-29 | F2-01 mocks: the mock API answers the customer area (sessions with refresh and CSRF header, email links, account, claim and payment in the order of doc 04 §9, bookings, cancellation, calendar file, ratings, watchlist, feedback, personal recommendations, similar films, the signed-in assistant). Customers are saved in `localStorage`; demo customers live in `packages/demo-data`; new dev controls `scMock.nextPayment`, `expireSession`, `resetCustomers`, `outbox`. A slow seat-map test gets a longer timeout. Doc 02 §8.3 and the README describe the saved customers, demo accounts and controls | F2 step | `apps/web/src/mocks/**`, `packages/demo-data/src/{customers.ts, index.ts, demo-data.test.ts}`, `apps/web/src/features/booking/seats.test.tsx`, `docs/02-architecture.md`, `README.md` |
 | 2026-12-29 | F2-01 contract: auth, account, engagement, bookings, claim and pay, similar films, assistant booking cards, error codes `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED` (doc 02 v1.9) | F2 step | `packages/shared/src/**`, `docs/02-architecture.md` |
 | 2026-12-29 | D2 approved (D2-11). Its proposals are recorded: link lifetimes, `EMAIL_TAKEN` and `ACCOUNT_HAS_UPCOMING_BOOKINGS` (doc 02 v1.8), account deletion rule (doc 01 v1.2), "You might also like" for guests and the assistant restarting on sign-in and sign-out (doc 05 v1.2), the account menu, sign-in sheet, payment errors, My tickets and Watchlist screens (doc 06 v1.5) | The user approved D2 | `docs/01..06`, `design/README.md`, `PROJECT_STATUS.md` |
