@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 design stage and phase 0 are done. Phase F1 (guest workflow) is in progress on `develop_frontend_v1`: its contract and mock API (F1-01), the design system (F1-02), languages with the header and footer (F1-03), the browsing pages (F1-04), the seat map (F1-05), the checkout entry with the sign-in sheet (F1-06), the assistant panel (F1-07) and the Playwright journeys (F1-08) are done. Next: the F1 review (F1-09). `main` holds the docs and approved designs; `develop_frontend_v1` is not merged into it and there is no remote yet.
+**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. F1 was built on `develop_frontend_v1` against the mock API: contract and mocks, design system, languages, browsing pages, seat map with live holds, checkout entry with the sign-in sheet, assistant panel and Playwright journeys. Next: D2, the customer screen design (prototype for approval). `main` holds the docs and approved designs; `develop_frontend_v1` is not merged into it and there is no remote yet.
 
 ## Phase overview
 
@@ -15,7 +15,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | PL. Planning | ✅ Done | 5 / 5 |
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
-| F1. Guest workflow (frontend) | 🔄 In Progress | 8 / 9 |
+| F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
 | D2. Customer screen design | ⬜ Pending | 0 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
@@ -80,7 +80,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | F1-06 | Checkout entry: summary + sign-in/register sheet (UI) | ✅ Done | 2026-12-29 | `/:lang/checkout/:checkoutId`: summary with the server's prices, seats grouped by type, total, countdown; "Change seats"; empty state without a hold; an old link goes to the current checkout; the hold is released when the page closes. The sign-in / register sheet opens on arrival and from the header (the menu on phones), shows the time left, and checks each field on blur and all on submit with the rules in `packages/shared/src/api/auth.ts`. **Until F2:** a valid form shows "Accounts open in the next version of this demo" (key `auth.later`, removed in F2). 7 page tests and 3 contract tests; checked in fr, ar (375 px and 1100 px), dark and light |
 | F1-07 | AI assistant panel (guest) | ✅ Done | 2026-12-29 | Chat button in the bottom corner (left in Arabic), hidden when the assistant is off, above the seat map's bar on computers and hidden there on phones; side panel on computers, full screen on phones; greeting, three idea chips and a follow-up chip, typing dots, showtime / seat / film cards, messages left, daily-limit message with the box turned off, a friendly error; the conversation kept in session storage; "Select these seats" hands the seat ids to the seat map, which holds them on arrival (`pickSeats`, shared with "Best available"). 6 page and 4 unit tests; checked in fr, en, ar (375 px), assistant off |
 | F1-08 | Playwright tests: browse FR/AR, holds, expiry, lost race | ✅ Done | 2026-12-29 | `e2e/guest.spec.ts`: French browse → hold 2 seats → header reminder → checkout with the sign-in sheet; Arabic on a 360 px phone (right to left, map left to right, no overflow); expiry with an 8-second mock hold; the 1:00 warning with a 63-second hold; the lost race. Simulated visitors off. 9/9 with the smoke tests, twice in a row (Edge) |
-| F1-09 | Phase F1 "done when" checks verified | ⬜ Pending | — | |
+| F1-09 | Phase F1 "done when" checks verified | ✅ Done | 2026-12-29 | The guest journey (home → films → film → cinemas → cinema → seat map → hold → checkout with the sign-in sheet) fits a 360 px screen in fr (dark), ar (light, right to left), en (light) and de (dark): a Playwright journey per language checks for no sideways scroll on each page. Also checked by hand in the browser at 360–375 px (ar, de light) and 1280 px. `npm run lint` (translation check: 234 keys in 4 languages), `npm run typecheck`, `npm run format:check`, `npm test` (demo-data 29, shared 41, web 129) and `npm run test:e2e` (13/13, Edge) pass; `npm run build` passes |
 
 ### D2. Customer screen design
 
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | F1-09: phase F1 verified; a 360 px journey per language and theme added to the Playwright tests; phase F1 marked done | F1's "done when" | `apps/web/e2e/guest.spec.ts`, `PROJECT_STATUS.md` |
 | 2026-12-29 | F1-08: Playwright journeys for the guest workflow; the e2e TypeScript setup knows browser types for code run in the page | Done-when of F1 needs them | `apps/web/e2e/guest.spec.ts`, `apps/web/tsconfig.node.json` |
 | 2026-12-29 | F1-07: the assistant button and panel with cards, chips and the daily limit; seats chosen in the assistant are held by the seat map on arrival; the seat map's bar height is shared as `--bottom-bar` (toasts and the assistant button sit above it); an `ActionChip` for one-off suggestions; doc 05 v1.1, doc 02 v1.7 (`sc-assistant` in session storage) | The guest can ask the assistant and act on its cards | `apps/web/src/features/assistant/**`, `apps/web/src/features/booking/{SeatsPage.tsx,useSeatHold.ts,handoff.ts}`, `apps/web/src/components/{bottomBar.ts,Chip.tsx,Toast.tsx}`, `apps/web/src/app/LanguageLayout.tsx`, `apps/web/src/styles/index.css`, `apps/web/src/i18n/locales/*.json`, `docs/05-smart-features.md`, `docs/02-architecture.md` |
 | 2026-12-29 | F1-06: the checkout page and the sign-in / register sheet (one sheet for the app, opened by the checkout, the header and the phone menu); the account form rules in the shared contract; the `Sheet` component can send focus elsewhere on closing; doc 01 v1.1 (terms of use on the register form), doc 02 v1.6 (password 8–128 characters, email spelling, where the rules live), doc 06 v1.4 (sign-in at checkout) | The guest reaches checkout and is asked to sign in, with the seats kept | `apps/web/src/features/checkout/**`, `apps/web/src/features/auth/**`, `apps/web/src/app/{Header,MobileMenu,LanguageLayout,pages,router}.tsx`, `apps/web/src/components/Sheet.tsx`, `apps/web/src/i18n/locales/*.json`, `packages/shared/src/api/{auth,index,api.test}.ts`, `docs/01-product-requirements.md`, `docs/02-architecture.md`, `docs/06-design-system.md` |
@@ -238,6 +239,30 @@ Newest first.
 | 2026-12-25 | Wrote the planning documents and project rules | Planning rounds finished; requirements, architecture and design agreed | `docs/01`–`docs/07`, `CLAUDE.md` |
 
 ## 3. Session summaries
+
+### Session 5 (2026-12-28 to 2026-12-29)
+
+- **Work completed:**
+  - built phase F1 (guest workflow frontend) on `develop_frontend_v1` with a commit per step (F1-01 to F1-08), then verified its "done when" checks (F1-09)
+  - the guest can browse films and cinemas, pick a showtime, hold seats with a live 8-minute countdown, reach the checkout and its sign-in sheet, and ask the assistant, in 4 languages, dark and light, from 360 px up
+- **Key decisions:**
+  - the home page's featured film is the newest film now showing; the trailer is a link to an outside site
+  - cities and `films.year` added to the data model (doc 03); the language travels in the `Accept-Language` header; error `details` list the wrong fields (doc 02)
+  - `normalizeForSearch` and the Africa/Tunis date helpers moved to `packages/shared` so the API uses the same ones
+  - the film page shows the original title and the producers
+  - reloading or leaving the seat map or the checkout releases the hold (doc 04 §6)
+  - the account form rules are in `packages/shared/src/api/auth.ts` (password 8–128 characters); registering asks to accept the terms of use (doc 01 A-01)
+  - the assistant offers a follow-up chip after showtimes; "Select these seats" hands the seat ids to the seat map, which holds them on arrival; the conversation stays in the tab (`sc-assistant`, doc 05 v1.1)
+  - pages load on demand (code splitting); the generated film posters use system fonts
+- **Open issues:**
+  - submitting the sign-in sheet shows "Accounts open in the next version" (`auth.later`) until F2 builds sign-in
+  - the main script is 735 kB (230 kB compressed), almost all of it React, the router, TanStack Query, Radix and i18next, because the hold reminder, sign-in sheet and assistant are on every page; Vite warns above 500 kB. Revisit at release (R)
+  - the user's own `.gitignore` change is left uncommitted
+  - Playwright's Chromium isn't downloaded; the end-to-end tests run in Edge (`PLAYWRIGHT_CHANNEL=msedge`)
+  - `develop_frontend_v1` isn't merged into `main` and the repository has no remote
+  - the defaults marked `*` in doc 01 still haven't been reviewed by the user
+  - resolved from session 4: the language header, error `details` and cities were settled with the F1 contract
+- **Next steps:** D2, the customer screen design: a clickable prototype of sign-in and registration, payment and its errors, the confirmation and e-ticket, my tickets and cancellation, the account page, ratings and watchlist, recommendations and the signed-in assistant, for the user's approval before F2.
 
 ### Session 4 (2026-12-27)
 

@@ -133,3 +133,59 @@ test.describe('in English', () => {
     await expect(page.locator('[data-seat][aria-pressed="true"]')).toHaveCount(0);
   });
 });
+
+test.describe('on a 360 px phone', () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  const languages = [
+    { lang: 'fr', theme: 'dark', next: 'Continuer' },
+    { lang: 'ar', theme: 'light', next: 'متابعة' },
+    { lang: 'en', theme: 'light', next: 'Continue' },
+    { lang: 'de', theme: 'dark', next: 'Weiter' },
+  ] as const;
+
+  for (const { lang, theme, next } of languages) {
+    test(`the guest journey fits the screen in ${lang} (${theme})`, async ({ page }) => {
+      await mockSettings(page, {});
+      await page.addInitScript((value) => {
+        localStorage.setItem('sc-theme', value);
+      }, theme);
+      const expectNoOverflow = async (where: string) => {
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, where).toBeLessThanOrEqual(0);
+      };
+      const visit = async (path: string) => {
+        await page.goto(path);
+        await expect(page.locator('main h1')).toBeVisible();
+        await expectNoOverflow(path);
+      };
+
+      await visit(`/${lang}`);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await visit(`/${lang}/films`);
+      await visit(
+        (await page.locator('main a[href*="/films/"]').first().getAttribute('href')) ?? '',
+      );
+      await visit(`/${lang}/cinemas`);
+      await visit(
+        (await page.locator('main a[href*="/cinemas/"]').first().getAttribute('href')) ?? '',
+      );
+
+      // The cinema page opens on the first day with shows on sale; the last one starts latest.
+      await page.locator('main a[href*="/showtimes/"]').last().click();
+      await expect(page.locator('[data-seat]').first()).toBeVisible();
+      await freeSeats(page).nth(0).click();
+      await expect(page.locator('[data-seat][aria-pressed="true"]')).toHaveCount(1);
+      await expectNoOverflow('seat map');
+
+      await page.getByRole('button', { name: next }).click();
+      await expect(page).toHaveURL(/\/checkout\/[^/]+$/);
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('main h1')).toBeVisible();
+      await expectNoOverflow('checkout');
+    });
+  }
+});
