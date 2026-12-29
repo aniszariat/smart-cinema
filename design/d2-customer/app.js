@@ -31,7 +31,7 @@
   const S = {
     lang: store.get('lang', 'fr'), theme: store.get('theme', 'dark'), device: store.get('device', window.innerWidth < 700 ? 'phone' : 'desktop'),
     signedIn: false, email: '', me: null, visitor: 'guest', prevHash: 'home', authFail: null, forgotSent: null, resetDone: false,
-    paying: false, payNext: null, payErr: null, payDev: false, gpick: [], gDone: null, tkTab: 'up', rtStars: 0, fb: null,
+    paying: false, payNext: null, payErr: null, payDev: false, gpick: [], gDone: null, tkTab: 'up', rtStars: 0, fb: null, acG: null, pwFail: false, pendingWatch: null,
     cinemaPref: store.get('cinema', ''),
     hold: null, lostArmed: false, autoAuth: null, authTab: 'in',
     filters: freshFilters(),
@@ -309,9 +309,11 @@
   function cinemaOptions(sel, allLabel, city) {
     return `<option value="">${allLabel}</option>` + D.cinemas.map((c, i) => (city && c.city !== city ? '' : `<option value="${i}"${String(sel) === String(i) ? ' selected' : ''}>${esc(c.name)}</option>`)).join('');
   }
+  const wlTag = f => (S.me && S.me.watch.includes(f.slug) ? `<span class="wl-tag">${ic('bookmark', 'fill')}<span>${t('wl.badge')}</span></span>` : '');
+  const why = text => `<span class="reason">${ic('spark')}<span>${esc(text)}</span></span>`;
   function filmCard(f, extra = '', inRow = false) {
     const info = inRow ? '' : `<span class="fc-meta">${genresText(f, 1)} · ${dur(f.rt)}</span><span class="fc-row">${ageBadge(f)}${stars(f)}</span>`;
-    return `<a class="fcard" href="#film-${f.slug}">${poster(f)}<span class="fc-title">${esc(f.title)}</span>${info}${extra}</a>`;
+    return `<a class="fcard" href="#film-${f.slug}">${poster(f)}<span class="fc-title">${esc(f.title)}</span>${wlTag(f)}${info}${extra}</a>`;
   }
   function dayChips(sel, scope, has) {
     return DAYS.map(d => `<button type="button" class="dchip${has(d) ? '' : ' none'}" data-act="day" data-scope="${scope}" data-day="${d}" aria-pressed="${d === sel}"><span class="dw">${dayShort(d)}</span><span class="dd">${dfmt(d, { day: 'numeric', month: 'short' })}</span></button>`).join('');
@@ -427,6 +429,43 @@
   }
   const menuAccount = () => `<div class="mgroup">${idBlock()}<nav class="mnav" aria-label="${t('nav.account')}">${ACCT_LINKS.map(([h, , k]) => `<a href="#${h}" data-act="menu-go">${t(k)}${ic('chev-end')}</a>`).join('')}</nav></div>`;
 
+  /* ---------- Recommendations (docs/05 Part A: the same signals and reasons, with simplified numbers) ---------- */
+  const isCandidate = f => f.status === 'now' || (f.status === 'soon' && f.soon <= 30);
+  const jacc = (a, b) => { const B = new Set(b), inter = a.filter(x => B.has(x)).length; return inter / new Set([...a, ...b]).size; };
+  const popOf = f => { const i = NOW_FILMS.indexOf(f); return i < 0 ? 0 : 1 - i / NOW_FILMS.length; };
+  const simParts = (a, b) => ({ dir: a.dir.some(d => b.dir.includes(d)) ? 3 : 0, rest: Math.min(3, a.cast.filter(c => b.cast.includes(c)).length) + jacc(a.g, b.g) * 4 });
+  const watchedFilms = me => [...new Set(me.bookings.filter(b => b.status === 'confirmed' && !bkUpcoming(b)).map(b => D.films[b.fi]))];
+  const gname = g => { const n = D.genres[g][S.lang]; return S.lang === 'en' || S.lang === 'fr' ? n.toLocaleLowerCase(LOC[S.lang]) : n; };
+  // Each signal adds to the score and offers a reason; the strongest reason is shown (A3, A4).
+  function recommend(me) {
+    const seen = watchedFilms(me), booked = new Set(me.bookings.filter(bkUpcoming).map(b => b.fi));
+    const liked = seen.filter(f => !me.ratings[f.slug] || me.ratings[f.slug].stars >= 3);
+    const scored = D.films.filter(f => isCandidate(f) && !seen.includes(f) && !booked.has(f.i)).map(f => {
+      const sig = [];
+      if (me.watch.includes(f.slug)) sig.push([5, t('rc.wl')]);
+      let best = null;
+      const stars = l => (me.ratings[l.slug] ? me.ratings[l.slug].stars : 3.5); // ties go to the film rated higher
+      liked.forEach(l => { const q = simParts(f, l), v = q.dir + q.rest; if (v > 0 && (!best || v > best.v || (v === best.v && stars(l) > stars(best.l)))) best = { v, q, l }; });
+      if (best) {
+        const r = me.ratings[best.l.slug];
+        sig.push([best.v, best.q.dir >= best.q.rest ? t('rc.dir', { director: best.l.dir.find(d => f.dir.includes(d)), film: best.l.title })
+          : r && r.stars >= 4 ? t('rc.rated', { film: best.l.title, n: r.stars }) : t('rc.watched', { film: best.l.title })]);
+      }
+      const fav = f.g.filter(g => me.genres.includes(g));
+      if (fav.length) sig.push([2 * fav.length, t('rc.genre', { genre: gname(fav[0]) })]);
+      if (popOf(f) > 0) sig.push([popOf(f) * 1.5, t('home.reason', { cinema: D.cinemas[TOP_CINEMA[f.i]].name })]);
+      sig.push([clamp((f.rating - 3) / 2, 0, 1), t('rc.qual')]);
+      sig.sort((a, b) => b[0] - a[0]);
+      return { f, score: sig.reduce((n, x) => n + x[0], 0), why: sig[0][1] };
+    }).sort((a, b) => b.score - a.score);
+    const perGenre = {}, top = [];
+    for (const x of scored) { const g = x.f.g[0]; perGenre[g] = (perGenre[g] || 0) + 1; if (perGenre[g] <= 3) top.push(x); if (top.length === 10) break; }
+    return top;
+  }
+  // Film page: film-to-film similarity only (director, cast, genres), for every visitor (A6).
+  const similarTo = f => D.films.filter(x => x !== f && isCandidate(x)).map(x => { const q = simParts(x, f); return { f: x, v: q.dir + q.rest }; })
+    .filter(x => x.v > 0).sort((a, b) => b.v - a.v || b.f.rating - a.f.rating).slice(0, 8);
+
   /* ---------- Header and footer ---------- */
   function holdChip(r) {
     const h = S.hold;
@@ -487,7 +526,7 @@
 </form></div>
 <section class="sec wrap" aria-labelledby="now-t"><div class="sec-h"><h2 class="h2" id="now-t">${t('home.now')}</h2><a class="seeall" href="#films">${t('home.seeAll')}${ic('chev-end', 's16')}</a></div>
   <div class="grid">${now.map(x => filmCard(x)).join('')}</div></section>
-${rowSection('pop', t('home.popular'), NOW_FILMS.slice(0, 8).map(x => filmCard(x, reason(x), true)).join(''))}
+${S.me ? rowSection('rec', t('rc.title'), recommend(S.me).map(x => filmCard(x.f, why(x.why), true)).join('')) : rowSection('pop', t('home.popular'), NOW_FILMS.slice(0, 8).map(x => filmCard(x, reason(x), true)).join(''))}
 ${rowSection('soon', t('home.soon'), D.films.filter(x => x.status === 'soon').map(x => filmCard(x, `<span class="fc-meta">${t('home.from', { date: releaseDate(x) })}</span>`, true)).join(''))}`;
   }
 
@@ -593,6 +632,12 @@ ${groups || `<div class="empty"><span class="ico">${ic('clock')}</span><p>${t('f
   function pageFilm(r) {
     const f = r.f, tab = S.film.tab;
     const trailerBtn = cls => `<button type="button" class="btn onmedia ${cls}" data-act="trailer" data-film="${f.slug}">${icPlay()}${t('home.trailer')}</button>`;
+    const onList = !!(S.me && S.me.watch.includes(f.slug));
+    const wlBtn = cls => `<button type="button" class="btn onmedia wl-btn ${cls}" data-act="watch" data-film="${f.slug}" aria-pressed="${onList}">${ic('bookmark', onList ? 'fill' : '')}${t('nav.watchlist')}</button>`;
+    const canRate = !!S.me && watchedFilms(S.me).includes(f), mine = canRate ? S.me.ratings[f.slug] : undefined;
+    const rateBtn = !canRate ? '' : mine ? `<button type="button" class="btn onmedia sm rt-btn" data-act="rate" data-film="${f.slug}" aria-label="${esc(t('rt.editAria', { film: f.title, n: mine.stars }))}">${icStar}${t('rt.yours', { n: mine.stars })}</button>`
+      : `<button type="button" class="btn onmedia sm" data-act="rate" data-film="${f.slug}">${icStar}${t('fm.rate')}</button>`;
+    const sims = similarTo(f);
     return `<section class="fhero" style="--p1:${f.pal[0]};--p2:${f.pal[1]}">
   <div class="fhero-art" aria-hidden="true"><svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">${MOTIF[f.motif]}</svg></div>
   <div class="wrap fhero-in">
@@ -604,14 +649,16 @@ ${groups || `<div class="empty"><span class="ico">${ic('clock')}</span><p>${t('f
         <p class="meta">${genresText(f, 9)}</p>
         <p class="meta">${stars(f)}<span>${tp('ratingsN', f.votes, { n: fmtNum(f.votes) })}</span></p>
         <p class="people">${esc(t('film.by', { name: f.dir.join(listSep()) }))}</p>
-        <div class="fh-actions btn-row">${trailerBtn('')}</div>
+        ${onList || rateBtn ? `<p class="meta fh-mine">${onList ? wlTag(f) : ''}${rateBtn}</p>` : ''}
+        <div class="fh-actions btn-row">${trailerBtn('')}${wlBtn('')}</div>
       </div></div>
-    <div class="fh-actions-mob">${trailerBtn('block')}</div>
+    <div class="fh-actions-mob">${trailerBtn('block')}${wlBtn('block')}</div>
   </div></section>
 <div class="wrap">
   <div class="tabs" role="tablist" aria-label="${esc(f.title)}">${tabBtn('film', 'show', t('film.tabShow'), tab)}${tabBtn('film', 'about', t('film.tabAbout'), tab)}</div>
   <div role="tabpanel" id="tp" aria-labelledby="tab-${tab}">${tab === 'show' ? filmShowtimes(f) : filmAbout(f)}</div>
-</div>`;
+</div>
+${sims.length ? rowSection('also', t('rc.also'), sims.map(x => filmCard(x.f, why(t('rc.similar', { film: f.title })), true)).join('')) : ''}`;
   }
 
   /* ---------- Page: cinemas (list) ---------- */
@@ -989,6 +1036,46 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
   // After a sheet closes, put the focus back on the matching control in the re-rendered page.
   const refocus = (sel, fallback) => { const el = $(sel) || document.getElementById(fallback) || document.getElementById('main'); el.focus(); };
 
+  /* ---------- Pages: watchlist and account ---------- */
+  const nextShow = f => SHOWS.filter(x => x.fi === f.i && x.d * 1440 + x.t > nowMin()).sort((a, b) => a.d - b.d || a.t - b.t)[0];
+  function pageWatchlist() {
+    const list = S.me.watch.map(filmBySlug).filter(Boolean);
+    const row = f => {
+      const nx = f.status === 'now' ? nextShow(f) : null;
+      const st = nx ? t('wl.next', { when: `<span class="num">${dayLong(nx.d)} · ${hm(nx.t)}</span>`, cinema: esc(D.cinemas[nx.ci].name) }) : f.status === 'soon' ? t('wl.from', { date: releaseDate(f) }) : '';
+      return `<li><article class="tkrow card" aria-labelledby="wl-${f.slug}">${poster(f)}<div class="tr-main">
+  <h2 class="tr-t"><a href="#film-${f.slug}" id="wl-${f.slug}">${esc(f.title)}</a></h2><p class="small muted">${genresText(f)} · ${dur(f.rt)}</p>${st ? `<p class="small">${st}</p>` : ''}
+  <div class="tr-acts"><a class="btn secondary sm" href="#film-${f.slug}">${t('wl.see')}</a><button type="button" class="btn ghost sm" data-act="wl-rm" data-film="${f.slug}" aria-label="${esc(t('wl.removeAria', { film: f.title }))}">${ic('close', 's16')}${t('wl.remove')}</button></div></div></article></li>`;
+    };
+    return `<div class="wrap tkpage"><h1 class="h1">${t('nav.watchlist')}</h1><p class="muted wl-lead">${t('wl.lead')}</p>
+  ${list.length ? `<ul class="tklist">${list.map(row).join('')}</ul>` : `<div class="empty"><span class="ico">${ic('bookmark')}</span><h2 class="h3">${t('wl.empty')}</h2><p>${t('wl.emptyLead')}</p><a class="btn primary" href="#films">${t('wl.browse')}</a></div>`}</div>`;
+  }
+  // A-06: profile, language and theme, favourite genres, password, sign out, delete account.
+  function pageAccount() {
+    const me = S.me; if (!S.acG) S.acG = [...me.genres];
+    const upcoming = me.bookings.filter(bkUpcoming).length;
+    const sec = (id, title, body, cls = '') => `<section class="card setsec ${cls}" aria-labelledby="${id}"><h2 class="h3" id="${id}">${title}</h2>${body}</section>`;
+    const nameField = (id, label, val, ac) => `<div class="field"><label for="${id}">${label}</label><input class="inp" id="${id}" autocomplete="${ac}" data-v="req" value="${esc(val)}" aria-describedby="${id}-e">${errP(id)}</div>`;
+    return `<div class="wrap acct"><h1 class="h1">${t('nav.account')}</h1>${verifyBanner()}
+  ${sec('ac-p', t('ac.profile'), `<form class="form" data-form="profile" novalidate><div class="row2">${nameField('ac-first', t('auth.first'), me.first, 'given-name')}${nameField('ac-last', t('auth.last'), me.last, 'family-name')}</div>
+    <div class="field"><span class="flabel">${t('auth.email')}</span><p class="ro"><span>${esc(me.email)}</span><span class="badge ${me.verified ? 'ok' : 'warn'}">${t(me.verified ? 'ac.verified' : 'ac.unverified')}</span></p></div>
+    <div><button class="btn primary" type="submit">${t('ac.save')}</button></div></form>`)}
+  ${sec('ac-pr', t('ac.prefs'), `<div class="field"><label for="ac-lang">${t('ac.lang')}</label><select class="sel" id="ac-lang" aria-describedby="ac-lang-h">${Object.keys(LANGS).map(k => `<option value="${k}" lang="${k}"${S.lang === k ? ' selected' : ''}>${LANGS[k]}</option>`).join('')}</select><p class="hint" id="ac-lang-h">${t('ac.langHint')}</p></div>
+    <div class="field"><span class="flabel" id="ac-th">${t('ac.theme')}</span><div class="seg" role="group" aria-labelledby="ac-th" style="justify-self:start"><button type="button" data-act="set-theme" data-theme="dark" aria-pressed="${S.theme === 'dark'}">${t('theme.dark')}</button><button type="button" data-act="set-theme" data-theme="light" aria-pressed="${S.theme === 'light'}">${t('theme.light')}</button></div></div>`)}
+  ${sec('ac-g', t('ac.genres'), `<p class="muted">${t('ac.genresLead')}</p><div class="chips" role="group" aria-labelledby="ac-g">${Object.keys(D.genres).map(g => `<button type="button" class="chip" data-act="ac-genre" data-g="${g}" aria-pressed="${S.acG.includes(g)}">${D.genres[g][S.lang]}</button>`).join('')}</div><div><button type="button" class="btn secondary" data-act="ac-genres-save">${t('gp.save')}</button></div>`)}
+  ${sec('ac-pw', t('ac.pw'), `<form class="form" data-form="password" novalidate>${formAlert()}<input type="email" autocomplete="username" value="${esc(me.email)}" hidden readonly>${pwField('ac-pwc', t('ac.pwCur'), false)}${pwField('ac-pwn', t('auth.newPw'), true)}<div><button class="btn secondary" type="submit">${t('ac.pwBtn')}</button></div></form>`)}
+  ${sec('ac-so', t('acct.signOut'), `<p class="muted">${t('ac.soLead')}</p><div><button type="button" class="btn secondary" data-act="signout">${ic('logout')}${t('acct.signOut')}</button></div>`)}
+  ${sec('ac-del', t('ac.del'), `<p class="muted">${t('ac.delLead')}</p>${upcoming
+    ? `<div class="alert warn">${ic('alert')}<div class="ab"><p>${t('ac.delBlocked')}</p><div class="btn-row"><a class="btn secondary sm" href="#tickets">${t('conf.tickets')}</a></div></div></div>`
+    : `<div><button type="button" class="btn danger" data-act="delete">${ic('trash')}${t('ac.del')}</button></div>`}`)}
+</div>`;
+  }
+  // DELETE /me: confirmed with the password; the account is anonymized and bookings stay for reports.
+  function openDelete() {
+    openLayer({ kind: 'dialog', role: 'alertdialog', html: `<span class="ico warn" aria-hidden="true">${ic('trash')}</span><h2 class="h3" id="lay-title">${t('del.title')}</h2><p style="margin-top:8px">${t('del.body')}</p>
+  <form class="form" data-form="delete" novalidate style="margin-top:16px">${pwField('del-pw', t('auth.pw'), false)}<div class="dactions"><button type="button" class="btn secondary" data-act="close" data-autofocus>${t('del.keep')}</button><button type="submit" class="btn danger">${t('del.confirm')}</button></div></form>` });
+  }
+
   /* ---------- Page: confirmation (booking step 3) ---------- */
   function genresPrompt(b) {
     if (S.gDone === b.ref) return `<div class="alert ok gp-done" id="gp-done" tabindex="-1">${ic('check')}<span>${t('gp.saved', { genres: S.me.genres.map(g => D.genres[g][S.lang]).join(listSep()) })}</span></div>`;
@@ -1048,6 +1135,7 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
   // note: why the sheet opened outside checkout, for example "Sign in to keep a watchlist".
   function openAuth(tab, note) {
     S.authTab = tab || 'in';
+    if (note !== 'auth.gateWatch') S.pendingWatch = null;
     openLayer({ kind: 'sheet', html: sheetShell(t('auth.title'), `${note ? `<p class="keep">${ic('info')}<span>${t(note)}</span></p>` : keepLine()}
   <div class="seg" role="tablist" aria-label="${t('auth.title')}" style="justify-self:start">${['in', 'up'].map(k => `<button type="button" role="tab" id="at-${k}" aria-controls="ap" aria-selected="${S.authTab === k}" data-act="auth-tab" data-tab="${k}">${t(k === 'in' ? 'auth.tabIn' : 'auth.tabUp')}</button>`).join('')}</div>
   <div id="ap" role="tabpanel" aria-labelledby="at-${S.authTab}">${authPanel()}</div>`) });
@@ -1083,10 +1171,13 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
     const email = val(up ? 'ru-email' : 'si-email').toLowerCase();
     if (S.authFail === (up ? 'taken' : 'creds')) { S.authFail = null; showFormAlert(form, up ? 'auth.errTaken' : 'auth.errCreds'); return; }
     signIn(up ? Object.assign(persona('new'), { first: val('ru-first'), last: val('ru-last'), email }) : persona('returning', email), up ? 'new' : 'returning');
+    const wl = S.pendingWatch; S.pendingWatch = null;
+    if (wl && !S.me.watch.includes(wl)) S.me.watch.push(wl);
     const held = S.hold && S.hold.seats.length, onPage = !LAY && S.route && S.route.auth && !S.route.gate;
     closeLayer(true);
     if (onPage) location.hash = S.prevHash; else render();
     toast(esc(up ? t('auth.welcome', { email }) : held ? t('co.signedToast') : t('hdr.signedIn', { email })), 'ok');
+    if (wl) toast(t('wl.added'), 'ok');
   }
 
   /* ---------- Pages: sign in, create account, forgot and reset password, email confirmation ---------- */
@@ -1286,12 +1377,14 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     if (h === 'checkout') return { name: 'checkout', flow: true };
     if (h.startsWith('confirmation-')) return { name: 'confirmation', ref: h.slice(13), priv: true };
     if (h === 'tickets') return { name: 'tickets', priv: true };
+    if (h === 'watchlist') return { name: 'watchlist', priv: true };
+    if (h === 'account') return { name: 'account', priv: true };
     if (h.startsWith('ticket-')) return { name: 'ticket', ref: h.slice(7), priv: true };
     if (['signin', 'register', 'forgot', 'reset', 'reset-expired', 'verify', 'verify-expired'].includes(h)) return { name: h, auth: true };
     return { name: 'home' };
   }
   const PAGES = { home: pageHome, films: pageFilms, film: pageFilm, cinemas: pageCinemas, cinema: pageCinema, seats: pageSeats, checkout: pageCheckout,
-    confirmation: pageConfirmation, tickets: pageTickets, ticket: pageTicket, signin: pageSignin, register: pageSignin, forgot: pageForgot, reset: pageReset, 'reset-expired': pageResetExpired, verify: pageVerify, 'verify-expired': pageVerifyExpired };
+    confirmation: pageConfirmation, tickets: pageTickets, ticket: pageTicket, watchlist: pageWatchlist, account: pageAccount, signin: pageSignin, register: pageSignin, forgot: pageForgot, reset: pageReset, 'reset-expired': pageResetExpired, verify: pageVerify, 'verify-expired': pageVerifyExpired };
   let lastKey = null;
   function focusSig(el) {
     if (el.id) return '#' + CSS.escape(el.id);
@@ -1306,6 +1399,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     if (!r.auth || r.gate) S.prevHash = key.slice(1);
     if (r.name !== 'forgot') S.forgotSent = null;
     if (r.name !== 'reset') S.resetDone = false;
+    if (r.name !== 'account') S.acG = null;
     const top = same ? scroller.scrollTop : 0;
     const fa = document.activeElement, sig = same && fa && scroller.contains(fa) ? focusSig(fa) : null;
     if (r.name === 'film' && S.film.slug !== r.f.slug) S.film = { slug: r.f.slug, tab: 'show', day: null };
@@ -1403,6 +1497,21 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     forgot: () => { if (LAY && LAY.kind === 'sheet') openForgot(); else location.hash = 'forgot'; },
     pay: () => pay(),
     'cancel-bk': a => confirmCancel(bookingByRef(a.dataset.ref)),
+    watch: a => {
+      const slug = a.dataset.film;
+      if (!S.me) { S.pendingWatch = slug; openAuth('in', 'auth.gateWatch'); return; }
+      const on = S.me.watch.includes(slug);
+      if (on) S.me.watch = S.me.watch.filter(x => x !== slug); else S.me.watch.push(slug);
+      render(); const b = $$('[data-act="watch"]').find(x => x.offsetParent); if (b) b.focus();
+      toast(t(on ? 'wl.removed' : 'wl.added'), 'ok');
+    },
+    'wl-rm': a => {
+      const ids = S.me.watch, i = ids.indexOf(a.dataset.film); ids.splice(i, 1);
+      render(); const nx = ids[i] || ids[i - 1]; refocus(nx ? '#wl-' + nx : '#wl-none', 'main'); toast(t('wl.removed'), 'ok');
+    },
+    'ac-genre': a => { toggleArr(S.acG, a.dataset.g); a.setAttribute('aria-pressed', S.acG.includes(a.dataset.g)); },
+    'ac-genres-save': () => { S.me.genres = [...S.acG]; toast(t('ac.genresSaved'), 'ok'); },
+    delete: () => openDelete(),
     rate: a => openRate(a.dataset.film),
     'rate-rm': a => { const slug = a.dataset.film; delete S.me.ratings[slug]; closeLayer(true); render(); refocus(`[data-act="rate"][data-film="${slug}"]`); toast(t('rt.removed'), 'ok'); },
     feedback: a => openFeedback(a.dataset.ref),
@@ -1436,6 +1545,17 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     },
     reset: f => { if (!checkForm(f)) return; if (S.signedIn) signOut(); S.resetDone = true; render(); document.getElementById('st-h').focus(); },
     ai: () => { const inp = document.getElementById('ai-in'), v = inp.value; inp.value = ''; aiSend(v); },
+    profile: f => {
+      if (!checkForm(f)) return;
+      S.me.first = f.querySelector('#ac-first').value.trim(); S.me.last = f.querySelector('#ac-last').value.trim();
+      render(); $('[data-form="profile"] [type="submit"]').focus(); toast(t('ac.saved'), 'ok');
+    },
+    password: f => {
+      if (!checkForm(f)) return;
+      if (S.pwFail) { S.pwFail = false; showFormAlert(f, 'ac.pwWrong'); return; }
+      f.reset(); f.querySelector('.form-alert').hidden = true; toast(t('ac.pwDone'), 'ok');
+    },
+    delete: f => { if (!checkForm(f)) return; closeLayer(true); signOut(); location.hash = 'home'; toast(t('del.done'), 'ok'); },
     rate: f => {
       if (!S.rtStars) { showErr('rt', t('rt.err')); f.querySelector('[name="rt"]').focus(); return; }
       const slug = f.dataset.film;
@@ -1477,6 +1597,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     else if (el.id === 'f-day') { S.filters.day = el.value === '' ? null : +el.value; updateFilms(); }
     else if (el.id === 'c-city') { S.cin.city = el.value; updateCinemas(); }
     else if (el.id === 'pay-dev') S.payDev = el.checked;
+    else if (el.id === 'ac-lang') setLang(el.value);
     else if (el.name === 'rt') {
       S.rtStars = +el.value; $$('.stars-in label').forEach((l, i) => l.classList.toggle('on', i < S.rtStars));
       document.getElementById('rt-val').textContent = t('rt.outOf', { n: S.rtStars }); showErr('rt', '');
@@ -1565,6 +1686,15 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     'verify-expired': () => go('verify-expired'),
     pay: () => { if (!S.signedIn) signIn(persona('returning'), 'returning'); ensureHold(); go('checkout'); },
     tickets: () => { asReturning(); S.tkTab = 'up'; go('tickets'); },
+    account: () => { asReturning(); go('account'); },
+    'account-new': () => { signIn(persona('new'), 'new'); go('account'); },
+    'delete-dlg': () => { signIn(persona('new'), 'new'); go('account'); later(openDelete); },
+    watchlist: () => { asReturning(); go('watchlist'); },
+    'watchlist-empty': () => { signIn(persona('new'), 'new'); go('watchlist'); },
+    'home-rec': () => { asReturning(); go('home'); later(() => { const el = document.getElementById('rec-t'); if (el) el.scrollIntoView({ block: 'start' }); }); },
+    'home-cold': () => { signIn(persona('new'), 'new'); go('home'); later(() => { const el = document.getElementById('rec-t'); if (el) el.scrollIntoView({ block: 'start' }); }); },
+    'film-wl': () => { asReturning(); go('film-interstellar'); },
+    'film-watched': () => { asReturning(); go('film-inception'); },
     'tickets-past': () => { asReturning(); S.tkTab = 'past'; go('tickets'); },
     'tickets-empty': () => { signIn(persona('new'), 'new'); S.tkTab = 'up'; go('tickets'); },
     'tk-live': () => { asReturning(); go('ticket-SC-7KQ4M2'); },
@@ -1595,6 +1725,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     'pay-closed': () => { S.payNext = 'closed'; pstatus('The next payment will find that sales have closed. Go to › Checkout, signed in, then pay.'); },
     'pay-unverified': () => { S.payNext = 'unverified'; pstatus('The next payment will ask for a confirmed email. Go to › Checkout, signed in, then pay.'); },
     'pay-expired': () => { S.payNext = 'expired'; pstatus('The next payment will find that the hold ran out. Go to › Checkout, signed in, then pay.'); },
+    'pw-wrong': () => { S.pwFail = true; pstatus('The next password change will fail: the current password is wrong. Go to › Account page.'); },
     lost: () => { S.lostArmed = true; pstatus('The next free seat you click will be taken by someone else a moment earlier.'); },
     two: () => { if (!S.hold) { pstatus('Hold a seat first: open a seat map and pick a seat.'); return; } S.hold.exp = Date.now() + 120500; S.hold.w2 = false; S.hold.w1 = false; pstatus('Timer set to 2:00. Warnings come at 2:00 and 1:00.'); },
     expire: () => { if (!S.hold) { pstatus('Hold a seat first: open a seat map and pick a seat.'); return; } S.hold.exp = Date.now(); },

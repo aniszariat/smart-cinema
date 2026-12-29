@@ -633,3 +633,23 @@ textarea.inp{height:auto;min-height:96px;padding-block:10px;resize:vertical;line
 .hint.cnt{text-align:end;font-variant-numeric:tabular-nums}
 .fb-reasons{display:grid;gap:8px}
 .fb-ctx{margin:0}
+
+/* ---------- D2: account, watchlist, recommendations ---------- */
+svg.fill{fill:currentColor}
+.wl-tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;color:var(--gold);font-weight:500}
+.wl-tag svg{width:14px;height:14px}
+.fhero .wl-tag{color:var(--gold);font-size:14px}
+.fh-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.wl-btn[aria-pressed=true] svg{color:var(--gold)}
+@container app (max-width:767px){.fh-actions-mob{display:grid;gap:8px}}
+.wl-lead{margin:-8px 0 16px}
+.acct{max-width:720px;margin-inline:auto;padding-bottom:24px;display:grid;gap:16px}
+.acct>h1{margin:24px 0 0}
+.setsec{padding:20px;display:grid;gap:14px}
+@container app (min-width:640px){.setsec{padding:24px}}
+.setsec>p{margin:0}
+.setsec .form{gap:16px}
+.ro{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;min-height:44px;overflow-wrap:anywhere}
+.badge.ok{border-color:var(--success);color:var(--success)}
+.badge.warn{border-color:var(--warning);color:var(--warning)}
+.setsec .alert .btn-row{margin-top:8px}

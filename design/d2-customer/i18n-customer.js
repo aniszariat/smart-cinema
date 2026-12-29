@@ -280,4 +280,78 @@
     'fb.comment': 'تعليق', 'fb.send': 'أرسل رأيك', 'fb.errScore': 'اختر درجة من 1 إلى 5.', 'fb.errReason': 'اختر سبباً واحداً على الأقل.',
     'fb.thanks': 'شكراً على رأيك. نشاركه مع فريق السينما.'
   });
+
+  /* ---------- Account, watchlist, recommendations ---------- */
+  add('en', {
+    'ac.profile': 'Profile', 'ac.save': 'Save changes', 'ac.saved': 'Saved.', 'ac.verified': 'Confirmed', 'ac.unverified': 'Not confirmed',
+    'ac.prefs': 'Preferences', 'ac.lang': 'Language', 'ac.langHint': 'We also send your emails in this language.', 'ac.theme': 'Theme',
+    'ac.genres': 'Favourite genres', 'ac.genresLead': 'We use them for your recommendations.', 'ac.genresSaved': 'Favourite genres saved.',
+    'ac.pw': 'Password', 'ac.pwCur': 'Current password', 'ac.pwBtn': 'Change password', 'ac.pwDone': 'Password changed.',
+    'ac.pwWrong': 'Your current password is incorrect. Check it and try again.', 'ac.soLead': 'Sign out of Smart Cinema on this device.',
+    'ac.del': 'Delete account', 'ac.delLead': 'We remove your name, email and preferences, and sign you out. Your past bookings stay in the cinema’s records without your details.',
+    'ac.delBlocked': 'You have upcoming bookings. Cancel them, or wait until after the show, before deleting your account.',
+    'del.title': 'Delete your account?', 'del.body': 'This can’t be undone. Enter your password to confirm.', 'del.keep': 'Keep account',
+    'del.confirm': 'Delete account', 'del.done': 'Your account is deleted.',
+    'wl.badge': 'On your watchlist', 'wl.added': 'Added to your watchlist.', 'wl.removed': 'Removed from your watchlist.',
+    'wl.lead': 'Films you want to see. They also shape your recommendations.', 'wl.empty': 'Your watchlist is empty',
+    'wl.emptyLead': 'Add films you’d like to see from their page.', 'wl.browse': 'Browse films', 'wl.next': 'Next showing: {when} at {cinema}',
+    'wl.from': 'In cinemas from {date}', 'wl.see': 'See showtimes', 'wl.remove': 'Remove', 'wl.removeAria': 'Remove {film} from your watchlist',
+    'rc.title': 'Recommended for you', 'rc.also': 'You might also like', 'rc.wl': 'On your watchlist', 'rc.watched': 'Because you watched {film}',
+    'rc.rated': 'Because you rated {film} {n} stars', 'rc.dir': 'From {director}, director of {film}', 'rc.genre': 'Because you like {genre}',
+    'rc.qual': 'Highly rated by Smart Cinema audiences', 'rc.similar': 'Similar to {film}', 'fm.rate': 'Rate this film'
+  });
+  add('fr', {
+    'ac.profile': 'Profil', 'ac.save': 'Enregistrer', 'ac.saved': 'Enregistré.', 'ac.verified': 'Confirmé', 'ac.unverified': 'Non confirmé',
+    'ac.prefs': 'Préférences', 'ac.lang': 'Langue', 'ac.langHint': 'Vos e-mails vous sont aussi envoyés dans cette langue.', 'ac.theme': 'Thème',
+    'ac.genres': 'Genres préférés', 'ac.genresLead': 'Nous les utilisons pour vos recommandations.', 'ac.genresSaved': 'Genres préférés enregistrés.',
+    'ac.pw': 'Mot de passe', 'ac.pwCur': 'Mot de passe actuel', 'ac.pwBtn': 'Changer le mot de passe', 'ac.pwDone': 'Mot de passe modifié.',
+    'ac.pwWrong': 'Votre mot de passe actuel est incorrect. Vérifiez-le et réessayez.', 'ac.soLead': 'Se déconnecter de Smart Cinema sur cet appareil.',
+    'ac.del': 'Supprimer le compte', 'ac.delLead': 'Nous supprimons votre nom, votre e-mail et vos préférences, puis vous déconnectons. Vos réservations passées restent dans les registres du cinéma, sans vos informations.',
+    'ac.delBlocked': 'Vous avez des réservations à venir. Annulez-les, ou attendez la fin de la séance, avant de supprimer votre compte.',
+    'del.title': 'Supprimer votre compte ?', 'del.body': 'Cette action est définitive. Saisissez votre mot de passe pour confirmer.', 'del.keep': 'Garder le compte',
+    'del.confirm': 'Supprimer le compte', 'del.done': 'Votre compte est supprimé.',
+    'wl.badge': 'Dans votre liste', 'wl.added': 'Ajouté à votre liste « À voir ».', 'wl.removed': 'Retiré de votre liste « À voir ».',
+    'wl.lead': 'Les films que vous voulez voir. Ils orientent aussi vos recommandations.', 'wl.empty': 'Votre liste est vide',
+    'wl.emptyLead': 'Ajoutez les films qui vous tentent depuis leur page.', 'wl.browse': 'Parcourir les films', 'wl.next': 'Prochaine séance : {when} à {cinema}',
+    'wl.from': 'Au cinéma à partir du {date}', 'wl.see': 'Voir les séances', 'wl.remove': 'Retirer', 'wl.removeAria': 'Retirer {film} de votre liste',
+    'rc.title': 'Recommandés pour vous', 'rc.also': 'Vous aimerez peut-être', 'rc.wl': 'Dans votre liste « À voir »', 'rc.watched': 'Parce que vous avez vu {film}',
+    'rc.rated': 'Parce que vous avez donné {n} étoiles à {film}', 'rc.dir': 'De {director}, réalisateur de {film}', 'rc.genre': 'Parce que vous aimez : {genre}',
+    'rc.qual': 'Très bien noté par le public Smart Cinema', 'rc.similar': 'Dans la lignée de {film}', 'fm.rate': 'Noter ce film'
+  });
+  add('de', {
+    'ac.profile': 'Profil', 'ac.save': 'Änderungen speichern', 'ac.saved': 'Gespeichert.', 'ac.verified': 'Bestätigt', 'ac.unverified': 'Nicht bestätigt',
+    'ac.prefs': 'Einstellungen', 'ac.lang': 'Sprache', 'ac.langHint': 'Ihre E-Mails senden wir ebenfalls in dieser Sprache.', 'ac.theme': 'Design',
+    'ac.genres': 'Lieblingsgenres', 'ac.genresLead': 'Wir nutzen sie für Ihre Empfehlungen.', 'ac.genresSaved': 'Lieblingsgenres gespeichert.',
+    'ac.pw': 'Passwort', 'ac.pwCur': 'Aktuelles Passwort', 'ac.pwBtn': 'Passwort ändern', 'ac.pwDone': 'Passwort geändert.',
+    'ac.pwWrong': 'Ihr aktuelles Passwort ist falsch. Prüfen Sie es und versuchen Sie es erneut.', 'ac.soLead': 'Auf diesem Gerät von Smart Cinema abmelden.',
+    'ac.del': 'Konto löschen', 'ac.delLead': 'Wir entfernen Ihren Namen, Ihre E-Mail und Ihre Einstellungen und melden Sie ab. Ihre vergangenen Buchungen bleiben ohne Ihre Daten in den Unterlagen des Kinos.',
+    'ac.delBlocked': 'Sie haben anstehende Buchungen. Stornieren Sie sie oder warten Sie bis nach der Vorstellung, bevor Sie Ihr Konto löschen.',
+    'del.title': 'Ihr Konto löschen?', 'del.body': 'Das lässt sich nicht rückgängig machen. Geben Sie zur Bestätigung Ihr Passwort ein.', 'del.keep': 'Konto behalten',
+    'del.confirm': 'Konto löschen', 'del.done': 'Ihr Konto ist gelöscht.',
+    'wl.badge': 'Auf Ihrer Merkliste', 'wl.added': 'Zur Merkliste hinzugefügt.', 'wl.removed': 'Von der Merkliste entfernt.',
+    'wl.lead': 'Filme, die Sie sehen möchten. Sie fließen auch in Ihre Empfehlungen ein.', 'wl.empty': 'Ihre Merkliste ist leer',
+    'wl.emptyLead': 'Fügen Sie Filme, die Sie sehen möchten, auf deren Seite hinzu.', 'wl.browse': 'Filme ansehen', 'wl.next': 'Nächste Vorstellung: {when} im {cinema}',
+    'wl.from': 'Im Kino ab {date}', 'wl.see': 'Vorstellungen ansehen', 'wl.remove': 'Entfernen', 'wl.removeAria': '{film} von der Merkliste entfernen',
+    'rc.title': 'Empfohlen für Sie', 'rc.also': 'Das könnte Ihnen auch gefallen', 'rc.wl': 'Auf Ihrer Merkliste', 'rc.watched': 'Weil Sie {film} gesehen haben',
+    'rc.rated': 'Weil Sie {film} mit {n} Sternen bewertet haben', 'rc.dir': 'Von {director}, Regie bei {film}', 'rc.genre': 'Weil Sie {genre} mögen',
+    'rc.qual': 'Vom Smart-Cinema-Publikum hoch bewertet', 'rc.similar': 'Ähnlich wie {film}', 'fm.rate': 'Diesen Film bewerten'
+  });
+  add('ar', {
+    'ac.profile': 'الملف الشخصي', 'ac.save': 'احفظ التغييرات', 'ac.saved': 'تم الحفظ.', 'ac.verified': 'مؤكَّد', 'ac.unverified': 'غير مؤكَّد',
+    'ac.prefs': 'التفضيلات', 'ac.lang': 'اللغة', 'ac.langHint': 'نرسل إليك رسائل البريد الإلكتروني بهذه اللغة أيضاً.', 'ac.theme': 'المظهر',
+    'ac.genres': 'الأنواع المفضّلة', 'ac.genresLead': 'نستخدمها في توصياتك.', 'ac.genresSaved': 'حُفظت أنواعك المفضّلة.',
+    'ac.pw': 'كلمة المرور', 'ac.pwCur': 'كلمة المرور الحالية', 'ac.pwBtn': 'غيّر كلمة المرور', 'ac.pwDone': 'تم تغيير كلمة المرور.',
+    'ac.pwWrong': 'كلمة المرور الحالية غير صحيحة. تحقّق منها وأعد المحاولة.', 'ac.soLead': 'سجّل الخروج من Smart Cinema على هذا الجهاز.',
+    'ac.del': 'حذف الحساب', 'ac.delLead': 'نحذف اسمك وبريدك الإلكتروني وتفضيلاتك ونسجّل خروجك. تبقى حجوزاتك السابقة في سجلات السينما من دون بياناتك.',
+    'ac.delBlocked': 'لديك حجوزات قادمة. ألغِها، أو انتظر حتى ينتهي العرض، قبل حذف حسابك.',
+    'del.title': 'حذف حسابك؟', 'del.body': 'لا يمكن التراجع عن ذلك. أدخل كلمة المرور للتأكيد.', 'del.keep': 'أبقِ الحساب',
+    'del.confirm': 'احذف الحساب', 'del.done': 'حُذف حسابك.',
+    'wl.badge': 'في قائمة المشاهدة', 'wl.added': 'أُضيف إلى قائمة المشاهدة.', 'wl.removed': 'أُزيل من قائمة المشاهدة.',
+    'wl.lead': 'الأفلام التي تريد مشاهدتها. تساعدنا أيضاً في توصياتك.', 'wl.empty': 'قائمة المشاهدة فارغة',
+    'wl.emptyLead': 'أضف الأفلام التي تودّ مشاهدتها من صفحاتها.', 'wl.browse': 'تصفّح الأفلام', 'wl.next': 'العرض التالي: {when} في {cinema}',
+    'wl.from': 'في السينما ابتداءً من {date}', 'wl.see': 'اطّلع على العروض', 'wl.remove': 'أزل', 'wl.removeAria': 'أزل {film} من قائمة المشاهدة',
+    'rc.title': 'مقترحة لك', 'rc.also': 'قد يعجبك أيضاً', 'rc.wl': 'في قائمة المشاهدة', 'rc.watched': 'لأنك شاهدت {film}',
+    'rc.rated': 'لأنك قيّمت {film} بـ {n} نجوم', 'rc.dir': 'من إخراج {director}، مخرج {film}', 'rc.genre': 'لأنك تحب {genre}',
+    'rc.qual': 'تقييم مرتفع من جمهور Smart Cinema', 'rc.similar': 'مشابه لـ {film}', 'fm.rate': 'قيّم هذا الفيلم'
+  });
 })();

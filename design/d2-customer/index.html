@@ -53,6 +53,17 @@
         <option value="rate">Rate a film</option>
         <option value="feedback">Screening feedback</option>
       </optgroup>
+      <optgroup label="Account, watchlist, recommendations (D2)">
+        <option value="account">Account page (deletion blocked by upcoming bookings)</option>
+        <option value="account-new">Account page (new customer)</option>
+        <option value="delete-dlg">Delete account dialog</option>
+        <option value="watchlist">Watchlist</option>
+        <option value="watchlist-empty">Watchlist, empty</option>
+        <option value="home-rec">Home: recommended for you</option>
+        <option value="home-cold">Home: recommendations for a new customer</option>
+        <option value="film-wl">Film page: on the watchlist, you might also like</option>
+        <option value="film-watched">Film page: watched and rated</option>
+      </optgroup>
       <optgroup label="Guest screens (D1, approved)">
         <option value="home">Home</option>
         <option value="films">Films</option>
@@ -78,6 +89,8 @@
       <button type="button" data-pscn="pay-closed">Next payment: sales closed</button>
       <button type="button" data-pscn="pay-unverified">Next payment: email not confirmed</button>
       <button type="button" data-pscn="pay-expired">Next payment: hold expired</button>
+      <p class="pm-h">Account</p>
+      <button type="button" data-pscn="pw-wrong">Next password change: wrong current password</button>
       <p class="pm-h">Seats (D1)</p>
       <button type="button" data-pscn="other">Another visitor holds a seat</button>
       <button type="button" data-pscn="lost">Lose the next seat race</button>
