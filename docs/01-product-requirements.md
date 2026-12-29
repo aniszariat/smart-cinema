@@ -1,6 +1,6 @@
 # Smart Cinema: Product requirements
 
-Status: agreed during planning (2026-12-25) · Version 1.0
+Status: agreed during planning (2026-12-25) · Version 1.1 (2026-12-29): the register form asks to accept the terms of use
 
 Rules marked with `*` are defaults proposed while writing these docs. They were not discussed explicitly and can be changed freely.
 
@@ -126,7 +126,7 @@ flowchart LR
 
 ### 5.5 Account
 
-- **A-01 Register:** first name, last name, email, password, preferred language.
+- **A-01 Register:** first name, last name, email, password, preferred language (the interface language when they register). The form also asks to accept the terms of use.
 - **A-02 Favourite genres:** asked on the confirmation page after the first booking and editable in the profile. They aren't asked during checkout, because the hold timer is running. `*`
 - **A-03 Sign in:** email and password, using JWT (details in [02-architecture.md](02-architecture.md#5-authentication-and-authorization)). Customers stay signed in for 30 days unless they sign out.
 - **A-04 Email verification:** a link in the welcome email. The first booking is allowed before verification; later bookings require a verified email.

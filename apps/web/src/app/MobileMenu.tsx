@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { Button } from '../components/Button';
 import { Chip } from '../components/Chip';
 import { Icon } from '../components/Icon';
 import { IconButton } from '../components/IconButton';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Sheet } from '../components/Sheet';
+import { useAuthSheet } from '../features/auth/authSheetContext';
 import { LANGUAGES, languageName, useLocale, useSwitchLanguage } from './language';
 import { useTheme } from './preferences';
 
@@ -17,6 +19,7 @@ export function MobileMenu({ className }: { className?: string }) {
   const switchLanguage = useSwitchLanguage();
   const [theme, setTheme] = useTheme();
   const [open, setOpen] = useState(false);
+  const auth = useAuthSheet();
   const close = () => {
     setOpen(false);
   };
@@ -74,6 +77,19 @@ export function MobileMenu({ className }: { className?: string }) {
               { value: 'light', label: t('theme.light') },
             ]}
           />
+        </div>
+        <div className="border-t border-border pt-4">
+          <Button
+            variant="primary"
+            block
+            aria-haspopup="dialog"
+            onClick={() => {
+              close();
+              auth.open('signIn');
+            }}
+          >
+            {t('header.signIn')}
+          </Button>
         </div>
       </Sheet>
     </>

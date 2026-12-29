@@ -25,6 +25,8 @@ interface SheetProps {
   variant?: 'sheet' | 'panel';
   /** The body manages its own scrolling and padding (the assistant's message log). */
   bare?: boolean;
+  /** Where focus goes on closing; by default, back to the button that opened it. */
+  onCloseAutoFocus?: (event: Event) => void;
   children: ReactNode;
 }
 
@@ -39,6 +41,7 @@ export function Sheet({
   footer,
   variant = 'sheet',
   bare = false,
+  onCloseAutoFocus,
   children,
 }: SheetProps) {
   const { t } = useTranslation();
@@ -48,6 +51,7 @@ export function Sheet({
         <RadixDialog.Overlay className={overlayClass} />
         <RadixDialog.Content
           onOpenAutoFocus={focusSelf}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cx(
             'fixed z-50 flex flex-col bg-surface-raised text-text shadow-raised outline-none data-[state=closed]:animate-none',
             'md:inset-y-0 md:end-0 md:start-auto md:max-h-none md:animate-panel-in md:data-[state=closed]:animate-none md:rounded-none md:border-s md:border-border',

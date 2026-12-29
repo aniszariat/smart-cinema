@@ -14,7 +14,8 @@
     "languageCurrent": "Sprache: {{name}}",
     "theme": "Design",
     "toLight": "Zum hellen Design wechseln",
-    "toDark": "Zum dunklen Design wechseln"
+    "toDark": "Zum dunklen Design wechseln",
+    "signIn": "Anmelden"
   },
   "theme": {
     "dark": "Dunkel",
@@ -253,5 +254,43 @@
     "replaceBody": "Sie halten {{seats}} für {{film}}, {{time}}. Sie können nur für eine Vorstellung gleichzeitig Plätze halten.",
     "keep": "Plätze behalten",
     "release": "Freigeben und fortfahren"
+  },
+  "checkout": {
+    "title": "Buchung abschließen",
+    "cinema": "Kino",
+    "screen": "Saal",
+    "when": "Datum und Uhrzeit",
+    "seats": "Plätze",
+    "total": "Gesamt",
+    "each": "je {{price}}",
+    "change": "Plätze ändern",
+    "signTitle": "Zum Bezahlen anmelden",
+    "signBody": "Ihre Plätze bleiben reserviert, während Sie sich anmelden oder ein Konto erstellen.",
+    "held": "Ihre Plätze sind noch reserviert für",
+    "none": "Sie halten gerade keine Plätze.",
+    "noneCta": "Film finden"
+  },
+  "auth": {
+    "title": "Anmelden, um fortzufahren",
+    "signIn": "Anmelden",
+    "register": "Konto erstellen",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "forgot": "Passwort vergessen?",
+    "submitSignIn": "Anmelden und fortfahren",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "passwordHint": "Mindestens 8 Zeichen",
+    "terms": "Ich akzeptiere die Nutzungsbedingungen",
+    "submitRegister": "Konto erstellen und fortfahren",
+    "keep": "Ihre Plätze sind reserviert. Noch {{time}}.",
+    "later": "Konten kommen mit der nächsten Version dieser Demo: Anmelden und Bezahlen sind noch nicht möglich.",
+    "error": {
+      "required": "Füllen Sie dieses Feld aus.",
+      "email": "Geben Sie eine Adresse wie name@beispiel.de ein.",
+      "password": "Verwenden Sie 8 bis 128 Zeichen.",
+      "name": "Verwenden Sie höchstens 60 Zeichen.",
+      "terms": "Akzeptieren Sie die Bedingungen, um ein Konto zu erstellen."
+    }
   }
 }

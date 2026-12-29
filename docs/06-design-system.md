@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.3 (hold reminder in the header) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -157,7 +157,8 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - a sticky bottom bar: countdown, chosen seats ("F7, F8"), total, and a "Continue" button
 - **Checkout:**
   - a summary card and the countdown
-  - the sign-in / register sheet when needed
+  - for a guest, the sign-in / register sheet opens on arrival; closed, it leaves a "Sign in to pay" card with "Sign in" and "Create account"
+  - the sheet shows the time left on the hold; the header's "Sign in" button (in the menu on phones) opens the same sheet from any page
   - a payment card marked "Simulated payment, no card needed" with a "Pay 24 TND" button
 - **Ticket:**
   - a large QR code on a white tile, even in dark mode, so scanners read it easily, with a "turn up your brightness" hint

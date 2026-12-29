@@ -14,7 +14,8 @@
     "languageCurrent": "Langue : {{name}}",
     "theme": "Thème",
     "toLight": "Passer au thème clair",
-    "toDark": "Passer au thème sombre"
+    "toDark": "Passer au thème sombre",
+    "signIn": "Se connecter"
   },
   "theme": {
     "dark": "Sombre",
@@ -259,5 +260,43 @@
     "replaceBody": "Vous tenez {{seats}} pour {{film}}, {{time}}. Vous pouvez tenir des places pour une seule séance à la fois.",
     "keep": "Garder mes places",
     "release": "Libérer et continuer"
+  },
+  "checkout": {
+    "title": "Finaliser la réservation",
+    "cinema": "Cinéma",
+    "screen": "Salle",
+    "when": "Date et heure",
+    "seats": "Places",
+    "total": "Total",
+    "each": "{{price}} l’unité",
+    "change": "Modifier les places",
+    "signTitle": "Connectez-vous pour payer",
+    "signBody": "Vos places restent réservées pendant que vous vous connectez ou créez un compte.",
+    "held": "Vos places sont réservées encore",
+    "none": "Vous n’avez aucune place réservée pour le moment.",
+    "noneCta": "Trouver un film"
+  },
+  "auth": {
+    "title": "Connectez-vous pour continuer",
+    "signIn": "Se connecter",
+    "register": "Créer un compte",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "forgot": "Mot de passe oublié ?",
+    "submitSignIn": "Se connecter et continuer",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "passwordHint": "Au moins 8 caractères",
+    "terms": "J’accepte les conditions d’utilisation",
+    "submitRegister": "Créer le compte et continuer",
+    "keep": "Vos places sont réservées. Il reste {{time}}.",
+    "later": "Les comptes ouvrent dans la prochaine version de cette démo : la connexion et le paiement ne sont pas encore disponibles.",
+    "error": {
+      "required": "Remplissez ce champ.",
+      "email": "Saisissez une adresse comme nom@exemple.com.",
+      "password": "Utilisez de 8 à 128 caractères.",
+      "name": "Utilisez 60 caractères au plus.",
+      "terms": "Acceptez les conditions pour créer un compte."
+    }
   }
 }

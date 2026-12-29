@@ -14,7 +14,8 @@
     "languageCurrent": "Language: {{name}}",
     "theme": "Theme",
     "toLight": "Switch to light theme",
-    "toDark": "Switch to dark theme"
+    "toDark": "Switch to dark theme",
+    "signIn": "Sign in"
   },
   "theme": {
     "dark": "Dark",
@@ -253,5 +254,43 @@
     "replaceBody": "You’re holding {{seats}} for {{film}} on {{time}}. You can hold seats for one showtime at a time.",
     "keep": "Keep my seats",
     "release": "Release and continue"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "cinema": "Cinema",
+    "screen": "Screen",
+    "when": "Date and time",
+    "seats": "Seats",
+    "total": "Total",
+    "each": "{{price}} each",
+    "change": "Change seats",
+    "signTitle": "Sign in to pay",
+    "signBody": "Your seats stay held while you sign in or create an account.",
+    "held": "Your seats are held for",
+    "none": "You have no seats held right now.",
+    "noneCta": "Find a film"
+  },
+  "auth": {
+    "title": "Sign in to continue",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "forgot": "Forgot password?",
+    "submitSignIn": "Sign in and continue",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "passwordHint": "At least 8 characters",
+    "terms": "I accept the terms of use",
+    "submitRegister": "Create account and continue",
+    "keep": "Your seats are held. {{time}} left.",
+    "later": "Accounts open in the next version of this demo: signing in and paying aren’t available yet.",
+    "error": {
+      "required": "Fill in this field.",
+      "email": "Enter an email address like name@example.com.",
+      "password": "Use 8 to 128 characters.",
+      "name": "Use at most 60 characters.",
+      "terms": "Accept the terms to create an account."
+    }
   }
 }

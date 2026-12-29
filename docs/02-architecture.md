@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.5 (2026-12-28): remembered cinema; Tunis day and search-text helpers in `packages/shared` (1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
+Status: agreed during planning (2026-12-25) · Version 1.6 (2026-12-29): password length limits and email spelling; the account form rules are in the contract from F1 (1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
 
 ## 1. Overview
 
@@ -282,7 +282,9 @@ Guests need an identity to hold seats and to count assistant messages. On the fi
 ### 5.4 Passwords and sign-in
 
 - argon2id hashing (with bcrypt as a fallback if the native module gives trouble on Windows).
-- Minimum 8 characters.
+- 8 to 128 characters, kept exactly as typed. The upper limit keeps hashing cheap.
+- Email addresses are trimmed and lower-cased, so one address is one account.
+- The rules are Zod schemas in `packages/shared/src/api/auth.ts`, written in F1 for the sign-in sheet; F2 adds the auth endpoints to the same file.
 - Rate limits on sign-in per IP address and per email.
 - One message for every sign-in failure ("Email or password is incorrect"), so attackers can't tell which emails have accounts.
 

@@ -12,6 +12,7 @@ import {
   seatSchema,
 } from './index';
 import { createCheckout, recommendationReasonSchema } from './index';
+import { emailSchema, passwordSchema, registerBodySchema, signInBodySchema } from './index';
 
 const SEAT_IDS = Array.from(
   { length: 11 },
@@ -147,5 +148,33 @@ describe('assistant', () => {
     expect(body('a'.repeat(500)).success).toBe(true);
     expect(body('a'.repeat(501)).success).toBe(false);
     expect(body('   ').success).toBe(false);
+  });
+});
+
+describe('account forms', () => {
+  it('keeps one spelling of an email address', () => {
+    expect(emailSchema.parse('  Name@Example.COM ')).toBe('name@example.com');
+    expect(emailSchema.safeParse('name@example').success).toBe(false);
+  });
+
+  it('asks for passwords of 8 to 128 characters, kept as typed', () => {
+    expect(passwordSchema.safeParse('1234567').success).toBe(false);
+    expect(passwordSchema.parse(' 12345678 ')).toBe(' 12345678 ');
+    expect(passwordSchema.safeParse('x'.repeat(129)).success).toBe(false);
+  });
+
+  it('registers with names, email, password and language', () => {
+    const body = registerBodySchema.parse({
+      firstName: ' Leila ',
+      lastName: 'Ben Salah',
+      email: 'leila@example.com',
+      password: 'popcorn-night',
+      language: 'ar',
+    });
+    expect(body.firstName).toBe('Leila');
+    expect(registerBodySchema.safeParse({ ...body, firstName: '  ' }).success).toBe(false);
+    expect(signInBodySchema.safeParse({ email: 'leila@example.com', password: 'x' }).success).toBe(
+      true,
+    );
   });
 });
