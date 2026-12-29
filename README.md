@@ -39,7 +39,18 @@ npm run dev
 
 `VITE_MOCK_AREAS` lists the areas answered by the mock API: `guest`, `customer`, `admin`. To change it, copy `.env.example` to `.env` at the repository root (`.env` is never committed). When the variable isn't set, every area is mocked in development; an empty value turns the mocks off and sends every request to the real API through the Vite proxy. The mocks are never part of the production build.
 
-The mock API keeps its state in the browser tab, so a reload starts fresh. Two development controls help when trying the seat map:
+Seat holds live in the browser tab, so a reload starts fresh. Accounts, bookings, ratings and the watchlist are saved in the browser (`localStorage` key `sc-mock-customers`), so a reload stays signed in.
+
+**Demo customers** (created on first use, with bookings around that day; any new registration works too):
+
+| Account | Email | Password | For trying |
+|---|---|---|---|
+| Yasmine | `yasmine.trabelsi@example.com` | `popcorn-night` | Upcoming, past and cancelled tickets, ratings, watchlist, personal recommendations |
+| Karim | `karim.mansour@example.com` | `popcorn-night` | A new account: first booking, email not yet confirmed |
+
+These accounts exist only in the mock API and in development databases. Emails the mock "sends" (verification and reset links, tickets) appear in the browser console and in `scMock.outbox`.
+
+Development controls:
 
 - **Settings at startup:** `localStorage` key `sc-mock`, read when the page loads. For example, in the browser console:
 
@@ -48,7 +59,9 @@ The mock API keeps its state in the browser tab, so a reload starts fresh. Two d
   ```
 
   `holdSeconds` shortens the 8-minute hold, `visitors: false` stops the simulated other visitors, `assistant: false` hides the assistant as if the AI settings were empty. Remove the key to go back to the defaults.
+  `accessSeconds` shortens the 15-minute access token.
 - **While the app runs:** `scMock.loseNextSeat()` makes the next seat you pick be taken by someone else a moment earlier, and `scMock.settings` changes the settings above.
+- **Payment and sessions:** `scMock.nextPayment('price-changed')` or `scMock.nextPayment('sales-closed')` makes the next payment meet that problem; the payment card's decline switch tries a declined card. `scMock.expireSession()` ends the access token, so the next request refreshes the session silently. `scMock.resetCustomers()` brings back the demo customers as on first use.
 
 ## Repository layout
 

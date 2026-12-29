@@ -86,15 +86,27 @@ function seed(showtime: MockShowtime, now: number): Map<string, SeatState> {
 
 export class SeatInventory {
   private readonly byShowtime = new Map<string, Map<string, SeatState>>();
+  private readonly bookedSeats: (showtimeId: string) => Iterable<string>;
+
+  /** `bookedSeats`: the seats of the showtime's saved bookings, booked on top of the seeded state. */
+  constructor(bookedSeats: (showtimeId: string) => Iterable<string> = () => []) {
+    this.bookedSeats = bookedSeats;
+  }
 
   /** The showtime's seat states; seats missing from the map are available. */
   of(showtime: MockShowtime, now: number): Map<string, SeatState> {
     let states = this.byShowtime.get(showtime.id);
     if (!states) {
       states = seed(showtime, now);
+      for (const seatId of this.bookedSeats(showtime.id)) states.set(seatId, { status: 'booked' });
       this.byShowtime.set(showtime.id, states);
     }
     return states;
+  }
+
+  /** Forgets every showtime's state; the next look seeds it again. */
+  clear(): void {
+    this.byShowtime.clear();
   }
 
   /** Showtimes whose inventory exists, for the expiry sweep. */

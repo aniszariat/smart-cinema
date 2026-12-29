@@ -12,3 +12,9 @@ export { generateShowtimes, suitsFormat, type GenerateShowtimesOptions } from '.
 export { createRandom, deterministicUuid, hashString } from './random';
 export { addDays, tunisLocalToUtc, tunisToday } from './time';
 export { backdropSvg, posterSvg, wrapTitle } from './artwork';
+export {
+  DEMO_CUSTOMER_PASSWORD,
+  DEMO_CUSTOMERS,
+  type DemoBooking,
+  type DemoCustomer,
+} from './customers';

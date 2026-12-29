@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 and D2 design stages, phase 0 and phase F1 (guest workflow frontend) are done. Phase F2 (customer workflow frontend) is starting on `develop_frontend_v1`, following the approved D2 prototype (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk). `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-29):** planning, the D1 and D2 design stages, phase 0 and phase F1 (guest workflow frontend) are done. Phase F2 (customer workflow frontend) is in progress on `develop_frontend_v1`, following the approved D2 prototype (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk). `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -17,7 +17,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
 | D2. Customer screen design | ✅ Done | 11 / 11 |
-| F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
+| F2. Customer workflow (frontend) | 🔄 In Progress | 1 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
 | B1. Database design (backend) | ⬜ Pending | 0 / 8 |
@@ -102,7 +102,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 
 | ID | Task | Status | Last Updated | Notes |
 |---|---|---|---|---|
-| F2-01 | Contract + mocks: auth, claim/pay, bookings, profile, engagement, recommendations, assistant | ⬜ Pending | — | |
+| F2-01 | Contract + mocks: auth, claim/pay, bookings, profile, engagement, recommendations, assistant | ✅ Done | 2026-12-29 | Contract in `packages/shared` (auth, account, engagement, bookings, claim and pay, similar films, booking cards). Mock customer area with saved accounts, bookings, ratings, watchlist and feedback; demo customers Yasmine and Karim in `packages/demo-data`; dev controls for payment problems and sessions. 60 mock tests pass |
 | F2-02 | Authentication UI: auth context, silent refresh, forms, verify/reset pages | ⬜ Pending | — | |
 | F2-03 | Checkout: claim, simulated payment, idempotency key, error handling | ⬜ Pending | — | |
 | F2-04 | Confirmation page: e-ticket QR, genres prompt, add to calendar | ⬜ Pending | — | |
@@ -220,6 +220,8 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | F2-01 mocks: the mock API answers the customer area (sessions with refresh and CSRF header, email links, account, claim and payment in the order of doc 04 §9, bookings, cancellation, calendar file, ratings, watchlist, feedback, personal recommendations, similar films, the signed-in assistant). Customers are saved in `localStorage`; demo customers live in `packages/demo-data`; new dev controls `scMock.nextPayment`, `expireSession`, `resetCustomers`, `outbox`. A slow seat-map test gets a longer timeout. Doc 02 §8.3 and the README describe the saved customers, demo accounts and controls | F2 step | `apps/web/src/mocks/**`, `packages/demo-data/src/{customers.ts, index.ts, demo-data.test.ts}`, `apps/web/src/features/booking/seats.test.tsx`, `docs/02-architecture.md`, `README.md` |
+| 2026-12-29 | F2-01 contract: auth, account, engagement, bookings, claim and pay, similar films, assistant booking cards, error codes `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED` (doc 02 v1.9) | F2 step | `packages/shared/src/**`, `docs/02-architecture.md` |
 | 2026-12-29 | D2 approved (D2-11). Its proposals are recorded: link lifetimes, `EMAIL_TAKEN` and `ACCOUNT_HAS_UPCOMING_BOOKINGS` (doc 02 v1.8), account deletion rule (doc 01 v1.2), "You might also like" for guests and the assistant restarting on sign-in and sign-out (doc 05 v1.2), the account menu, sign-in sheet, payment errors, My tickets and Watchlist screens (doc 06 v1.5) | The user approved D2 | `docs/01..06`, `design/README.md`, `PROJECT_STATUS.md` |
 | 2026-12-29 | D2-01 modified: a "Prototype" note on the sign-in and create-account forms says any email and password work, and that signing in gives a returning customer and creating an account a new one; the review page is updated | The user asked how to test booking and payment without demo credentials | `design/d2-customer/{app.js, styles.css}`, `design/README.md` |
 | 2026-12-29 | D2-10: the D2 prototype is a private claude.ai page for the user's review; session 6 summary | D2 steps, status | `PROJECT_STATUS.md`, `design/README.md` |

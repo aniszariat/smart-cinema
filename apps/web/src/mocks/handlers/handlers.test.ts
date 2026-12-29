@@ -39,8 +39,9 @@ describe('mock handlers', () => {
 
   it('leaves the requests of areas that are not mocked alone', () => {
     expect(handlersFor([], mock)).toEqual([]);
-    expect(handlersFor(['customer', 'admin'], mock)).toEqual([]);
+    expect(handlersFor(['admin'], mock)).toEqual([]);
     expect(guest().length).toBeGreaterThan(0);
+    expect(handlersFor(['customer'], mock).length).toBeGreaterThan(0);
   });
 
   it('answers in the language of the Accept-Language header and reads repeated filters', async () => {

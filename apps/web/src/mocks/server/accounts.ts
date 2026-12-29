@@ -1,0 +1,375 @@
+/**
+ * Customer accounts of the mock API (docs/02 §5): registration, sign-in, sessions, email links and
+ * the profile. Like the API, it keeps only password hashes, rotates the refresh token on every use
+ * and answers every sign-in failure the same way.
+ *
+ * The browser plays the refresh cookie: the mock keeps the current refresh token in its saved state,
+ * so a reload stays signed in. Access tokens live in memory only and last 15 minutes (shorter in
+ * tests). Emails go to an outbox and the browser console, with their links.
+ */
+import {
+  EMAIL_VERIFICATION_LINK_HOURS,
+  type Locale,
+  type Me,
+  PASSWORD_RESET_LINK_MINUTES,
+  type Theme,
+} from '@smart-cinema/shared';
+
+import { MockApiError } from './errors';
+
+export interface StoredUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  passwordHash: string;
+  salt: string;
+  language: Locale;
+  theme: Theme;
+  verified: boolean;
+  genres: string[];
+  createdAt: string;
+  deleted: boolean;
+}
+
+interface StoredLink {
+  token: string;
+  userId: string;
+  type: 'verify' | 'reset';
+  expiresAt: number;
+  used: boolean;
+}
+
+export interface MockEmail {
+  to: string;
+  subject: 'welcome' | 'verify' | 'reset' | 'ticket' | 'cancellation';
+  /** Path of the link in the email, e.g. `/fr/auth/verify?token=…`. */
+  link: string | null;
+  sentAt: string;
+}
+
+export interface AccountsState {
+  users: StoredUser[];
+  links: StoredLink[];
+  /** The refresh "cookie" of this browser. */
+  refresh: { token: string; userId: string } | null;
+}
+
+export function emptyAccounts(): AccountsState {
+  return { users: [], links: [], refresh: null };
+}
+
+interface Session {
+  userId: string;
+  expiresAt: number;
+}
+
+export interface AccountsOptions {
+  state: AccountsState;
+  /** Called after every change, so the state can be saved. */
+  save: () => void;
+  now: () => number;
+  accessSeconds: number;
+}
+
+function randomToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** SHA-256 of salt and password: enough for a mock that must never keep a password as typed. */
+export async function hashPassword(password: string, salt: string): Promise<string> {
+  const data = new TextEncoder().encode(`${salt}:${password}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export class MockAccounts {
+  readonly outbox: MockEmail[] = [];
+  private readonly sessions = new Map<string, Session>();
+  private readonly options: AccountsOptions;
+
+  constructor(options: AccountsOptions) {
+    this.options = options;
+  }
+
+  private get state(): AccountsState {
+    return this.options.state;
+  }
+
+  /** Starts over with other saved state (dev control); every session ends. */
+  replaceState(state: AccountsState): void {
+    this.options.state = state;
+    this.sessions.clear();
+  }
+
+  /** Sets a password without asking for the old one: the demo customers' first start. */
+  async initPassword(user: StoredUser, password: string): Promise<void> {
+    await this.setPassword(user, password);
+  }
+
+  /** Dev control: access tokens stop working, as after 15 minutes; the next request refreshes. */
+  expireAccessTokens(): void {
+    this.sessions.clear();
+  }
+
+  /* ---------- Who is asking ---------- */
+
+  /** The user an access token belongs to; an unknown or expired token answers UNAUTHENTICATED. */
+  userForToken(token: string): StoredUser {
+    const session = this.sessions.get(token);
+    const user = session && this.byId(session.userId);
+    if (!session || session.expiresAt <= this.options.now() || !user || user.deleted) {
+      this.sessions.delete(token);
+      throw new MockApiError('UNAUTHENTICATED', 'Your session has expired. Sign in again.');
+    }
+    return user;
+  }
+
+  byId(id: string): StoredUser | undefined {
+    return this.state.users.find((user) => user.id === id);
+  }
+
+  byEmail(email: string): StoredUser | undefined {
+    return this.state.users.find((user) => !user.deleted && user.email === email);
+  }
+
+  /* ---------- Sessions ---------- */
+
+  async register(input: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    language: Locale;
+    theme: Theme;
+  }): Promise<{ accessToken: string; user: StoredUser }> {
+    if (this.byEmail(input.email)) {
+      throw new MockApiError('EMAIL_TAKEN', 'This email already has an account.');
+    }
+    const user = await this.createUser({ ...input, verified: false, genres: [] });
+    this.sendLink(user, 'verify', 'welcome');
+    return { accessToken: this.startSession(user), user };
+  }
+
+  /** Also used to make the demo customers. */
+  async createUser(input: {
+    id?: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    language: Locale;
+    theme: Theme;
+    verified: boolean;
+    genres: string[];
+  }): Promise<StoredUser> {
+    const salt = randomToken();
+    const user: StoredUser = {
+      id: input.id ?? crypto.randomUUID(),
+      email: input.email,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      passwordHash: await hashPassword(input.password, salt),
+      salt,
+      language: input.language,
+      theme: input.theme,
+      verified: input.verified,
+      genres: [...input.genres],
+      createdAt: new Date(this.options.now()).toISOString(),
+      deleted: false,
+    };
+    this.state.users.push(user);
+    this.options.save();
+    return user;
+  }
+
+  async signIn(
+    email: string,
+    password: string,
+  ): Promise<{ accessToken: string; user: StoredUser }> {
+    const user = this.byEmail(email);
+    if (!user || !(await this.passwordMatches(user, password))) {
+      throw new MockApiError('INVALID_CREDENTIALS', 'Email or password is incorrect.');
+    }
+    return { accessToken: this.startSession(user), user };
+  }
+
+  /** A new access token, and a new refresh token in place of the old one. */
+  refresh(): { accessToken: string; user: StoredUser } {
+    const current = this.state.refresh;
+    const user = current && this.byId(current.userId);
+    if (!current || !user || user.deleted) {
+      throw new MockApiError('UNAUTHENTICATED', 'There is no session to refresh.');
+    }
+    return { accessToken: this.startSession(user), user };
+  }
+
+  signOut(accessToken: string | null): void {
+    if (accessToken) this.sessions.delete(accessToken);
+    this.state.refresh = null;
+    this.options.save();
+  }
+
+  /* ---------- Email links ---------- */
+
+  verifyEmail(token: string): void {
+    const user = this.useLink(token, 'verify');
+    user.verified = true;
+    this.options.save();
+  }
+
+  resendVerification(user: StoredUser): void {
+    if (!user.verified) this.sendLink(user, 'verify', 'verify');
+  }
+
+  /** Sends a link only when the email has an account; answers the same either way. */
+  forgotPassword(email: string): void {
+    const user = this.byEmail(email);
+    if (user) this.sendLink(user, 'reset', 'reset');
+  }
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    const user = this.useLink(token, 'reset');
+    await this.setPassword(user, password);
+    // Every session ends (docs/02 §5.4).
+    this.endSessions(user.id);
+    if (this.state.refresh?.userId === user.id) this.state.refresh = null;
+    this.options.save();
+  }
+
+  /* ---------- Profile ---------- */
+
+  update(
+    user: StoredUser,
+    changes: Partial<Pick<StoredUser, 'firstName' | 'lastName' | 'language' | 'theme'>>,
+  ): StoredUser {
+    Object.assign(user, changes);
+    this.options.save();
+    return user;
+  }
+
+  setGenres(user: StoredUser, genres: string[]): StoredUser {
+    user.genres = [...genres];
+    this.options.save();
+    return user;
+  }
+
+  /** The other sessions end; this one stays signed in. */
+  async changePassword(
+    user: StoredUser,
+    accessToken: string,
+    current: string,
+    next: string,
+  ): Promise<void> {
+    await this.assertPassword(user, current);
+    await this.setPassword(user, next);
+    this.endSessions(user.id, accessToken);
+    this.options.save();
+  }
+
+  async assertPassword(user: StoredUser, password: string): Promise<void> {
+    if (!(await this.passwordMatches(user, password))) {
+      throw new MockApiError('INVALID_CREDENTIALS', 'Your current password is incorrect.');
+    }
+  }
+
+  /** Anonymizes the account and signs it out everywhere (docs/03 §6). */
+  anonymize(user: StoredUser): void {
+    user.deleted = true;
+    user.email = `deleted-${user.id}@deleted.invalid`;
+    user.firstName = '';
+    user.lastName = '';
+    user.passwordHash = '';
+    user.genres = [];
+    this.endSessions(user.id);
+    if (this.state.refresh?.userId === user.id) this.state.refresh = null;
+    this.state.links = this.state.links.filter((link) => link.userId !== user.id);
+    this.options.save();
+  }
+
+  me(user: StoredUser): Me {
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: 'customer',
+      language: user.language,
+      theme: user.theme,
+      emailVerified: user.verified,
+      favouriteGenres: [...user.genres],
+    };
+  }
+
+  /** Puts an email in the outbox and the console, as Mailpit would show it. */
+  sendEmail(user: StoredUser, subject: MockEmail['subject'], link: string | null = null): void {
+    const email: MockEmail = {
+      to: user.email,
+      subject,
+      link,
+      sentAt: new Date(this.options.now()).toISOString(),
+    };
+    this.outbox.push(email);
+    console.info(`[mock email] ${subject} → ${user.email}${link ? `: ${link}` : ''}`);
+  }
+
+  /* ---------- Inside ---------- */
+
+  private startSession(user: StoredUser): string {
+    const accessToken = `mock-access-${randomToken()}`;
+    this.sessions.set(accessToken, {
+      userId: user.id,
+      expiresAt: this.options.now() + this.options.accessSeconds * 1000,
+    });
+    this.state.refresh = { token: randomToken(), userId: user.id };
+    this.options.save();
+    return accessToken;
+  }
+
+  private endSessions(userId: string, except?: string): void {
+    for (const [token, session] of this.sessions) {
+      if (session.userId === userId && token !== except) this.sessions.delete(token);
+    }
+  }
+
+  private async passwordMatches(user: StoredUser, password: string): Promise<boolean> {
+    if (!user.passwordHash) return false;
+    return (await hashPassword(password, user.salt)) === user.passwordHash;
+  }
+
+  private async setPassword(user: StoredUser, password: string): Promise<void> {
+    user.salt = randomToken();
+    user.passwordHash = await hashPassword(password, user.salt);
+  }
+
+  private sendLink(user: StoredUser, type: StoredLink['type'], subject: MockEmail['subject']) {
+    const lifetime =
+      type === 'verify'
+        ? EMAIL_VERIFICATION_LINK_HOURS * 3_600_000
+        : PASSWORD_RESET_LINK_MINUTES * 60_000;
+    const link: StoredLink = {
+      token: randomToken(),
+      userId: user.id,
+      type,
+      expiresAt: this.options.now() + lifetime,
+      used: false,
+    };
+    // A new link replaces the older unused ones of the same kind.
+    this.state.links = this.state.links.filter((l) => !(l.userId === user.id && l.type === type));
+    this.state.links.push(link);
+    this.options.save();
+    const page = type === 'verify' ? 'verify' : 'reset';
+    this.sendEmail(user, subject, `/${user.language}/auth/${page}?token=${link.token}`);
+  }
+
+  private useLink(token: string, type: StoredLink['type']): StoredUser {
+    const link = this.state.links.find((l) => l.token === token && l.type === type);
+    const user = link && this.byId(link.userId);
+    if (!link || link.used || link.expiresAt <= this.options.now() || !user || user.deleted) {
+      throw new MockApiError('LINK_INVALID', 'This link has expired or was already used.');
+    }
+    link.used = true;
+    return user;
+  }
+}

@@ -25,8 +25,8 @@ export async function startMockApi(setting: string | undefined): Promise<MockAre
     setInterval(() => {
       server.tick();
     }, 1000);
-    window.scMock = createControls(server);
   }
+  window.scMock = createControls(server, areas);
 
   const worker = setupWorker(...handlersFor(areas, server));
   await worker.start({

@@ -5,11 +5,16 @@
  *   localStorage.setItem('sc-mock', JSON.stringify({ holdSeconds: 20, visitors: false }))
  *
  * In the browser console, `scMock` changes them while the app runs and can make the next seat the
- * visitor picks be taken by someone else a moment earlier.
+ * visitor picks be taken by someone else a moment earlier. For the customer area it also lists the
+ * emails the mock "sent" (with their verification and reset links), makes the next payment find the
+ * prices changed or the sales closed, ends the access token early to try the silent refresh, and
+ * restores the demo customers.
  */
 import { z } from 'zod';
 
-import type { MockServer, MockSettings } from './server/MockServer';
+import type { MockArea } from './areas';
+import type { MockEmail } from './server/accounts';
+import type { MockServer, MockSettings, PaymentTrouble } from './server/MockServer';
 
 export const MOCK_SETTINGS_KEY = 'sc-mock';
 
@@ -20,6 +25,8 @@ const settingsSchema = z.object({
   visitors: z.boolean().optional(),
   /** Whether the assistant is configured (default true). */
   assistant: z.boolean().optional(),
+  /** Access token lifetime, 10 seconds to 1 hour (default 900). */
+  accessSeconds: z.number().int().min(10).max(3600).optional(),
 });
 
 export function readMockSettings(storage: Pick<Storage, 'getItem'>): Partial<MockSettings> {
@@ -37,7 +44,15 @@ export interface MockControls {
   /** Current settings; changes apply at once (a new hold length applies to new checkouts). */
   readonly settings: MockSettings;
   /** The next seat the visitor asks for is taken a moment earlier by someone else (S-08). */
-  loseNextSeat(): void;
+  loseNextSeat?(): void;
+  /** Emails the mock "sent", oldest first, with the links they carry. */
+  readonly outbox?: readonly MockEmail[];
+  /** The next payment finds the prices changed (+2 TND a seat) or the sales closed; null clears. */
+  nextPayment?(trouble: PaymentTrouble | null): void;
+  /** Access tokens stop working now; the next request refreshes the session silently. */
+  expireSession?(): void;
+  /** Back to the demo customers, as on first use; every session ends. */
+  resetCustomers?(): Promise<void>;
 }
 
 declare global {
@@ -46,11 +61,22 @@ declare global {
   }
 }
 
-export function createControls(server: MockServer): MockControls {
-  return {
-    settings: server.settings,
-    loseNextSeat: () => {
+export function createControls(server: MockServer, areas: readonly MockArea[]): MockControls {
+  const controls: MockControls = { settings: server.settings };
+  if (areas.includes('guest')) {
+    controls.loseNextSeat = () => {
       server.armLostRace();
-    },
-  };
+    };
+  }
+  if (areas.includes('customer')) {
+    Object.defineProperty(controls, 'outbox', { get: () => server.outbox(), enumerable: true });
+    controls.nextPayment = (trouble) => {
+      server.armPaymentTrouble(trouble);
+    };
+    controls.expireSession = () => {
+      server.accounts.expireAccessTokens();
+    };
+    controls.resetCustomers = () => server.resetCustomers();
+  }
+  return controls;
 }

@@ -423,13 +423,15 @@ The frontend is built before the backend ([07](07-implementation-plan.md)), so i
 
 - **MSW (Mock Service Worker)** intercepts requests to `/api/...` in the browser and in Playwright tests, and answers them from handlers in `apps/web/src/mocks/`.
 - **Same contract:** handlers validate requests and responses with the Zod schemas from `packages/shared`, so the mock and the real API use exactly the same shapes and error codes.
-- **Real rules:** handlers keep in-memory state that follows the documented rules:
+- **Real rules:** handlers keep state that follows the documented rules:
   - seat holds that expire after 8 minutes (shorter in tests)
   - the 10-person limit and one active checkout per visitor
-  - the 3-hour cancellation rule
+  - claim, payment checks in the order of [04](04-booking-and-seat-holds.md) §9, idempotency keys
+  - the 3-hour cancellation rule, BR-11 email verification, BR-12 ratings and BR-13 feedback
   - roles and cinema scope
+- **Customers between visits:** holds live in memory, so a reload starts fresh. Accounts (passwords hashed), bookings, ratings, watchlist and feedback are saved in `localStorage` (`sc-mock-customers`), and the browser's saved refresh token plays the httpOnly cookie, so a reload stays signed in. The demo customers of `packages/demo-data` are created on first use, with bookings around that day. Emails (verification and reset links, tickets) go to the browser console and `scMock.outbox`, where Mailpit would show them.
 - **Live updates:** the web app talks to a `RealtimeClient` interface. The real implementation uses Socket.IO; the mock one simulates other visitors holding and releasing seats.
-- **Development controls:** the hold length, the simulated visitors and whether the assistant is configured can be changed with the `localStorage` key `sc-mock`, and `scMock.loseNextSeat()` in the browser console loses the next seat to another visitor (README, "Mock API"). Playwright tests use the same controls.
+- **Development controls:** the hold length, the simulated visitors, whether the assistant is configured and the access token lifetime can be changed with the `localStorage` key `sc-mock`. In the browser console, `scMock.loseNextSeat()` loses the next seat to another visitor, `scMock.nextPayment('price-changed' | 'sales-closed')` makes the next payment meet that problem, `scMock.expireSession()` ends the access token so the next request refreshes, and `scMock.resetCustomers()` restores the demo customers (README, "Mock API"). Playwright tests use the same controls.
 - **Data** comes from `packages/demo-data`, the same data the database seed uses later.
 - **Switching areas:** `VITE_MOCK_AREAS` lists the mocked areas (`guest`, `customer`, `admin`). Other requests go to the real API through the Vite proxy. Each backend phase removes its area from the list.
 - Mocks are never included in the production build: they're loaded behind `import.meta.env.DEV`, and MSW's Vite plugin serves the worker script on the dev server only.

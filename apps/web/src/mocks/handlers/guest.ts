@@ -21,76 +21,17 @@ import {
   getRecommendations,
   getShowtime,
   getShowtimeSeats,
-  LANGUAGE_HEADER,
-  localeFromHeader,
+  getSimilarFilms,
   releaseCheckout,
   releaseCheckoutBeacon,
   removeCheckoutSeat,
-  searchParamsToObject,
   sendAssistantMessage,
-  validationErrorBody,
-  type EndpointDefinition,
-  type Locale,
 } from '@smart-cinema/shared';
 import { delay, http, HttpResponse, type HttpHandler } from 'msw';
-import type { z } from 'zod';
 
-import { mockPath, respond, respondError } from '../contract';
-import { MockApiError } from '../server/errors';
+import { mockPath, respond } from '../contract';
 import type { MockServer } from '../server/MockServer';
-
-class InvalidRequest extends Error {
-  readonly error: z.ZodError;
-
-  constructor(error: z.ZodError) {
-    super('Invalid request');
-    this.error = error;
-  }
-}
-
-/** Runs a handler body and turns mock errors into the API's error answers. */
-async function run(work: () => Response | Promise<Response>): Promise<Response> {
-  try {
-    return await work();
-  } catch (error) {
-    if (error instanceof MockApiError)
-      return respondError(error.code, error.message, error.details);
-    if (error instanceof InvalidRequest) {
-      return HttpResponse.json(validationErrorBody(error.error), { status: 400 });
-    }
-    throw error;
-  }
-}
-
-function localeOf(request: Request): Locale {
-  return localeFromHeader(request.headers.get(LANGUAGE_HEADER));
-}
-
-function parseQuery<S extends z.ZodType>(schema: S, request: Request): z.output<S> {
-  const result = schema.safeParse(searchParamsToObject(new URL(request.url).searchParams));
-  if (!result.success) throw new InvalidRequest(result.error);
-  return result.data;
-}
-
-async function parseBody<S extends z.ZodType>(schema: S, request: Request): Promise<z.output<S>> {
-  let json: unknown;
-  try {
-    json = await request.json();
-  } catch {
-    json = undefined;
-  }
-  const result = schema.safeParse(json);
-  if (!result.success) throw new InvalidRequest(result.error);
-  return result.data;
-}
-
-function param(
-  params: Record<string, string | readonly string[] | undefined>,
-  name: string,
-): string {
-  const value = params[name];
-  return typeof value === 'string' ? value : '';
-}
+import { body, localeOf, param, query, run } from './requests';
 
 function svg(body: string): Response {
   return new HttpResponse(body, {
@@ -108,18 +49,13 @@ export interface GuestHandlerOptions {
   assistantDelayMs?: readonly [number, number];
 }
 
-type WithQuery = EndpointDefinition & { query: z.ZodType };
-type WithBody = EndpointDefinition & { body: z.ZodType };
-
 export function createGuestHandlers(
   server: MockServer,
   options: GuestHandlerOptions = {},
 ): HttpHandler[] {
   const [minDelay, maxDelay] = options.assistantDelayMs ?? [900, 1400];
-  const query = <E extends WithQuery>(endpoint: E, request: Request) =>
-    parseQuery(endpoint.query, request) as z.output<E['query']>;
-  const body = <E extends WithBody>(endpoint: E, request: Request) =>
-    parseBody(endpoint.body, request) as Promise<z.output<E['body']>>;
+  // Guest endpoints also serve signed-in customers: an Authorization header says who is asking.
+  const viewer = (request: Request) => server.viewer(request.headers.get('Authorization'));
 
   return [
     // The phase 0 sample request; the real endpoint comes with the API (B1-02).
@@ -172,14 +108,30 @@ export function createGuestHandlers(
     http.get(mockPath(getShowtime), ({ request, params }) =>
       run(() => respond(getShowtime, server.showtime(param(params, 'id'), localeOf(request)))),
     ),
-    http.get(mockPath(getShowtimeSeats), ({ params }) =>
-      run(() => respond(getShowtimeSeats, server.seatMap(param(params, 'id')))),
+    http.get(mockPath(getShowtimeSeats), ({ request, params }) =>
+      run(() => respond(getShowtimeSeats, server.seatMap(param(params, 'id'), viewer(request)))),
     ),
     http.get(mockPath(getRecommendations), ({ request }) =>
       run(() =>
         respond(
           getRecommendations,
-          server.recommendations(query(getRecommendations, request), localeOf(request)),
+          server.recommendations(
+            query(getRecommendations, request),
+            localeOf(request),
+            viewer(request),
+          ),
+        ),
+      ),
+    ),
+    http.get(mockPath(getSimilarFilms), ({ request, params }) =>
+      run(() =>
+        respond(
+          getSimilarFilms,
+          server.similarFilms(
+            param(params, 'slug'),
+            query(getSimilarFilms, request).limit,
+            localeOf(request),
+          ),
         ),
       ),
     ),
@@ -187,14 +139,20 @@ export function createGuestHandlers(
     /* ---------- Checkouts ---------- */
     http.get(mockPath(getCurrentCheckout), ({ request }) =>
       run(() =>
-        respond(getCurrentCheckout, { checkout: server.currentCheckout(localeOf(request)) }),
+        respond(getCurrentCheckout, {
+          checkout: server.currentCheckout(localeOf(request), viewer(request)),
+        }),
       ),
     ),
     http.post(mockPath(createCheckout), ({ request }) =>
       run(async () =>
         respond(
           createCheckout,
-          server.createCheckout(await body(createCheckout, request), localeOf(request)),
+          server.createCheckout(
+            await body(createCheckout, request),
+            localeOf(request),
+            viewer(request),
+          ),
           { status: 201 },
         ),
       ),
@@ -229,14 +187,15 @@ export function createGuestHandlers(
     ),
 
     /* ---------- Assistant ---------- */
-    http.get(mockPath(getAssistantStatus), () =>
-      run(() => respond(getAssistantStatus, server.assistantStatus())),
+    http.get(mockPath(getAssistantStatus), ({ request }) =>
+      run(() => respond(getAssistantStatus, server.assistantStatus(viewer(request)))),
     ),
     http.post(mockPath(sendAssistantMessage), ({ request }) =>
       run(async () => {
+        const asker = viewer(request);
         const message = await body(sendAssistantMessage, request);
         if (maxDelay > 0) await delay(minDelay + Math.random() * (maxDelay - minDelay));
-        return respond(sendAssistantMessage, server.chat(message));
+        return respond(sendAssistantMessage, server.chat(message, asker));
       }),
     ),
 

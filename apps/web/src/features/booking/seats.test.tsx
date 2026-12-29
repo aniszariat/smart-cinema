@@ -93,7 +93,8 @@ describe('seat map', () => {
     fireEvent.click(first(singles.slice(2)));
     expect(await screen.findByText(/^You can book up to 10 people at once/)).toBeDefined();
     expect(mock.currentCheckout('en')?.peopleCount).toBe(10);
-  });
+    // Six holds in a row: slow when the whole suite runs in parallel.
+  }, 15_000);
 
   it('holds the best group of side-by-side seats for the party', async () => {
     const { map } = await openSeats(big.id);

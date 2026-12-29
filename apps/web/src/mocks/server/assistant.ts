@@ -1,18 +1,20 @@
 /**
  * Scripted assistant for the mock API. The real assistant (phase B2) asks an AI model, which calls
  * read-only tools; this script recognises a few requests in the 4 languages and answers them from
- * the same demo data, with real showtime, seat and film cards (docs/05 §B1, §B7).
+ * the same demo data, with real showtime, seat, film and booking cards (docs/05 §B1, §B7). Signed-in
+ * customers can also ask for their bookings and personal recommendations (§B3).
  *
  * The reply texts are mock server output, like the model's replies, not interface text.
  */
 import { addDays } from '@smart-cinema/demo-data';
-import { normalizeForSearch } from '@smart-cinema/shared';
+import { normalizeForSearch, TIME_ZONE } from '@smart-cinema/shared';
 import type {
   AssistantCard,
   AssistantMessage,
   AssistantShowtime,
   FilmSummary,
   Locale,
+  RecommendationReason,
 } from '@smart-cinema/shared';
 
 import type { MockFilm, MockSeat, MockShowtime } from './catalogue';
@@ -31,10 +33,29 @@ export interface ScriptContext {
     showtime: MockShowtime,
     partySize: number,
   ): { seats: MockSeat[]; totalTnd: number } | null;
+  /** The customer's upcoming bookings, soonest first (`get_my_bookings`); null for a guest. */
+  myBookings: (() => AssistantBooking[]) | null;
+  /** Personal picks for a customer, popular films for a guest (`get_recommendations`). */
+  recommendations(): { film: FilmSummary; reason: RecommendationReason }[];
 }
 
+export type AssistantBooking = Extract<AssistantCard, { type: 'booking' }>['booking'];
+
 type TextKey =
-  'funny' | 'funnyTomorrow' | 'imax' | 'imaxNext' | 'kids' | 'seats' | 'film' | 'none' | 'fallback';
+  | 'funny'
+  | 'funnyTomorrow'
+  | 'imax'
+  | 'imaxNext'
+  | 'kids'
+  | 'seats'
+  | 'film'
+  | 'none'
+  | 'fallback'
+  | 'booking'
+  | 'noBookings'
+  | 'bookingsGuest'
+  | 'picks'
+  | 'popular';
 
 const TEXT: Record<Locale, Record<TextKey, string>> = {
   en: {
@@ -47,6 +68,12 @@ const TEXT: Record<Locale, Record<TextKey, string>> = {
     film: 'Here is what I found:',
     none: 'I couldn’t find a matching showtime. Try another day.',
     fallback: 'I can help with films, showtimes and seats. Try one of the suggestions below.',
+    booking: 'Your next booking: {film}, {when} at {cinema}.',
+    noBookings: 'You have no upcoming bookings. Shall I find something for tonight?',
+    bookingsGuest:
+      'Sign in and I can show your bookings. Meanwhile, I can find films, showtimes and seats.',
+    picks: 'Here are films picked for you, with the reason for each:',
+    popular: 'Popular this week:',
   },
   fr: {
     funny: 'Voici trois comédies ce soir avec des places libres :',
@@ -59,6 +86,13 @@ const TEXT: Record<Locale, Record<TextKey, string>> = {
     none: 'Je n’ai pas trouvé de séance correspondante. Essayez un autre jour.',
     fallback:
       'Je peux vous aider pour les films, les séances et les places. Essayez une des suggestions ci-dessous.',
+    booking: 'Votre prochaine réservation : {film}, {when} à {cinema}.',
+    noBookings:
+      'Vous n’avez aucune réservation à venir. Je vous trouve quelque chose pour ce soir ?',
+    bookingsGuest:
+      'Connectez-vous et je pourrai afficher vos réservations. En attendant, je peux trouver des films, des séances et des places.',
+    picks: 'Voici des films choisis pour vous, avec la raison de chaque choix :',
+    popular: 'Populaires cette semaine :',
   },
   ar: {
     funny: 'إليك ثلاث كوميديات الليلة فيها مقاعد متاحة:',
@@ -70,6 +104,12 @@ const TEXT: Record<Locale, Record<TextKey, string>> = {
     film: 'إليك ما وجدته:',
     none: 'لم أجد عرضاً مطابقاً. جرّب يوماً آخر.',
     fallback: 'يمكنني المساعدة في الأفلام والمواعيد والمقاعد. جرّب أحد الاقتراحات أدناه.',
+    booking: 'حجزك القادم: {film}، {when} في {cinema}.',
+    noBookings: 'ليست لديك حجوزات قادمة. هل أبحث لك عن شيء لهذه الليلة؟',
+    bookingsGuest:
+      'سجّل الدخول وسأعرض لك حجوزاتك. في الأثناء، يمكنني إيجاد الأفلام والعروض والمقاعد.',
+    picks: 'إليك أفلاماً مختارة لك، مع سبب كل اختيار:',
+    popular: 'الأكثر رواجاً هذا الأسبوع:',
   },
   de: {
     funny: 'Drei Komödien heute Abend mit freien Plätzen:',
@@ -83,12 +123,36 @@ const TEXT: Record<Locale, Record<TextKey, string>> = {
     none: 'Ich habe keine passende Vorstellung gefunden. Versuchen Sie einen anderen Tag.',
     fallback:
       'Ich helfe bei Filmen, Vorstellungen und Plätzen. Versuchen Sie einen der Vorschläge unten.',
+    booking: 'Ihre nächste Buchung: {film}, {when} im {cinema}.',
+    noBookings: 'Sie haben keine anstehenden Buchungen. Soll ich etwas für heute Abend suchen?',
+    bookingsGuest:
+      'Melden Sie sich an, dann zeige ich Ihnen Ihre Buchungen. Bis dahin finde ich Filme, Vorstellungen und Plätze.',
+    picks: 'Hier sind Filme für Sie, jeweils mit dem Grund:',
+    popular: 'Beliebt diese Woche:',
   },
 };
 
 const CURRENCY: Record<Locale, string> = { fr: 'DT', ar: 'د.ت', en: 'TND', de: 'TND' };
 
+const INTL_LOCALE: Record<Locale, string> = { fr: 'fr-TN', ar: 'ar-TN', en: 'en-GB', de: 'de-DE' };
+
+/** "Thursday 31 December, 19:00" in Africa/Tunis, Latin digits. */
+function when(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    timeZone: TIME_ZONE,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    numberingSystem: 'latn',
+  }).format(new Date(iso));
+}
+
 const INTENTS = {
+  bookings: /(booking|ticket|reserv|billet|buchung|حجز|حجوز|تذكر|تذاكر)/,
+  recommend: /(recommend|suggest|recommand|conseil|empfehl|empfiehl|vorschlag|اقترح|انصح|رشح|توصي)/,
   imax: /imax|4dx/,
   kids: /(kid|child|famil|enfant|kinder|طفل|اطفال|أطفال|عائل)/,
   seats: /(seat|place|siege|sitz|platz|mitte|milieu|middle|centre|center|مقعد|مقاعد|وسط)/,
@@ -189,6 +253,29 @@ export function scriptedReply(
     .map((m) => normalizeForSearch(m.content));
   const last = userTexts.at(-1) ?? '';
   const films = mentionedFilms(last, ctx);
+
+  if (INTENTS.bookings.test(last)) {
+    if (!ctx.myBookings) return { reply: text.bookingsGuest, cards: [] };
+    const bookings = ctx.myBookings().slice(0, 5);
+    const [next] = bookings;
+    if (!next) return { reply: text.noBookings, cards: [] };
+    return {
+      reply: fill(text.booking, {
+        film: next.film.title,
+        when: when(next.startsAt, ctx.locale),
+        cinema: next.cinema.name,
+      }),
+      cards: bookings.map((booking) => ({ type: 'booking', booking })),
+    };
+  }
+
+  if (INTENTS.recommend.test(last)) {
+    const picks = ctx.recommendations().slice(0, 3);
+    return {
+      reply: ctx.myBookings ? text.picks : text.popular,
+      cards: picks.map(({ film, reason }) => ({ type: 'film', film, reason })),
+    };
+  }
 
   if (INTENTS.seats.test(last)) {
     const partySize = Math.min(10, Number(/\b(10|[1-9])\b/.exec(last)?.[1] ?? 2));

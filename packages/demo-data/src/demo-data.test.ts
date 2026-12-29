@@ -12,6 +12,8 @@ import {
   backdropSvg,
   CINEMAS,
   CITIES,
+  DEMO_CUSTOMER_PASSWORD,
+  DEMO_CUSTOMERS,
   deterministicUuid,
   FEATURED_FILM_SLUG,
   FILMS,
@@ -319,5 +321,44 @@ describe('artwork', () => {
       expect(backdropSvg(film)).toContain('viewBox="0 0 1600 700"');
     }
     expect(wrapTitle('Tom & Jerry').lines.join(' ')).toBe('Tom & Jerry');
+  });
+});
+
+describe('demo customers', () => {
+  const films = new Set(FILMS.map((film) => film.slug));
+  const genres = new Set(GENRES.map((genre) => genre.slug));
+
+  it('use films, cinemas, genres and formats that exist', () => {
+    for (const customer of DEMO_CUSTOMERS) {
+      for (const slug of customer.favouriteGenres) expect(genres.has(slug)).toBe(true);
+      for (const slug of customer.watchlist) expect(films.has(slug)).toBe(true);
+      for (const rating of customer.ratings) expect(films.has(rating.film)).toBe(true);
+      for (const booking of customer.bookings) {
+        expect(films.has(booking.film)).toBe(true);
+        const cinema = CINEMAS.find((c) => c.slug === booking.cinema);
+        expect(cinema?.screens.some((screen) => screen.formats.includes(booking.format))).toBe(
+          true,
+        );
+      }
+    }
+  });
+
+  it('have unique emails, keys and booking keys, and a password the account rules accept', () => {
+    expect(new Set(DEMO_CUSTOMERS.map((c) => c.email)).size).toBe(DEMO_CUSTOMERS.length);
+    expect(new Set(DEMO_CUSTOMERS.map((c) => c.key)).size).toBe(DEMO_CUSTOMERS.length);
+    const keys = DEMO_CUSTOMERS.flatMap((c) => c.bookings.map((b) => `${c.key}|${b.key}`));
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(DEMO_CUSTOMER_PASSWORD.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('book between 1 and 10 people, with feedback only where a reason rule allows it', () => {
+    for (const booking of DEMO_CUSTOMERS.flatMap((c) => c.bookings)) {
+      const people = booking.standardSeats + 2 * (booking.coupleSeats ?? 0);
+      expect(people).toBeGreaterThanOrEqual(1);
+      expect(people).toBeLessThanOrEqual(MAX_PEOPLE_PER_BOOKING);
+      if (booking.feedback && booking.feedback.score <= 3) {
+        expect(booking.feedback.reasons.length).toBeGreaterThan(0);
+      }
+    }
   });
 });

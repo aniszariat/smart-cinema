@@ -1,24 +1,29 @@
 /**
- * The mock API's server side: answers the guest endpoints from the demo data and keeps in-memory
+ * The mock API's server side: answers the guest and customer endpoints from the demo data and keeps
  * state that follows docs/04 (holds, the 8-minute timer, the 10-person limit, one checkout per
- * visitor, expiry) and docs/05 (popular films, assistant limits). Every answer has the contract's
- * shape; the handlers check it again before sending.
+ * visitor, expiry, claim, payment, cancellation) and docs/05 (recommendations, assistant limits).
+ * Every answer has the contract's shape; the handlers check it again before sending.
  *
- * The browser tab is one visitor. State lives in memory, so a reload starts fresh, like a page close
- * that released the seats (docs/04 §6). Only the assistant's daily count is stored.
+ * The browser tab is one guest visitor, who may sign in. Holds live in memory, so a reload starts
+ * fresh, like a page close that released the seats (docs/04 §6). Accounts, bookings, ratings,
+ * watchlist and feedback are saved (see customers.ts), as is the assistant's daily count.
  */
-import { tunisToday } from '@smart-cinema/demo-data';
+import { DEMO_CUSTOMER_PASSWORD, deterministicUuid, tunisToday } from '@smart-cinema/demo-data';
 import {
+  AI_CUSTOMER_DAILY_LIMIT,
   AI_GUEST_DAILY_LIMIT,
   ALMOST_FULL_SHARE,
   type AssistantReply,
   type AssistantShowtime,
   type AssistantStatus,
+  type Booking,
+  CANCELLATION_CUTOFF_HOURS,
   type Checkout,
   type CheckoutStatus,
   type Cinema,
   type CinemaDetail,
   type CinemaRef,
+  FEEDBACK_WINDOW_DAYS,
   type FilmDetail,
   type FilmStatus,
   type FilmSummary,
@@ -27,6 +32,9 @@ import {
   HOLD_MINUTES,
   type Locale,
   MAX_PEOPLE_PER_BOOKING,
+  type Me,
+  type MyFilms,
+  type MyRating,
   normalizeForSearch,
   peopleCount,
   pickLocalized,
@@ -34,19 +42,27 @@ import {
   type SeatMap,
   type Showtime,
   type ShowtimeDetail,
+  type WatchlistItem,
 } from '@smart-cinema/shared';
 import type {
   assistantChatBodySchema,
   cinemaShowtimesQuerySchema,
   createCheckoutBodySchema,
+  feedbackBodySchema,
   filmListQuerySchema,
   filmShowtimesQuerySchema,
+  payCheckoutBodySchema,
+  rateFilmBodySchema,
   recommendationsQuerySchema,
+  registerBodySchema,
+  updateMeBodySchema,
 } from '@smart-cinema/shared';
 import type { z } from 'zod';
 
 import { mockRealtimeHub, type MockRealtimeHub } from '../realtime/hub';
-import { scriptedReply } from './assistant';
+import { MockAccounts, type MockEmail, type StoredUser } from './accounts';
+import { scriptedReply, type AssistantBooking } from './assistant';
+import { bookingCalendar } from './calendar';
 import {
   buildCatalogue,
   FORMAT_ORDER,
@@ -56,8 +72,18 @@ import {
   type MockSeat,
   type MockShowtime,
 } from './catalogue';
+import {
+  type CustomerState,
+  demoState,
+  loadCustomerState,
+  newReference,
+  newTicketCode,
+  saveCustomerState,
+  type StoredBooking,
+} from './customers';
 import { MockApiError, notFound } from './errors';
 import { effectiveState, OTHER_VISITOR, SeatInventory, type SeatState } from './inventory';
+import { hasTaste, recommend, similarFilms, type Taste } from './recommend';
 
 type FilmListQuery = z.output<typeof filmListQuerySchema>;
 type FilmShowtimesQuery = z.output<typeof filmShowtimesQuerySchema>;
@@ -65,8 +91,19 @@ type CinemaShowtimesQuery = z.output<typeof cinemaShowtimesQuerySchema>;
 type RecommendationsQuery = z.output<typeof recommendationsQuerySchema>;
 type CreateCheckoutBody = z.output<typeof createCheckoutBodySchema>;
 type ChatBody = z.output<typeof assistantChatBodySchema>;
+type RegisterBody = z.output<typeof registerBodySchema>;
+type UpdateMeBody = z.output<typeof updateMeBodySchema>;
+type PayBody = z.output<typeof payCheckoutBodySchema>;
+type RateBody = z.output<typeof rateFilmBodySchema>;
+type FeedbackBody = z.output<typeof feedbackBodySchema>;
 
-/** Where the mock keeps what must survive a reload (the assistant's daily count). */
+/** Who is asking: a signed-in customer, or null for the guest. */
+export type Viewer = StoredUser | null;
+
+/** A one-off problem for the next payment, set with the dev controls (docs/02 §8.3). */
+export type PaymentTrouble = 'price-changed' | 'sales-closed';
+
+/** Where the mock keeps what must survive a reload (customers, the assistant's daily count). */
 export interface KeyValueStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -79,6 +116,8 @@ export interface MockSettings {
   visitors: boolean;
   /** Whether the assistant is configured (AI-07). */
   assistant: boolean;
+  /** Access token lifetime; shortened in tests to try the silent refresh. */
+  accessSeconds: number;
 }
 
 export interface MockServerOptions extends Partial<MockSettings> {
@@ -95,9 +134,15 @@ interface VisitorCheckout {
   seatIds: string[];
   expiresAt: number;
   status: CheckoutStatus;
+  /** The customer it belongs to; null while it is the guest's (docs/04 §8). */
+  userId: string | null;
 }
 
 const ASSISTANT_USAGE_KEY = 'sc-mock-assistant-usage';
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+/** Coming-soon films within this many days can be recommended (docs/05 §A2). */
+const SOON_DAYS = 30;
 
 function memoryStore(): KeyValueStore {
   const values = new Map<string, string>();
@@ -118,11 +163,18 @@ export class MockServer {
   private readonly random: () => number;
   private readonly storage: KeyValueStore;
   private readonly hub: MockRealtimeHub;
-  private readonly inventory = new SeatInventory();
+  private readonly inventory: SeatInventory;
   private readonly checkouts = new Map<string, VisitorCheckout>();
-  private activeCheckoutId: string | null = null;
   private loseNextSeat = false;
+  private paymentTrouble: PaymentTrouble | null = null;
+  /** Price rises per seat, by showtime (the dev control's "prices changed"). */
+  private readonly priceRise = new Map<string, number>();
+  private readonly closedSales = new Set<string>();
   private readonly nextVisitorMove = new Map<string, number>();
+  private customers: CustomerState;
+  readonly accounts: MockAccounts;
+  /** Resolves once the demo customers' passwords are hashed. */
+  ready: Promise<void>;
 
   constructor(options: MockServerOptions = {}) {
     this.now = options.now ?? Date.now;
@@ -133,8 +185,60 @@ export class MockServer {
       holdSeconds: options.holdSeconds ?? HOLD_MINUTES * 60,
       visitors: options.visitors ?? true,
       assistant: options.assistant ?? true,
+      accessSeconds: options.accessSeconds ?? 15 * 60,
     };
     this.catalogue = buildCatalogue(tunisToday(new Date(this.now())));
+    this.inventory = new SeatInventory((showtimeId) =>
+      this.customers.bookings
+        .filter((b) => b.showtimeId === showtimeId && b.status === 'confirmed')
+        .flatMap((b) => b.seats.map((seat) => seat.id)),
+    );
+    const saved = loadCustomerState(this.storage);
+    this.customers = saved ?? demoState(this.catalogue, this.now());
+    this.accounts = new MockAccounts({
+      state: this.customers,
+      save: () => {
+        this.saveCustomers();
+      },
+      now: this.now,
+      accessSeconds: this.settings.accessSeconds,
+    });
+    this.ready = saved ? Promise.resolve() : this.hashDemoPasswords();
+  }
+
+  private async hashDemoPasswords(): Promise<void> {
+    for (const user of this.customers.users.filter((u) => !u.passwordHash && !u.deleted)) {
+      await this.accounts.initPassword(user, DEMO_CUSTOMER_PASSWORD);
+    }
+    this.saveCustomers();
+  }
+
+  private saveCustomers(): void {
+    saveCustomerState(this.storage, this.customers);
+  }
+
+  /** Dev control: back to the demo customers, as on first use. Every session ends. */
+  async resetCustomers(): Promise<void> {
+    this.customers = demoState(this.catalogue, this.now());
+    this.accounts.replaceState(this.customers);
+    this.inventory.clear();
+    this.ready = this.hashDemoPasswords();
+    await this.ready;
+  }
+
+  /** The signed-in customer of a request's Authorization header, or null for a guest. */
+  viewer(authorization: string | null): Viewer {
+    if (!authorization) return null;
+    const token = /^Bearer (.+)$/.exec(authorization)?.[1];
+    if (!token) throw new MockApiError('UNAUTHENTICATED', 'Sign in again.');
+    return this.accounts.userForToken(token);
+  }
+
+  /** The signed-in customer, required. */
+  customer(authorization: string | null): StoredUser {
+    const user = this.viewer(authorization);
+    if (!user) throw new MockApiError('UNAUTHENTICATED', 'Sign in to continue.');
+    return user;
   }
 
   /* ---------- Catalogue ---------- */
@@ -263,12 +367,12 @@ export class MockServer {
     return this.showtimeDetail(this.showtimeOr404(id), locale);
   }
 
-  seatMap(id: string): SeatMap {
+  seatMap(id: string, viewer: Viewer = null): SeatMap {
     this.sweep();
     const showtime = this.showtimeOr404(id);
     const now = this.now();
     const states = this.inventory.of(showtime, now);
-    const active = this.activeCheckout();
+    const active = this.activeCheckout(viewer);
     const { layout, seats } = showtime.screen;
     return {
       showtimeId: showtime.id,
@@ -283,21 +387,40 @@ export class MockServer {
     };
   }
 
-  /** Popular films (docs/05 §A5): tickets of the last 14 days, here a stable score from the demo data. */
-  recommendations(query: RecommendationsQuery, locale: Locale): Recommendations {
+  /**
+   * Personal picks for a customer with history or favourite genres (docs/05 §A1–§A4), else popular
+   * films (§A5): tickets of the last 14 days, here a stable score from the demo data.
+   */
+  recommendations(
+    query: RecommendationsQuery,
+    locale: Locale,
+    viewer: Viewer = null,
+  ): Recommendations {
+    const taste = viewer ? this.tasteOf(viewer) : null;
+    if (taste && hasTaste(taste)) {
+      const items = recommend(taste, {
+        candidates: this.recommendable(),
+        popularity: this.popularityRank(),
+        genreName: (slug) => this.genreName(slug, locale),
+        nextCinema: (film) =>
+          this.upcoming().find((s) => s.film === film)?.cinema.demo.name ?? null,
+        limit: query.limit,
+      });
+      return {
+        personal: true,
+        items: items.map(({ film, reason }) => ({ film: this.filmSummary(film, locale), reason })),
+      };
+    }
     const cinema =
       query.cinema === undefined ? undefined : this.catalogue.cinemaBySlug.get(query.cinema);
     const upcoming = this.upcoming();
     const showing = this.catalogue.films.filter((film) =>
       upcoming.some((s) => s.film === film && (cinema === undefined || s.cinema === cinema)),
     );
-    const popularity = (film: MockFilm) => {
-      const daysOut = -film.demo.releaseOffsetDays;
-      const freshness = daysOut <= 14 ? 1.6 : daysOut <= 35 ? 1.2 : 1;
-      return Math.log10(film.demo.demoRating.count + 10) * freshness * film.demo.demoRating.average;
-    };
     const items = showing
-      .sort((a, b) => popularity(b) - popularity(a) || a.demo.slug.localeCompare(b.demo.slug))
+      .sort(
+        (a, b) => this.popularity(b) - this.popularity(a) || a.demo.slug.localeCompare(b.demo.slug),
+      )
       .slice(0, query.limit)
       .map((film) => ({
         film: this.filmSummary(film, locale),
@@ -306,20 +429,31 @@ export class MockServer {
     return { personal: false, items };
   }
 
+  /** "You might also like" on a film page (docs/05 §A6). */
+  similarFilms(slug: string, limit: number, locale: Locale) {
+    const film = this.filmOr404(slug);
+    return {
+      items: similarFilms(film, this.recommendable(), limit).map((other) => ({
+        film: this.filmSummary(other, locale),
+        reason: { kind: 'similar' as const, film: film.demo.originalTitle },
+      })),
+    };
+  }
+
   /* ---------- Checkouts (docs/04) ---------- */
 
-  currentCheckout(locale: Locale): Checkout | null {
+  currentCheckout(locale: Locale, viewer: Viewer = null): Checkout | null {
     this.sweep();
-    const active = this.activeCheckout();
+    const active = this.activeCheckout(viewer);
     return active ? this.checkoutView(active, locale) : null;
   }
 
-  createCheckout(body: CreateCheckoutBody, locale: Locale): Checkout {
+  createCheckout(body: CreateCheckoutBody, locale: Locale, viewer: Viewer = null): Checkout {
     this.sweep();
     const showtime = this.showtimeOr404(body.showtimeId);
     this.assertSalesOpen(showtime);
     const seats = this.seatsOr404(showtime, body.seatIds);
-    const existing = this.activeCheckout();
+    const existing = this.activeCheckout(viewer);
     if (existing && !body.replaceExisting) {
       throw new MockApiError('ACTIVE_CHECKOUT_EXISTS', 'You are already holding seats.', {
         checkoutId: existing.id,
@@ -337,9 +471,9 @@ export class MockServer {
       seatIds: [],
       expiresAt: this.now() + this.settings.holdSeconds * 1000,
       status: 'active',
+      userId: viewer?.id ?? null,
     };
     this.checkouts.set(checkout.id, checkout);
-    this.activeCheckoutId = checkout.id;
     this.hold(checkout, showtime, seats);
     return this.checkoutView(checkout, locale);
   }
@@ -379,24 +513,349 @@ export class MockServer {
     return this.checkoutView(checkout, locale);
   }
 
-  /* ---------- Assistant (docs/05 Part B) ---------- */
+  /**
+   * Moves the guest's checkout to the customer who just signed in (docs/04 §8). The timer doesn't
+   * change; the customer's other active checkout is released.
+   */
+  claimCheckout(checkoutId: string, user: StoredUser, locale: Locale): Checkout {
+    this.sweep();
+    const checkout = this.checkoutOr404(checkoutId);
+    if (checkout.userId !== null && checkout.userId !== user.id) throw notFound('This checkout');
+    this.assertActive(checkout);
+    if (checkout.userId === null) {
+      for (const other of this.checkouts.values()) {
+        if (other !== checkout && other.status === 'active' && other.userId === user.id) {
+          this.endCheckout(other, 'released');
+        }
+      }
+      checkout.userId = user.id;
+    }
+    return this.checkoutView(checkout, locale);
+  }
 
-  assistantStatus(): AssistantStatus {
+  /** Simulated payment (docs/04 §9), checked in the documented order. */
+  payCheckout(
+    checkoutId: string,
+    user: StoredUser,
+    body: PayBody,
+    idempotencyKey: string,
+    locale: Locale,
+  ): Booking {
+    this.sweep();
+    const repeat = this.customers.bookings.find(
+      (b) => b.userId === user.id && b.idempotencyKey === idempotencyKey,
+    );
+    if (repeat) return this.bookingView(repeat, locale);
+    const checkout = this.checkoutOr404(checkoutId);
+    if (checkout.userId !== user.id) throw notFound('This checkout');
+    if (checkout.status === 'paid') {
+      const booking = this.customers.bookings.find((b) => b.checkoutId === checkout.id);
+      if (booking) return this.bookingView(booking, locale);
+    }
+    this.assertActive(checkout);
+    const showtime = this.showtimeOr404(checkout.showtimeId);
+
+    const trouble = this.paymentTrouble;
+    this.paymentTrouble = null;
+    if (trouble === 'sales-closed') this.closedSales.add(showtime.id);
+    if (trouble === 'price-changed') {
+      this.priceRise.set(showtime.id, (this.priceRise.get(showtime.id) ?? 0) + 2);
+    }
+
+    this.assertSalesOpen(showtime);
+    // BR-11: the first booking doesn't need a confirmed email; later ones do.
+    if (!user.verified && this.customers.bookings.some((b) => b.userId === user.id)) {
+      throw new MockApiError('EMAIL_NOT_VERIFIED', 'Confirm your email address to book again.');
+    }
+    const states = this.inventory.of(showtime, this.now());
+    const seats = this.seatsOf(checkout).sort(bySeatOrder);
+    const allHeld =
+      seats.length > 0 &&
+      seats.every((seat) => {
+        const state = effectiveState(states.get(seat.id), this.now());
+        return state.status === 'held' && state.holder === checkout.id;
+      });
+    if (!allHeld) throw new MockApiError('HOLD_EXPIRED', 'This hold has ended.');
+    const priced = seats.map((seat) => ({
+      id: seat.id,
+      row: seat.row,
+      number: seat.number,
+      type: seat.type,
+      capacity: seat.capacity,
+      priceTnd: this.priceOf(showtime, seat.type),
+    }));
+    const totalTnd = priced.reduce((sum, seat) => sum + seat.priceTnd, 0);
+    if (totalTnd !== body.expectedTotalTnd) {
+      throw new MockApiError('PRICE_CHANGED', 'Prices changed while you were booking.', {
+        totalTnd,
+      });
+    }
+    if (body.simulateDecline) {
+      throw new MockApiError('PAYMENT_DECLINED', 'The payment was declined.');
+    }
+
+    const booking: StoredBooking = {
+      id: crypto.randomUUID(),
+      userId: user.id,
+      reference: newReference((ref) => this.customers.bookings.some((b) => b.reference === ref)),
+      ticketCode: newTicketCode(),
+      createdAt: new Date(this.now()).toISOString(),
+      showtimeId: showtime.id,
+      film: showtime.film.demo.slug,
+      cinema: showtime.cinema.demo.slug,
+      screen: showtime.screen.name,
+      format: showtime.format,
+      startsAt: showtime.startsAt,
+      endsAt: showtime.endsAt,
+      audioLanguage: showtime.audioLanguage,
+      subtitleLanguage: showtime.subtitleLanguage,
+      version: showtime.version,
+      seats: priced,
+      totalTnd,
+      status: 'confirmed',
+      checkedInAt: null,
+      cancelledAt: null,
+      cancelReason: null,
+      refundTnd: null,
+      feedback: null,
+      idempotencyKey,
+      checkoutId: checkout.id,
+    };
+    this.customers.bookings.push(booking);
+    this.saveCustomers();
+    checkout.status = 'paid';
+    this.setStates(showtime, seats, { status: 'booked' });
+    this.accounts.sendEmail(user, 'ticket', `/${locale}/bookings/${booking.id}`);
+    return this.bookingView(booking, locale);
+  }
+
+  /* ---------- Bookings (docs/04 §10) ---------- */
+
+  /** Upcoming bookings first, soonest first; then the rest, newest first. */
+  bookings(user: StoredUser, locale: Locale): Booking[] {
+    const views = this.bookingsOf(user).map((b) => this.bookingView(b, locale));
+    const upcoming = views
+      .filter((b) => b.upcoming)
+      .sort((a, b) => a.showtime.startsAt.localeCompare(b.showtime.startsAt));
+    const rest = views
+      .filter((b) => !b.upcoming)
+      .sort((a, b) => b.showtime.startsAt.localeCompare(a.showtime.startsAt));
+    return [...upcoming, ...rest];
+  }
+
+  booking(id: string, user: StoredUser, locale: Locale): Booking {
+    return this.bookingView(this.bookingOr404(id, user), locale);
+  }
+
+  cancelBooking(id: string, user: StoredUser, locale: Locale): Booking {
+    const booking = this.bookingOr404(id, user);
+    const cutoff = Date.parse(booking.startsAt) - CANCELLATION_CUTOFF_HOURS * HOUR;
+    if (booking.status !== 'confirmed' || booking.checkedInAt || this.now() > cutoff) {
+      throw new MockApiError(
+        'CANCELLATION_CLOSED',
+        'Bookings can be cancelled until 3 hours before the start.',
+      );
+    }
+    booking.status = 'cancelled';
+    booking.cancelledAt = new Date(this.now()).toISOString();
+    booking.cancelReason = 'customer';
+    booking.refundTnd = booking.totalTnd;
+    this.saveCustomers();
+    const showtime = this.catalogue.showtimeById.get(booking.showtimeId);
+    if (showtime) {
+      const seats = booking.seats.flatMap((seat) => showtime.screen.seatsById.get(seat.id) ?? []);
+      this.setStates(showtime, seats, { status: 'available' });
+    }
+    this.accounts.sendEmail(user, 'cancellation', `/${locale}/bookings/${booking.id}`);
+    return this.bookingView(booking, locale);
+  }
+
+  calendar(id: string, user: StoredUser): string {
+    const booking = this.bookingOr404(id, user);
+    const film = this.catalogue.filmBySlug.get(booking.film);
+    const cinema = this.catalogue.cinemaBySlug.get(booking.cinema);
+    return bookingCalendar({
+      id: booking.id,
+      reference: booking.reference,
+      title: film?.demo.originalTitle ?? booking.film,
+      format: booking.format,
+      startsAt: booking.startsAt,
+      endsAt: booking.endsAt,
+      place: cinema ? `${cinema.demo.name}, ${cinema.demo.address}` : booking.cinema,
+      screen: booking.screen,
+      seats: booking.seats.map((seat) => `${seat.row}${String(seat.number)}`),
+      now: this.now(),
+    });
+  }
+
+  /* ---------- Account (docs/02 §5.4) ---------- */
+
+  async register(body: RegisterBody): Promise<{ accessToken: string; user: Me }> {
+    const { accessToken, user } = await this.accounts.register({ ...body, theme: 'dark' });
+    return { accessToken, user: this.accounts.me(user) };
+  }
+
+  async signIn(email: string, password: string): Promise<{ accessToken: string; user: Me }> {
+    await this.ready;
+    const { accessToken, user } = await this.accounts.signIn(email, password);
+    return { accessToken, user: this.accounts.me(user) };
+  }
+
+  refreshSession(): { accessToken: string; user: Me } {
+    const { accessToken, user } = this.accounts.refresh();
+    return { accessToken, user: this.accounts.me(user) };
+  }
+
+  updateMe(user: StoredUser, changes: UpdateMeBody): Me {
+    return this.accounts.me(this.accounts.update(user, changes));
+  }
+
+  setFavouriteGenres(user: StoredUser, genres: string[]): Me {
+    const known = new Set(this.catalogue.genres.map((g) => g.slug));
+    const unknown = genres.find((slug) => !known.has(slug));
+    if (unknown) throw notFound(`The genre ${unknown}`);
+    return this.accounts.me(this.accounts.setGenres(user, genres));
+  }
+
+  /** Refused while an upcoming booking exists (docs/01 A-06); the account is anonymized. */
+  async deleteAccount(user: StoredUser, password: string): Promise<void> {
+    await this.accounts.assertPassword(user, password);
+    if (this.bookingsOf(user).some((b) => this.isUpcoming(b))) {
+      throw new MockApiError(
+        'ACCOUNT_HAS_UPCOMING_BOOKINGS',
+        'Cancel your upcoming bookings before deleting your account.',
+      );
+    }
+    this.customers.watchlist = this.customers.watchlist.filter((w) => w.userId !== user.id);
+    this.accounts.anonymize(user);
+  }
+
+  /** Mailpit's place in development: the emails the mock "sent". */
+  outbox(): readonly MockEmail[] {
+    return this.accounts.outbox;
+  }
+
+  /* ---------- Ratings, watchlist and feedback (docs/01 BR-12, BR-13) ---------- */
+
+  myFilms(user: StoredUser): MyFilms {
+    const id = (slug: string) => this.catalogue.filmBySlug.get(slug)?.id;
     return {
-      enabled: this.settings.assistant,
-      dailyLimit: AI_GUEST_DAILY_LIMIT,
-      remaining: Math.max(0, AI_GUEST_DAILY_LIMIT - this.assistantUsedToday()),
+      watchlist: this.watchItemsOf(user).flatMap((w) => id(w.film) ?? []),
+      ratings: this.ratingsOf(user).flatMap((r) => {
+        const filmId = id(r.film);
+        return filmId ? [{ filmId, stars: r.stars, review: r.review }] : [];
+      }),
+      watched: [...new Set(this.watchedOf(user).flatMap((b) => id(b.film) ?? []))],
     };
   }
 
-  chat(body: ChatBody): AssistantReply {
+  rateFilm(user: StoredUser, filmId: string, body: RateBody): MyRating {
+    const film = this.filmByIdOr404(filmId);
+    if (!this.watchedOf(user).some((b) => b.film === film.demo.slug)) {
+      throw new MockApiError('FORBIDDEN', 'You can rate a film after watching it.');
+    }
+    const existing = this.ratingsOf(user).find((r) => r.film === film.demo.slug);
+    if (existing) {
+      existing.stars = body.stars;
+      existing.review = body.review;
+    } else {
+      this.customers.ratings.push({
+        userId: user.id,
+        film: film.demo.slug,
+        stars: body.stars,
+        review: body.review,
+      });
+    }
+    this.saveCustomers();
+    return { filmId: film.id, stars: body.stars, review: body.review };
+  }
+
+  removeRating(user: StoredUser, filmId: string): void {
+    const film = this.filmByIdOr404(filmId);
+    this.customers.ratings = this.customers.ratings.filter(
+      (r) => !(r.userId === user.id && r.film === film.demo.slug),
+    );
+    this.saveCustomers();
+  }
+
+  /** Newest first, with each film's next showtime. */
+  watchlist(user: StoredUser, locale: Locale): WatchlistItem[] {
+    return this.watchItemsOf(user)
+      .flatMap((item) => {
+        const film = this.catalogue.filmBySlug.get(item.film);
+        if (!film) return [];
+        const next = this.upcoming().find((s) => s.film === film);
+        return [
+          {
+            film: this.filmSummary(film, locale),
+            addedAt: item.addedAt,
+            nextShowtime: next
+              ? {
+                  id: next.id,
+                  startsAt: next.startsAt,
+                  cinema: this.cinemaRef(next.cinema, locale),
+                }
+              : null,
+          },
+        ];
+      })
+      .sort((a, b) => b.addedAt.localeCompare(a.addedAt));
+  }
+
+  addToWatchlist(user: StoredUser, filmId: string): void {
+    const film = this.filmByIdOr404(filmId);
+    if (this.watchItemsOf(user).some((w) => w.film === film.demo.slug)) return;
+    this.customers.watchlist.push({
+      userId: user.id,
+      film: film.demo.slug,
+      addedAt: new Date(this.now()).toISOString(),
+    });
+    this.saveCustomers();
+  }
+
+  removeFromWatchlist(user: StoredUser, filmId: string): void {
+    const film = this.filmByIdOr404(filmId);
+    this.customers.watchlist = this.customers.watchlist.filter(
+      (w) => !(w.userId === user.id && w.film === film.demo.slug),
+    );
+    this.saveCustomers();
+  }
+
+  /** One per booking, after the show and within 7 days (BR-13). */
+  sendFeedback(bookingId: string, user: StoredUser, body: FeedbackBody) {
+    const booking = this.bookingOr404(bookingId, user);
+    if (booking.status !== 'confirmed' || Date.parse(booking.endsAt) > this.now()) {
+      throw new MockApiError('FORBIDDEN', 'Feedback opens when the showtime ends.');
+    }
+    const until = Date.parse(booking.endsAt) + FEEDBACK_WINDOW_DAYS * DAY;
+    if (booking.feedback || this.now() > until) {
+      throw new MockApiError('FEEDBACK_CLOSED', 'Feedback for this booking is closed.');
+    }
+    booking.feedback = { ...body, createdAt: new Date(this.now()).toISOString() };
+    this.saveCustomers();
+    return booking.feedback;
+  }
+
+  /* ---------- Assistant (docs/05 Part B) ---------- */
+
+  assistantStatus(viewer: Viewer = null): AssistantStatus {
+    const limit = viewer ? AI_CUSTOMER_DAILY_LIMIT : AI_GUEST_DAILY_LIMIT;
+    return {
+      enabled: this.settings.assistant,
+      dailyLimit: limit,
+      remaining: Math.max(0, limit - this.assistantUsedToday(viewer)),
+    };
+  }
+
+  chat(body: ChatBody, viewer: Viewer = null): AssistantReply {
     if (!this.settings.assistant) throw notFound('The assistant');
-    const used = this.assistantUsedToday();
-    if (used >= AI_GUEST_DAILY_LIMIT) {
+    const limit = viewer ? AI_CUSTOMER_DAILY_LIMIT : AI_GUEST_DAILY_LIMIT;
+    const used = this.assistantUsedToday(viewer);
+    if (used >= limit) {
       throw new MockApiError('ASSISTANT_LIMIT_REACHED', 'You have used today’s messages.');
     }
     this.storage.setItem(
-      ASSISTANT_USAGE_KEY,
+      this.assistantUsageKey(viewer),
       JSON.stringify({ date: tunisToday(new Date(this.now())), used: used + 1 }),
     );
     const reply = scriptedReply(body.messages, {
@@ -408,8 +867,20 @@ export class MockServer {
       showtimeCard: (s) => this.assistantShowtime(s, body.locale),
       filmCard: (film) => this.filmSummary(film, body.locale),
       bestSeats: (s, partySize) => this.bestSeats(s, partySize),
+      myBookings: viewer
+        ? () =>
+            this.bookingsOf(viewer)
+              .filter((b) => this.isUpcoming(b))
+              .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+              .map((b) => this.assistantBooking(b, body.locale))
+        : null,
+      recommendations: () =>
+        this.recommendations({ limit: 3 }, body.locale, viewer).items.map((item) => ({
+          film: item.film,
+          reason: item.reason,
+        })),
     });
-    return { ...reply, remaining: AI_GUEST_DAILY_LIMIT - used - 1 };
+    return { ...reply, remaining: limit - used - 1 };
   }
 
   /* ---------- Time passing ---------- */
@@ -426,6 +897,11 @@ export class MockServer {
   /** Development control: the next seat the visitor asks for is taken a moment earlier (S-08). */
   armLostRace(): void {
     this.loseNextSeat = true;
+  }
+
+  /** Development control: the next payment finds the prices changed or the sales closed. */
+  armPaymentTrouble(trouble: PaymentTrouble | null): void {
+    this.paymentTrouble = trouble;
   }
 
   /* ---------- Views ---------- */
@@ -494,7 +970,7 @@ export class MockServer {
       throw new Error(
         `No ${seatType} price for ${showtime.format} at ${showtime.cinema.demo.slug}`,
       );
-    return price.priceTnd;
+    return price.priceTnd + (this.priceRise.get(showtime.id) ?? 0);
   }
 
   private almostFull(showtime: MockShowtime): boolean {
@@ -575,6 +1051,80 @@ export class MockServer {
     };
   }
 
+  private bookingView(booking: StoredBooking, locale: Locale): Booking {
+    const film = this.catalogue.filmBySlug.get(booking.film);
+    const cinema = this.catalogue.cinemaBySlug.get(booking.cinema);
+    if (!film || !cinema) throw notFound('This booking');
+    const live = this.catalogue.showtimeById.get(booking.showtimeId);
+    const now = this.now();
+    const startsAt = Date.parse(booking.startsAt);
+    const endsAt = Date.parse(booking.endsAt);
+    const cancelUntil = startsAt - CANCELLATION_CUTOFF_HOURS * HOUR;
+    const feedbackUntil = endsAt + FEEDBACK_WINDOW_DAYS * DAY;
+    const confirmed = booking.status === 'confirmed';
+    const screenId =
+      cinema.screens.find((s) => s.name === booking.screen)?.id ??
+      deterministicUuid(`screen|${booking.cinema}|${booking.screen}`);
+    const standard = cinema.demo.prices.find(
+      (p) => p.format === booking.format && p.seatType === 'standard',
+    );
+    return {
+      id: booking.id,
+      reference: booking.reference,
+      ticketCode: booking.ticketCode,
+      status: booking.status,
+      createdAt: booking.createdAt,
+      showtime: {
+        id: booking.showtimeId,
+        startsAt: booking.startsAt,
+        endsAt: booking.endsAt,
+        format: booking.format,
+        audioLanguage: booking.audioLanguage,
+        subtitleLanguage: booking.subtitleLanguage,
+        version: booking.version,
+        screen: { id: screenId, name: booking.screen },
+        fromPriceTnd: standard?.priceTnd ?? 0,
+        almostFull: live ? this.almostFull(live) : false,
+        film: this.filmSummary(film, locale),
+        cinema: this.cinemaRef(cinema, locale),
+      },
+      seats: booking.seats.map((seat) => ({ ...seat })),
+      peopleCount: peopleCount(booking.seats),
+      totalTnd: booking.totalTnd,
+      checkedInAt: booking.checkedInAt,
+      cancelledAt: booking.cancelledAt,
+      cancelReason: booking.cancelReason,
+      refundTnd: booking.refundTnd,
+      upcoming: confirmed && endsAt > now,
+      cancelUntil: new Date(cancelUntil).toISOString(),
+      canCancel: confirmed && !booking.checkedInAt && now <= cancelUntil,
+      feedbackUntil: new Date(feedbackUntil).toISOString(),
+      feedbackOpen: confirmed && endsAt <= now && now <= feedbackUntil && !booking.feedback,
+      feedback: booking.feedback
+        ? { ...booking.feedback, reasons: [...booking.feedback.reasons] }
+        : null,
+    };
+  }
+
+  private assistantBooking(booking: StoredBooking, locale: Locale): AssistantBooking {
+    const film = this.catalogue.filmBySlug.get(booking.film);
+    const cinema = this.catalogue.cinemaBySlug.get(booking.cinema);
+    if (!film || !cinema) throw notFound('This booking');
+    return {
+      id: booking.id,
+      reference: booking.reference,
+      startsAt: booking.startsAt,
+      film: {
+        slug: film.demo.slug,
+        title: film.demo.originalTitle,
+        posterUrl: `/media/posters/${film.demo.slug}.svg`,
+      },
+      cinema: this.cinemaRef(cinema, locale),
+      screen: booking.screen,
+      seats: booking.seats.map((seat) => `${seat.row}${String(seat.number)}`),
+    };
+  }
+
   /* ---------- Rules ---------- */
 
   /** Showtimes that haven't started, in start order. */
@@ -584,7 +1134,69 @@ export class MockServer {
   }
 
   private salesOpen(showtime: MockShowtime): boolean {
-    return showtime.startsAtMs > this.now();
+    return !this.closedSales.has(showtime.id) && showtime.startsAtMs > this.now();
+  }
+
+  /** Confirmed and the showtime hasn't ended. */
+  private isUpcoming(booking: StoredBooking): boolean {
+    return booking.status === 'confirmed' && Date.parse(booking.endsAt) > this.now();
+  }
+
+  private popularity(film: MockFilm): number {
+    const daysOut = -film.demo.releaseOffsetDays;
+    const freshness = daysOut <= 14 ? 1.6 : daysOut <= 35 ? 1.2 : 1;
+    return Math.log10(film.demo.demoRating.count + 10) * freshness * film.demo.demoRating.average;
+  }
+
+  /** 1 for the most popular film now showing down towards 0; 0 when not showing. */
+  private popularityRank(): (film: MockFilm) => number {
+    const showing = this.catalogue.films
+      .filter((film) => this.filmStatus(film) === 'now_showing')
+      .sort((a, b) => this.popularity(b) - this.popularity(a));
+    return (film) => {
+      const index = showing.indexOf(film);
+      return index < 0 ? 0 : 1 - index / showing.length;
+    };
+  }
+
+  /** Films now showing, or coming within 30 days (docs/05 §A2). */
+  private recommendable(): MockFilm[] {
+    const until = new Date(Date.parse(`${this.catalogue.today}T12:00:00Z`) + SOON_DAYS * DAY)
+      .toISOString()
+      .slice(0, 10);
+    return this.catalogue.films.filter((film) => {
+      const status = this.filmStatus(film);
+      return status === 'now_showing' || (status === 'coming_soon' && film.releaseDate <= until);
+    });
+  }
+
+  private tasteOf(user: StoredUser): Taste {
+    const film = (slug: string) => this.catalogue.filmBySlug.get(slug);
+    const watched = [...new Set(this.watchedOf(user).map((b) => b.film))].flatMap(
+      (slug) => film(slug) ?? [],
+    );
+    const booked = new Set(
+      this.bookingsOf(user)
+        .filter((b) => this.isUpcoming(b))
+        .flatMap((b) => film(b.film) ?? []),
+    );
+    const ratings = new Map<MockFilm, number>();
+    for (const rating of this.ratingsOf(user)) {
+      const rated = film(rating.film);
+      if (rated) ratings.set(rated, rating.stars);
+    }
+    return {
+      watched,
+      booked,
+      ratings,
+      watchlist: this.watchItemsOf(user).flatMap((w) => film(w.film) ?? []),
+      genres: user.genres,
+    };
+  }
+
+  private genreName(slug: string, locale: Locale): string {
+    const genre = this.catalogue.genres.find((g) => g.slug === slug);
+    return genre ? pickLocalized(genre.name, locale) : slug;
   }
 
   private assertSalesOpen(showtime: MockShowtime): void {
@@ -663,7 +1275,6 @@ export class MockServer {
     if (showtime) this.freeSeats(showtime, checkout, checkout.seatIds);
     checkout.seatIds = [];
     checkout.status = status;
-    if (this.activeCheckoutId === checkout.id) this.activeCheckoutId = null;
   }
 
   /** Changes seats, then broadcasts the change, as the API does after commit. */
@@ -683,11 +1294,11 @@ export class MockServer {
   /** The sweeper (docs/04 §7): ends expired checkouts and frees expired holds, with their events. */
   private sweep(): void {
     const now = this.now();
-    const active =
-      this.activeCheckoutId === null ? undefined : this.checkouts.get(this.activeCheckoutId);
-    if (active && active.expiresAt <= now) {
-      this.endCheckout(active, 'expired');
-      this.hub.publishCheckoutExpired({ checkoutId: active.id });
+    for (const checkout of this.checkouts.values()) {
+      if (checkout.status === 'active' && checkout.expiresAt <= now) {
+        this.endCheckout(checkout, 'expired');
+        this.hub.publishCheckoutExpired({ checkoutId: checkout.id });
+      }
     }
     for (const [showtimeId, states] of this.inventory.entries()) {
       const expired = [...states.entries()]
@@ -746,10 +1357,47 @@ export class MockServer {
 
   /* ---------- Lookups ---------- */
 
-  private activeCheckout(): VisitorCheckout | undefined {
-    if (this.activeCheckoutId === null) return undefined;
-    const checkout = this.checkouts.get(this.activeCheckoutId);
-    return checkout?.status === 'active' ? checkout : undefined;
+  /**
+   * The visitor's active checkout: a signed-in customer's own, else the guest's, which the customer
+   * can claim (docs/04 §8). A guest doesn't see a checkout that belongs to a customer.
+   */
+  private activeCheckout(viewer: Viewer): VisitorCheckout | undefined {
+    const active = [...this.checkouts.values()].filter((c) => c.status === 'active');
+    return (
+      (viewer ? active.find((c) => c.userId === viewer.id) : undefined) ??
+      active.find((c) => c.userId === null)
+    );
+  }
+
+  private bookingsOf(user: StoredUser): StoredBooking[] {
+    return this.customers.bookings.filter((b) => b.userId === user.id);
+  }
+
+  /** Confirmed bookings whose showtime has ended: the customer can rate the film (BR-12). */
+  private watchedOf(user: StoredUser): StoredBooking[] {
+    return this.bookingsOf(user).filter(
+      (b) => b.status === 'confirmed' && Date.parse(b.endsAt) <= this.now(),
+    );
+  }
+
+  private ratingsOf(user: StoredUser) {
+    return this.customers.ratings.filter((r) => r.userId === user.id);
+  }
+
+  private watchItemsOf(user: StoredUser) {
+    return this.customers.watchlist.filter((w) => w.userId === user.id);
+  }
+
+  private bookingOr404(id: string, user: StoredUser): StoredBooking {
+    const booking = this.customers.bookings.find((b) => b.id === id && b.userId === user.id);
+    if (!booking) throw notFound('This booking');
+    return booking;
+  }
+
+  private filmByIdOr404(id: string): MockFilm {
+    const film = this.catalogue.films.find((f) => f.id === id);
+    if (!film) throw notFound('This film');
+    return film;
   }
 
   private seatsOf(checkout: VisitorCheckout): MockSeat[] {
@@ -774,9 +1422,14 @@ export class MockServer {
     };
   }
 
-  private assistantUsedToday(): number {
+  /** Each customer has their own count; the guest's is the browser's. */
+  private assistantUsageKey(viewer: Viewer): string {
+    return viewer ? `${ASSISTANT_USAGE_KEY}:${viewer.id}` : ASSISTANT_USAGE_KEY;
+  }
+
+  private assistantUsedToday(viewer: Viewer = null): number {
     try {
-      const saved = JSON.parse(this.storage.getItem(ASSISTANT_USAGE_KEY) ?? 'null') as {
+      const saved = JSON.parse(this.storage.getItem(this.assistantUsageKey(viewer)) ?? 'null') as {
         date?: unknown;
         used?: unknown;
       } | null;
