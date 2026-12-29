@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.8 (2026-12-29): D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS` (1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
+Status: agreed during planning (2026-12-25) · Version 1.9 (2026-12-29): F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout (1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
 
 ## 1. Overview
 
@@ -182,12 +182,12 @@ Every error uses the same JSON shape with a stable code, which the web app trans
 
 | HTTP status | Used for |
 |---|---|
-| 400 | Invalid input (`VALIDATION_FAILED`, `SEAT_LIMIT_REACHED`) |
-| 401 | Not signed in, or the token expired (`UNAUTHENTICATED`) |
+| 400 | Invalid input (`VALIDATION_FAILED`, `SEAT_LIMIT_REACHED`); a verification or reset link that is unknown, expired or used (`LINK_INVALID`) |
+| 401 | Not signed in, or the token expired (`UNAUTHENTICATED`, the only code the web app answers with a refresh); sign-in failed or a wrong current password (`INVALID_CREDENTIALS`) |
 | 402 | Simulated payment declined (`PAYMENT_DECLINED`) |
 | 403 | Signed in but not allowed (`EMAIL_NOT_VERIFIED`; `FORBIDDEN` for a wrong role) |
 | 404 | Not found, including resources of another cinema, so nothing leaks (`NOT_FOUND`) |
-| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED`, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS` |
+| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED`, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`, `FEEDBACK_CLOSED` |
 | 429 | Rate limit (`RATE_LIMITED`) or assistant limit (`ASSISTANT_LIMIT_REACHED`) reached |
 | 500 | Unexpected server error (`INTERNAL_ERROR`); details are logged, never sent |
 
@@ -198,6 +198,7 @@ The codes and statuses live in `packages/shared/src/errors.ts`.
 | Code | `details` |
 |---|---|
 | `VALIDATION_FAILED` | `{ issues: [{ path, message }] }`, one per invalid field; `path` joins field names with dots, e.g. `seatIds.0` |
+| `PRICE_CHANGED` | `{ totalTnd }`, the total the server calculated |
 | `SEAT_UNAVAILABLE` | `{ seatIds }`: the seats someone else took first |
 | `SEAT_LIMIT_REACHED` | `{ maxPeople }` |
 | `ACTIVE_CHECKOUT_EXISTS` | `{ checkoutId, showtimeId }`: the visitor's other checkout |
@@ -308,6 +309,7 @@ All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
 | GET | `/showtimes/:id` | One showtime with prices |
 | GET | `/showtimes/:id/seats` | Seat map with states as seen by the requester |
 | GET | `/recommendations?limit=&cinema=` | Personal when signed in, popular otherwise; `cinema` is a guest's last chosen cinema |
+| GET | `/films/:slug/similar?limit=` | "You might also like": film-to-film similarity, the same for every visitor |
 
 ### Authentication and account
 
@@ -319,6 +321,7 @@ All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
 | GET, PATCH, DELETE | `/me` | Profile; delete account |
 | PUT | `/me/genres` | Favourite genres |
 | POST | `/me/password` | Change password |
+| GET | `/me/films` | Watchlist film ids, ratings and the films the customer can rate (watched), for badges and buttons |
 
 ### Checkout and bookings
 
@@ -331,7 +334,7 @@ All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
 | DELETE | `/checkouts/:id` | Visitor | Release everything |
 | POST | `/checkouts/:id/release` | Visitor | Same, for `navigator.sendBeacon` when the page closes |
 | POST | `/checkouts/:id/claim` | Customer | Move a guest checkout to the signed-in account |
-| POST | `/checkouts/:id/pay` | Customer | Simulated payment, needs an `Idempotency-Key` header; creates the booking |
+| POST | `/checkouts/:id/pay` | Customer | Simulated payment, needs an `Idempotency-Key` header; creates the booking. The checkout's `canSimulateDecline` says whether `simulateDecline` is honoured (`PAYMENT_SIMULATE_FAILURES`) |
 | GET | `/bookings`, `/bookings/:id` | Customer | Own bookings and tickets |
 | POST | `/bookings/:id/cancel` | Customer | Cancel (3-hour rule) with simulated refund |
 | GET | `/bookings/:id/calendar.ics` | Customer | Calendar file |

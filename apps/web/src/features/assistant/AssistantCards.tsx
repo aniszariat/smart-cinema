@@ -47,6 +47,7 @@ export function AssistantCards({
 function cardKey(card: AssistantCard): string {
   if (card.type === 'film') return `film-${card.film.id}`;
   if (card.type === 'seats') return `seats-${card.seats.map((seat) => seat.id).join('-')}`;
+  if (card.type === 'booking') return `booking-${card.booking.id}`;
   return `showtime-${card.showtime.id}`;
 }
 

@@ -29,6 +29,8 @@ export const recommendationReasonSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('popular'), cinema: z.string().nullable() }),
   /** "Highly rated by Smart Cinema audiences". */
   z.object({ kind: z.literal('quality') }),
+  /** "Similar to {film}": the film page's "You might also like" (docs/05 §A6). */
+  z.object({ kind: z.literal('similar'), film: z.string() }),
 ]);
 export type RecommendationReason = z.infer<typeof recommendationReasonSchema>;
 
@@ -53,4 +55,17 @@ export const getRecommendations = defineEndpoint({
   path: '/recommendations',
   query: recommendationsQuerySchema,
   response: recommendationsSchema,
+});
+
+/**
+ * "You might also like" on a film page (docs/05 §A6): films now showing or coming soon that share
+ * the director, cast or genres, the closest first. The same for every visitor, so guests see it too.
+ */
+export const getSimilarFilms = defineEndpoint({
+  method: 'GET',
+  path: '/films/:slug/similar',
+  query: z.object({ limit: z.coerce.number().int().min(1).max(20).default(8) }),
+  response: z.object({
+    items: z.array(z.object({ film: filmSummarySchema, reason: recommendationReasonSchema })),
+  }),
 });

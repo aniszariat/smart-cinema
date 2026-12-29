@@ -25,6 +25,15 @@ export const MAX_PEOPLE_PER_BOOKING = 10;
 /** Customers can cancel up to 3 hours before the start (BR-04). */
 export const CANCELLATION_CUTOFF_HOURS = 3;
 
+/** Screening feedback can be given until 7 days after the show ends (BR-13). */
+export const FEEDBACK_WINDOW_DAYS = 7;
+/** Longest film review and feedback comment (docs/03 §8). */
+export const REVIEW_MAX_LENGTH = 1000;
+
+/** How long account links work (docs/02 §5.4). */
+export const PASSWORD_RESET_LINK_MINUTES = 60;
+export const EMAIL_VERIFICATION_LINK_HOURS = 24;
+
 /** Check-in opens 60 minutes before the start and closes 30 minutes after (BR-09). */
 export const CHECK_IN_OPENS_MINUTES_BEFORE = 60;
 export const CHECK_IN_CLOSES_MINUTES_AFTER = 30;
@@ -50,6 +59,16 @@ export const API_PREFIX = '/api';
  * texts in that language (docs/02 §4.5).
  */
 export const LANGUAGE_HEADER = 'Accept-Language';
+
+/**
+ * The refresh and sign-out endpoints accept only requests with this header, on top of the
+ * SameSite cookie (docs/02 §5.1): browsers never add it to a request from another site.
+ */
+export const CSRF_HEADER = 'X-Requested-With';
+export const CSRF_HEADER_VALUE = 'smart-cinema';
+
+/** A UUID the browser makes for each payment attempt, so a retry never pays twice (docs/04 §9). */
+export const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
 export function isRtl(locale: Locale): boolean {
   return RTL_LOCALES.includes(locale);

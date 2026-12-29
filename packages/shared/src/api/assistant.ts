@@ -21,6 +21,7 @@ import {
   totalTndSchema,
 } from '../primitives';
 import { cinemaRefSchema, filmSummarySchema, versionSchema } from './catalogue';
+import { recommendationReasonSchema } from './recommendations';
 
 export const assistantStatusSchema = z.object({
   /** False while AI_MODEL, AI_BASE_URL or AI_API_KEY is empty: the chat button is hidden (AI-07). */
@@ -85,8 +86,25 @@ export const assistantCardSchema = z.discriminatedUnion('type', [
     peopleCount: z.number().int().positive(),
     totalTnd: totalTndSchema,
   }),
-  /** "See showtimes" opens the film page. */
-  z.object({ type: z.literal('film'), film: filmSummarySchema }),
+  /** "See showtimes" opens the film page. A recommendation carries its reason (docs/05 §A4). */
+  z.object({
+    type: z.literal('film'),
+    film: filmSummarySchema,
+    reason: recommendationReasonSchema.optional(),
+  }),
+  /** Signed in only (`get_my_bookings`): "Show ticket" opens the ticket page. */
+  z.object({
+    type: z.literal('booking'),
+    booking: z.object({
+      id: idSchema,
+      reference: z.string().min(1),
+      startsAt: isoDateTimeSchema,
+      film: z.object({ slug: slugSchema, title: z.string(), posterUrl: mediaUrlSchema.nullable() }),
+      cinema: cinemaRefSchema,
+      screen: z.string().min(1),
+      seats: z.array(z.string().min(1)).min(1),
+    }),
+  }),
 ]);
 export type AssistantCard = z.infer<typeof assistantCardSchema>;
 

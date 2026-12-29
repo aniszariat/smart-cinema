@@ -10,7 +10,11 @@ import { idSchema } from './primitives';
 export const ERROR_STATUS = {
   VALIDATION_FAILED: 400,
   SEAT_LIMIT_REACHED: 400,
+  /** A verification or password reset link that is unknown, expired or already used. */
+  LINK_INVALID: 400,
   UNAUTHENTICATED: 401,
+  /** Sign-in failed, or the current password given to change it or delete the account is wrong. */
+  INVALID_CREDENTIALS: 401,
   PAYMENT_DECLINED: 402,
   EMAIL_NOT_VERIFIED: 403,
   FORBIDDEN: 403,
@@ -22,6 +26,10 @@ export const ERROR_STATUS = {
   SHOWTIME_OVERLAP: 409,
   SALES_CLOSED: 409,
   CANCELLATION_CLOSED: 409,
+  EMAIL_TAKEN: 409,
+  ACCOUNT_HAS_UPCOMING_BOOKINGS: 409,
+  /** Feedback was already sent for this booking, or the 7 days have passed (BR-13). */
+  FEEDBACK_CLOSED: 409,
   RATE_LIMITED: 429,
   ASSISTANT_LIMIT_REACHED: 429,
   INTERNAL_ERROR: 500,
@@ -74,6 +82,9 @@ export const seatLimitDetailsSchema = z.object({ maxPeople: z.number().int().pos
 
 /** ACTIVE_CHECKOUT_EXISTS: the visitor's other checkout, released only with `replaceExisting`. */
 export const activeCheckoutDetailsSchema = z.object({ checkoutId: idSchema, showtimeId: idSchema });
+
+/** PRICE_CHANGED: the total the server calculated; the customer checks it and pays again (P-06). */
+export const priceChangedDetailsSchema = z.object({ totalTnd: z.number().int().nonnegative() });
 
 /** Builds the VALIDATION_FAILED body from a failed Zod parse of a request. */
 export function validationErrorBody(error: z.ZodError): ApiErrorBody {

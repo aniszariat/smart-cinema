@@ -570,6 +570,8 @@ export class MockServer {
       seats,
       peopleCount: peopleCount(seats),
       totalTnd: seats.reduce((sum, seat) => sum + seat.priceTnd, 0),
+      // The mock is development only, where PAYMENT_SIMULATE_FAILURES is on.
+      canSimulateDecline: true,
     };
   }
 

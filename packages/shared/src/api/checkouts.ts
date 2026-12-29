@@ -12,6 +12,13 @@
  * - HOLD_EXPIRED (409): the checkout isn't active any more (expired, released or paid)
  * - SALES_CLOSED (409): the showtime has started or was cancelled
  * - NOT_FOUND (404): no such showtime, seat or checkout of this visitor
+ *
+ * Claim and payment (signed-in customers, docs/04 §8–§9) also answer:
+ * - UNAUTHENTICATED (401)
+ * - EMAIL_NOT_VERIFIED (403): a later booking before the email is confirmed (BR-11); seats stay held
+ * - PRICE_CHANGED (409, `totalTnd`): prices changed during the hold; the customer checks the new
+ *   total and pays again (P-06)
+ * - PAYMENT_DECLINED (402): the simulated card was declined; seats stay held
  */
 import { z } from 'zod';
 
@@ -19,6 +26,7 @@ import { MAX_PEOPLE_PER_BOOKING } from '../constants';
 import { defineEndpoint } from '../endpoint';
 import { checkoutStatusSchema, seatTypeSchema } from '../enums';
 import { idSchema, isoDateTimeSchema, priceTndSchema, totalTndSchema } from '../primitives';
+import { bookingSchema } from './bookings';
 import { showtimeDetailSchema } from './catalogue';
 
 const seatIdsSchema = z
@@ -54,6 +62,8 @@ export const checkoutSchema = z.object({
   /** A couple seat counts as 2. */
   peopleCount: z.number().int().nonnegative().max(MAX_PEOPLE_PER_BOOKING),
   totalTnd: totalTndSchema,
+  /** PAYMENT_SIMULATE_FAILURES is on: the payment card offers "Simulate a declined payment". */
+  canSimulateDecline: z.boolean(),
 });
 export type Checkout = z.infer<typeof checkoutSchema>;
 
@@ -112,4 +122,33 @@ export const releaseCheckoutBeacon = defineEndpoint({
   method: 'POST',
   path: '/checkouts/:id/release',
   response: z.undefined(),
+});
+
+/**
+ * Moves the guest's checkout to the signed-in customer (docs/04 §8). The timer doesn't change; the
+ * customer's other active checkout, if any, is released. Claiming one's own checkout succeeds.
+ */
+export const claimCheckout = defineEndpoint({
+  method: 'POST',
+  path: '/checkouts/:id/claim',
+  response: checkoutSchema,
+});
+
+export const payCheckoutBodySchema = z.object({
+  /** The total the customer saw; a different server total answers PRICE_CHANGED. */
+  expectedTotalTnd: totalTndSchema,
+  /** Honoured only when PAYMENT_SIMULATE_FAILURES is on (P-03). */
+  simulateDecline: z.boolean().default(false),
+});
+
+/**
+ * Simulated payment; needs the `Idempotency-Key` header, a new UUID per attempt. Creates the
+ * booking and answers it with 201. Repeating a request with the same key answers the same booking
+ * (P-04).
+ */
+export const payCheckout = defineEndpoint({
+  method: 'POST',
+  path: '/checkouts/:id/pay',
+  body: payCheckoutBodySchema,
+  response: bookingSchema,
 });

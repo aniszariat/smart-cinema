@@ -19,6 +19,8 @@ export interface EndpointDefinition {
   body?: z.ZodType;
   /** Successful response body. */
   response: z.ZodType;
+  /** `text` for a file such as a calendar event: the body is read as text, not JSON. */
+  responseType?: 'json' | 'text';
 }
 
 export function defineEndpoint<const E extends EndpointDefinition>(endpoint: E): E {
