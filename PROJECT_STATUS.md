@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2, the customer screen design, is in progress in `design/d2-customer/` (built on the approved D1 prototype): D2-01 to D2-09 are designed and checked on phone and computer in the four languages; next, publishing for review and the user's approval. `main` holds the docs and approved designs; `develop_frontend_v1` holds the frontend and the D2 work in progress, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2, the customer screen design, is designed, checked and published as a private page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk); it waits for the user's approval (D2-11) before F2 starts. `main` holds the docs and approved designs; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -16,7 +16,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
-| D2. Customer screen design | 🔄 In Progress | 9 / 11 |
+| D2. Customer screen design | 🔄 In Progress | 10 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
@@ -95,8 +95,8 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D2-07 | Recommendations with reasons | ✅ Done | 2026-12-29 | Home "Recommended for you" replaces "Popular this week" for customers, scored with the docs/05 signals (watchlist, similar films, director, favourite genres, popularity, quality; at most 3 per main genre) and showing the strongest reason ("On your watchlist", "From Christopher Nolan, director of Inception", "Because you like sci-fi", "Because you watched Oppenheimer"). New customers get popularity and quality; saved genres apply at once. Film page "You might also like" ("Similar to {film}") for every visitor, and "Rate this film" / "Your rating: 5/5" once watched |
 | D2-08 | Signed-in assistant extras | ✅ Done | 2026-12-29 | Greets the customer by first name; starting chips "My next booking", "Recommend me a film", "Something funny tonight"; booking cards (film, cinema, screen, time, seats, reference, "Show ticket") and film cards (rating, the recommendation reason, "See showtimes"); 50 messages a day instead of 10. A guest asking for bookings is told to sign in. The conversation restarts on sign-in and sign-out |
 | D2-09 | Phone and computer layouts, 4 languages, dark and light | ✅ Done | 2026-12-29 | Every D2 screen and layer (26 review-bar entries) swept on phone and computer in fr, ar, en and de with no page overflow (only the sideways-scrolling date strip extends, by design); spot checks in dark and light, Arabic right to left with references and seat labels kept left to right |
-| D2-10 | Prototype published for review | ⬜ Pending | — | |
-| D2-11 | User approval | ⬜ Pending | — | Closes the stage |
+| D2-10 | Prototype published for review | ✅ Done | 2026-12-29 | Private claude.ai page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk |
+| D2-11 | User approval | 🔄 In Progress | 2026-12-29 | Waiting for the user's review of the prototype and of the new proposals listed in session 6; closes the stage |
 
 ### F2. Customer workflow (frontend)
 
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | D2-10: the D2 prototype is a private claude.ai page for the user's review; session 6 summary | D2 steps, status | `PROJECT_STATUS.md`, `design/README.md` |
 | 2026-12-29 | D2-08 and D2-09: the signed-in assistant (greeting by first name, my bookings, personal recommendations, 50 messages a day) and the phone, language and theme sweep of every D2 screen | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html}` |
 | 2026-12-29 | D2-05, D2-06 and D2-07: account page, watchlist (film-page toggle, badges, Watchlist page), recommendations with reasons on the home page, "You might also like" on the film page | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html, styles.css}` |
 | 2026-12-29 | D2-04 and part of D2-06: My tickets (Upcoming and Past tabs), the ticket page in its four states, the cancel dialog, the film rating sheet and the screening feedback sheet; review-bar shortcuts to each | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html, styles.css}` |
@@ -244,6 +245,31 @@ Newest first.
 | 2026-12-25 | Wrote the planning documents and project rules | Planning rounds finished; requirements, architecture and design agreed | `docs/01`–`docs/07`, `CLAUDE.md` |
 
 ## 3. Session summaries
+
+### Session 6 (2026-12-29)
+
+- **Work completed:**
+  - designed D2, the customer screens, in `design/d2-customer/` (built on the approved D1 prototype) with a commit per step: sign-in, registration, email confirmation and password reset (D2-01); payment and its errors (D2-02); the confirmation and e-ticket with its QR code (D2-03); My tickets, the ticket page and cancellation (D2-04); the account page (D2-05); ratings, screening feedback and the watchlist (D2-06); recommendations with reasons (D2-07); the signed-in assistant (D2-08)
+  - the review bar gained a visitor switch (guest, new customer Karim, returning customer Yasmine with seven bookings in every state), "Go to" entries for every D2 screen and scenarios for each payment error and a wrong current password
+  - swept every D2 screen on phone and computer in fr, ar, en and de (D2-09) and created the private page for review (D2-10)
+- **Key decisions (proposals, waiting for the user's approval with the prototype):**
+  - a password reset link is valid for 60 minutes and an email confirmation link for 24 hours (to record in doc 02 §5.4 once approved)
+  - an account can't be deleted while it has upcoming bookings; the customer cancels them or waits until after the show
+  - cancelled bookings are listed in the Past tab of My tickets, with who cancelled and the refund
+  - the account menu sits in the header (initials button) with My tickets, Watchlist, Account and Sign out
+  - the full-page sign-in and registration link to each other; the checkout sheet keeps its two tabs, and "Forgot password?" works inside the sheet without losing the hold
+  - registering with an email that already has an account says so and offers to sign in
+  - after a first booking without email confirmation, the next payment asks for it with "Resend email" and "I've confirmed it"
+  - the price-change error shows the old total struck through next to the new one
+  - the "simulate a declined payment" switch shows on the payment card when `PAYMENT_SIMULATE_FAILURES` is on
+  - "You might also like" on the film page is shown to guests too (film-to-film similarity needs no history)
+  - the assistant conversation restarts on sign-in and sign-out, so one person's bookings never show to the next
+- **Open issues:**
+  - D2 waits for the user's approval (D2-11); F2 starts after it
+  - the user's own `.gitignore` change is left uncommitted
+  - `develop_frontend_v1` isn't merged into `main` and the repository has no remote; the approved D2 prototype goes to `main` only when the user asks
+  - carried over: the main script size (revisit at release), Playwright runs in Edge, and the defaults marked `*` in doc 01 still haven't been reviewed by the user
+- **Next steps:** the user reviews the D2 page. On approval: record the approved proposals in the docs (doc 02 §5.4 link lifetimes, doc 01 account deletion), mark D2-11 done, then start F2 (customer workflow frontend): its contract in `packages/shared`, the mocks, then the screens following the D2 prototype.
 
 ### Session 5 (2026-12-28 to 2026-12-29)
 

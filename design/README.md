@@ -5,7 +5,7 @@ Clickable prototypes of each workflow's screens, built with the design system in
 | Folder | Stage | Status |
 |---|---|---|
 | `d1-guest/` | D1 · Guest screens | ✅ Approved 2026-12-27 |
-| `d2-customer/` | D2 · Customer screens (built on D1) | 🔄 In progress |
+| `d2-customer/` | D2 · Customer screens (built on D1) | 🔄 Waiting for approval · private page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk |
 
 ## View locally
 
