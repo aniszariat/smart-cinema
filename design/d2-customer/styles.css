@@ -582,3 +582,54 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px}
 .gprompt{padding:20px;display:grid;gap:12px;margin-top:24px}
 .gprompt p{margin:0}
 .gp-done{margin-top:24px}
+
+/* ---------- D2: my tickets, ticket states, cancellation, rating and feedback ---------- */
+.btn.danger{border-color:var(--danger);color:var(--danger);background:transparent}
+.btn.danger:hover{background:var(--hover)}
+.badge.bad{border-color:var(--danger);color:var(--danger)}
+.tkpage{max-width:760px;margin-inline:auto;padding-bottom:24px}
+.tkpage>h1{margin:24px 0 16px}
+.tkpage .banner{margin-bottom:16px}
+.tabs .cnt{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-inline-start:8px;border-radius:999px;background:var(--hover);font-size:12px;font-variant-numeric:tabular-nums}
+.tklist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.tkrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:16px;align-items:start}
+.tkrow.cx>.poster{opacity:.55}
+.tr-main{display:grid;gap:4px;min-width:0}
+.tr-main p{margin:0}
+.tr-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tr-t{margin:0;font:600 17px/1.3 var(--f-body)}
+#device .tr-t a{color:var(--text);text-decoration:none}
+#device .tr-t a:hover{text-decoration:underline}
+.tr-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tr-note{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.tr-note.ok{color:var(--success)}
+.rt-btn svg{width:16px;height:16px;fill:var(--gold);stroke:none}
+.tk-back{margin:16px 0 0;padding-inline:6px 12px}
+.tk-h1{margin:8px 0 16px}
+.tk-note{margin-top:16px}
+.sidebox{padding:20px;display:grid;gap:10px;justify-items:start;margin-top:16px}
+.sidebox p{margin:0}
+.sidebox .tr-acts{margin-top:0}
+.qr-tile.dim{opacity:.35}
+.tk-stamp{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.tk-void{display:grid;justify-items:center;align-content:center;gap:8px;width:min(232px,100%);aspect-ratio:1;border:1px dashed var(--border-strong);border-radius:12px;color:var(--muted);text-align:center;padding:16px}
+.tk-void svg{width:32px;height:32px;color:var(--danger)}
+.starpick,.scorepick{border:0;margin:0;padding:0;min-width:0}
+.starpick legend,.scorepick legend{padding:0;margin-bottom:8px;font:500 14px/20px var(--f-body)}
+.stars-in{display:flex;gap:4px;flex-wrap:wrap}
+.stars-in label{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:8px;color:var(--border-strong);cursor:pointer}
+.stars-in label svg{width:32px;height:32px;fill:currentColor}
+.stars-in label.on{color:var(--gold)}
+.stars-in input,.score-in input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.stars-in label:has(input:focus-visible),.score-in label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.rt-val{display:block;font-size:14px;min-height:20px;margin-top:4px}
+.score-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.score-in label{position:relative;display:grid;place-items:center;min-height:48px;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer}
+.score-ends{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12px;line-height:16px;color:var(--muted)}
+.score-in label:hover{background:var(--hover)}
+.score-in label:has(input:checked){background:var(--text);color:var(--bg);border-color:var(--text)}
+.score-in .sn{font:600 20px/1 var(--f-head)}
+textarea.inp{height:auto;min-height:96px;padding-block:10px;resize:vertical;line-height:22px}
+.hint.cnt{text-align:end;font-variant-numeric:tabular-nums}
+.fb-reasons{display:grid;gap:8px}
+.fb-ctx{margin:0}

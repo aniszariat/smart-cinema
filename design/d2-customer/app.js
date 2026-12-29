@@ -31,7 +31,7 @@
   const S = {
     lang: store.get('lang', 'fr'), theme: store.get('theme', 'dark'), device: store.get('device', window.innerWidth < 700 ? 'phone' : 'desktop'),
     signedIn: false, email: '', me: null, visitor: 'guest', prevHash: 'home', authFail: null, forgotSent: null, resetDone: false,
-    paying: false, payNext: null, payErr: null, payDev: false, gpick: [], gDone: null,
+    paying: false, payNext: null, payErr: null, payDev: false, gpick: [], gDone: null, tkTab: 'up', rtStars: 0, fb: null,
     cinemaPref: store.get('cinema', ''),
     hold: null, lostArmed: false, autoAuth: null, authTab: 'in',
     filters: freshFilters(),
@@ -399,12 +399,17 @@
     const cut = bkStart(b) - 180, d = Math.floor(cut / 1440);
     return t('tk.cancelUntil', { time: `<span class="num">${d === b.d ? '' : dayLong(d) + ' · '}${hm(cut - d * 1440)}</span>` });
   }
+  function qrBlock(b) {
+    if (b.status === 'cancelled') return `<div class="tk-void">${ic('xcircle')}<strong>${t('tk.void')}</strong></div>`;
+    if (bkUpcoming(b)) return `<div class="qr-tile">${qrSvg(b.ref)}</div>`;
+    return `<div class="qr-tile dim">${qrSvg(b.ref)}</div><p class="tk-stamp">${b.used ? `${ic('check', 's16')}<span>${t('tk.used', { time: `<span class="num">${b.used}</span>` })}</span>` : t('tk.ended')}</p>`;
+  }
   function ticketCard(b) {
     const f = D.films[b.fi], c = D.cinemas[b.ci];
     return `<article class="ticket card" aria-labelledby="tk-film">
   <div class="tk-top">${poster(f)}<div><h2 class="h3" id="tk-film">${esc(f.title)}</h2><div class="meta">${ageBadge(f)}${fmtBadge(b.fmt)}${verBadge(b)}</div></div></div>
   <div class="tk-body">
-    <div class="tk-qr"><div class="qr-tile">${qrSvg(b.ref)}</div><p class="tk-ref"><span class="small muted">${t('tk.ref')}</span><strong dir="ltr">${b.ref}</strong></p><p class="small muted tk-hint">${ic('sun', 's16')}<span>${t('tk.bright')}</span></p></div>
+    <div class="tk-qr">${qrBlock(b)}<p class="tk-ref"><span class="small muted">${t('tk.ref')}</span><strong dir="ltr">${b.ref}</strong></p>${bkUpcoming(b) ? `<p class="small muted tk-hint">${ic('sun', 's16')}<span>${t('tk.bright')}</span></p>` : ''}</div>
     <dl class="dl"><dt>${t('co.cinema')}</dt><dd>${esc(c.name)}</dd><dt>${t('co.screen')}</dt><dd>${t('film.screen', { n: b.sn })}</dd><dt>${t('co.when')}</dt><dd class="num">${bkWhen(b)}</dd>
       <dt>${t('co.seats')}</dt><dd class="tk-seats">${bkSeatLines(b)}</dd><dt>${t('tk.people')}</dt><dd>${tp('peopleN', bkPeople(b))}</dd><dt>${t('tk.paid')}</dt><dd class="num">${price(b.total)}</dd></dl>
   </div></article>`;
@@ -895,6 +900,95 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
       actions: [{ k: 'close', label: t('common.close'), cls: 'secondary' }, { k: 'other', label: t('pay.otherTimes'), cls: 'primary', fn: () => { location.hash = 'film-' + fslug; } }] });
   }
 
+  /* ---------- Pages: my tickets and the ticket page; cancellation, film rating and screening feedback ---------- */
+  function pastActs(b) {
+    if (b.status !== 'confirmed' || bkUpcoming(b)) return '';
+    const f = D.films[b.fi], r = S.me.ratings[f.slug];
+    const rate = r
+      ? `<button type="button" class="btn secondary sm rt-btn" data-act="rate" data-film="${f.slug}" aria-label="${esc(t('rt.editAria', { film: f.title, n: r.stars }))}">${icStar}${t('rt.yours', { n: r.stars })}</button>`
+      : `<button type="button" class="btn secondary sm" data-act="rate" data-film="${f.slug}">${t('tk.rate')}</button>`;
+    const fb = b.feedback ? `<span class="tr-note ok">${ic('check', 's16')}${t('tk.fbSent')}</span>`
+      : bkFeedbackOpen(b) ? `<button type="button" class="btn secondary sm" data-act="feedback" data-ref="${b.ref}">${t('tk.fb')}</button>`
+      : `<span class="tr-note muted">${t('tk.fbClosed')}</span>`;
+    return rate + fb;
+  }
+  // Past: newest first; a cancelled booking counts from when it was cancelled.
+  const pastKey = b => (b.status === 'cancelled' ? Math.min(bkStart(b), b.cancelled * 1440 + 720) : bkStart(b));
+  function tkRow(b) {
+    const f = D.films[b.fi], c = D.cinemas[b.ci], up = bkUpcoming(b), cx = b.status === 'cancelled';
+    const badge = cx ? `<span class="badge bad">${t('tk.cancelled')}</span>` : up && b.d === 0 ? `<span class="badge solid">${t('common.today')}</span>` : '';
+    const acts = up ? `<a class="btn primary sm" href="#ticket-${b.ref}">${ic('ticket')}${t('tk.show')}</a>` : pastActs(b);
+    return `<li><article class="tkrow card${cx ? ' cx' : ''}" aria-labelledby="tr-${b.ref}">${poster(f)}<div class="tr-main">
+  <div class="tr-h"><h3 class="tr-t"><a href="#ticket-${b.ref}" id="tr-${b.ref}">${esc(f.title)}</a></h3>${badge}</div>
+  <p class="num">${bkWhen(b)}</p>
+  <p class="small muted">${esc(c.name)} · ${t('film.screen', { n: b.sn })} · <bdi>${b.seats.map(x => x.id).join(', ')}</bdi></p>
+  <p class="small muted"><span dir="ltr">${b.ref}</span></p>
+  ${cx ? `<p class="small muted">${t(b.reason === 'cinema' ? 'tk.byCinema' : 'tk.byYou')} · ${t('tk.refunded', { price: price(b.total) })}</p>` : ''}
+  ${acts ? `<div class="tr-acts">${acts}</div>` : ''}</div></article></li>`;
+  }
+  function pageTickets() {
+    const all = S.me.bookings, cur = S.tkTab;
+    const up = all.filter(bkUpcoming).sort((a, b) => bkStart(a) - bkStart(b)), past = all.filter(b => !bkUpcoming(b)).sort((a, b) => pastKey(b) - pastKey(a));
+    const list = cur === 'up' ? up : past;
+    const empty = cur === 'up'
+      ? `<div class="empty"><span class="ico">${ic('ticket')}</span><h2 class="h3">${t(all.length ? 'tk.noneUp' : 'tk.none')}</h2><p>${t('tk.noneLead')}</p><a class="btn primary" href="#films">${t('co.noneCta')}</a></div>`
+      : `<div class="empty"><span class="ico">${ic('clock')}</span><h2 class="h3">${t('tk.nonePast')}</h2></div>`;
+    const tab = (k, n) => tabBtn('tk', k, `${t('tk.' + k)}<span class="cnt">${n}</span>`, cur);
+    return `<div class="wrap tkpage"><h1 class="h1">${t('nav.tickets')}</h1>${verifyBanner()}
+  <div class="seg tabs" role="tablist" aria-label="${t('nav.tickets')}">${tab('up', up.length)}${tab('past', past.length)}</div>
+  <div id="tp" role="tabpanel" aria-labelledby="tab-${cur}">${list.length ? `<ul class="tklist">${list.map(tkRow).join('')}</ul>` : empty}</div></div>`;
+  }
+  function pageTicket(r) {
+    const b = bookingByRef(r.ref);
+    const back = `<a class="btn ghost sm tk-back" href="#tickets">${ic('arrow-start')}${t('nav.tickets')}</a>`;
+    if (!b) return `<div class="wrap co conf">${back}<div class="empty"><span class="ico">${ic('ticket')}</span><h1 class="h3">${t('conf.missing')}</h1></div></div>`;
+    const up = bkUpcoming(b), cx = b.status === 'cancelled';
+    let after;
+    if (cx) after = `<div class="alert tk-note">${ic('info')}<span>${t(b.reason === 'cinema' ? 'tk.cxCinema' : 'tk.cxYou', { day: dfmt(b.cancelled, { weekday: 'long', day: 'numeric', month: 'long' }), price: price(b.total) })}</span></div>`;
+    else if (up) after = `<div class="btn-row conf-acts"><button type="button" class="btn secondary" data-act="calendar" data-ref="${b.ref}">${ic('calendar')}${t('conf.calendar')}</button></div>
+  <section class="card sidebox" aria-labelledby="cx-t"><h2 class="h3" id="cx-t">${t('cx.h')}</h2><p>${cancelRule(b)}</p>${bkCanCancel(b) ? `<p class="small muted">${t('cx.refund', { price: price(b.total) })}</p><button type="button" class="btn danger" data-act="cancel-bk" data-ref="${b.ref}">${t('cx.confirm')}</button>` : ''}</section>`;
+    else after = `<section class="card sidebox" aria-labelledby="pb-t"><h2 class="h3" id="pb-t">${t('tk.after')}</h2><div class="tr-acts">${pastActs(b)}</div></section>`;
+    return `<div class="wrap co conf">${back}<h1 class="h2 tk-h1">${t(cx ? 'tk.hCancelled' : up ? 'tk.hLive' : 'tk.hPast')}</h1>${ticketCard(b)}${after}</div>`;
+  }
+  // POST /bookings/:id/cancel (BR-04, T-05). The safe choice has the focus.
+  function confirmCancel(b) {
+    openDialog({ icon: 'alert', iconCls: 'warn', title: t('cx.title'),
+      body: t('cx.body', { film: esc(D.films[b.fi].title), when: `<span class="num">${bkWhen(b)}</span>`, seats: `<bdi>${b.seats.map(x => x.id).join(', ')}</bdi>`, price: price(b.total) }),
+      actions: [{ k: 'keep', label: t('cx.keep'), cls: 'secondary', focus: true }, { k: 'go', label: t('cx.confirm'), cls: 'danger', fn: () => doCancel(b) }] });
+  }
+  function doCancel(b) {
+    if (!bkCanCancel(b)) { render(); toast(t('cx.late'), 'error'); return; } // CANCELLATION_CLOSED
+    Object.assign(b, { status: 'cancelled', reason: 'customer', cancelled: 0 });
+    const sh = b.sid && SHOW.get(b.sid); if (sh) b.seats.forEach(x => seatsOf(sh).others.delete(x.id)); // seats back on sale at once
+    render(); document.getElementById('main').focus(); toast(t('cx.done', { price: price(b.total) }), 'ok');
+  }
+  const showErr = (id, msg) => { const e = document.getElementById(id + '-e'); if (!e) return; e.hidden = !msg; e.innerHTML = msg ? `${ic('alert', 's16')}<span>${msg}</span>` : ''; };
+  const optional = () => `<span class="muted">${t('f.optional')}</span>`;
+  const counted = (id, val, rows) => `<textarea class="inp" id="${id}" maxlength="1000" rows="${rows}" aria-describedby="${id}-c">${esc(val)}</textarea><p class="hint cnt" id="${id}-c">${val.length}/1000</p>`;
+  // R-01 / BR-12: one rating per film, after watching it, editable.
+  function openRate(slug) {
+    const f = filmBySlug(slug), cur = S.me.ratings[slug];
+    S.rtStars = cur ? cur.stars : 0;
+    openLayer({ kind: 'sheet', html: sheetShell(t('rt.title', { film: esc(f.title) }), `<form class="form" data-form="rate" data-film="${slug}" novalidate>
+  <fieldset class="starpick" aria-describedby="rt-e"><legend>${t('rt.your')}</legend><div class="stars-in">${[1, 2, 3, 4, 5].map(n => `<label class="${n <= S.rtStars ? 'on' : ''}"><input type="radio" name="rt" value="${n}"${cur && cur.stars === n ? ' checked data-autofocus' : !cur && n === 1 ? ' data-autofocus' : ''}><span class="sr">${t('rt.outOf', { n })}</span>${icStar}</label>`).join('')}</div><span class="rt-val muted" id="rt-val" aria-hidden="true">${S.rtStars ? t('rt.outOf', { n: S.rtStars }) : ''}</span></fieldset>${errP('rt')}
+  <div class="field"><label for="rt-review">${t('rt.review')} ${optional()}</label>${counted('rt-review', cur ? cur.review : '', 4)}</div>
+  <div class="btn-row"><button class="btn primary" type="submit">${t('rt.save')}</button>${cur ? `<button type="button" class="btn ghost" data-act="rate-rm" data-film="${slug}">${t('rt.remove')}</button>` : ''}</div></form>`) });
+  }
+  // R-03 / BR-13: about the cinema, not the film; a score of 3 or lower needs a reason.
+  const FB_REASONS = ['sound', 'picture', 'noise', 'clean', 'seat', 'temp', 'staff', 'other'];
+  function openFeedback(ref) {
+    const b = bookingByRef(ref), f = D.films[b.fi], c = D.cinemas[b.ci];
+    S.fb = { ref, score: 0, reasons: [] };
+    openLayer({ kind: 'sheet', html: sheetShell(t('fb.title'), `<p class="small muted fb-ctx">${esc(f.title)} · ${esc(c.name)}, ${t('film.screen', { n: b.sn })} · <span class="num">${dayLong(b.d)} · ${hm(b.t)}</span></p><p class="keep">${ic('info')}<span>${t('fb.note')}</span></p>
+  <form class="form" data-form="feedback" novalidate>
+  <fieldset class="scorepick" aria-describedby="fb-e"><legend>${t('fb.score')}</legend><div class="score-in">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="fb" value="${n}"${n === 1 ? ' data-autofocus' : ''}><span class="sn" aria-hidden="true">${n}</span><span class="sr">${n}, ${t('fb.s' + n)}</span></label>`).join('')}</div><div class="score-ends" aria-hidden="true"><span>1 · ${t('fb.s1')}</span><span>5 · ${t('fb.s5')}</span></div><span class="rt-val muted" id="fb-val" aria-hidden="true"></span></fieldset>${errP('fb')}
+  <div class="fb-reasons"><p class="flabel" id="fbr-t">${t('fb.reasonsOpt')}</p><div class="chips" role="group" aria-labelledby="fbr-t" aria-describedby="fbr-e">${FB_REASONS.map(k => `<button type="button" class="chip" data-act="fb-reason" data-k="${k}" aria-pressed="false">${t('fb.r.' + k)}</button>`).join('')}</div>${errP('fbr')}</div>
+  <div class="field"><label for="fb-c">${t('fb.comment')} ${optional()}</label>${counted('fb-c', '', 3)}</div>
+  <button class="btn primary lg block" type="submit">${t('fb.send')}</button></form>`) });
+  }
+  // After a sheet closes, put the focus back on the matching control in the re-rendered page.
+  const refocus = (sel, fallback) => { const el = $(sel) || document.getElementById(fallback) || document.getElementById('main'); el.focus(); };
+
   /* ---------- Page: confirmation (booking step 3) ---------- */
   function genresPrompt(b) {
     if (S.gDone === b.ref) return `<div class="alert ok gp-done" id="gp-done" tabindex="-1">${ic('check')}<span>${t('gp.saved', { genres: S.me.genres.map(g => D.genres[g][S.lang]).join(listSep()) })}</span></div>`;
@@ -1157,7 +1251,7 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
   }
   function openDialog({ icon, iconCls = '', title, body, actions }) {
     const acts = {}; actions.forEach(a => { if (a.fn) acts[a.k] = a.fn; });
-    openLayer({ kind: 'dialog', role: 'alertdialog', actions: acts, html: `<span class="ico ${iconCls}" aria-hidden="true">${ic(icon)}</span><h2 class="h3" id="lay-title">${title}</h2><p style="margin-top:8px">${body}</p><div class="dactions">${actions.map((a, i) => `<button type="button" class="btn ${a.cls}" data-act="dlg" data-k="${a.k}"${i === actions.length - 1 ? ' data-autofocus' : ''}>${a.label}</button>`).join('')}</div>` });
+    openLayer({ kind: 'dialog', role: 'alertdialog', actions: acts, html: `<span class="ico ${iconCls}" aria-hidden="true">${ic(icon)}</span><h2 class="h3" id="lay-title">${title}</h2><p style="margin-top:8px">${body}</p><div class="dactions">${actions.map((a, i) => `<button type="button" class="btn ${a.cls}" data-act="dlg" data-k="${a.k}"${a.focus || (i === actions.length - 1 && !actions.some(x => x.focus)) ? ' data-autofocus' : ''}>${a.label}</button>`).join('')}</div>` });
   }
   function openTrailer(slug) {
     const f = filmBySlug(slug);
@@ -1191,11 +1285,13 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     if (h.startsWith('seats-')) { const s = SHOW.get(h.slice(6)); if (s) return { name: 'seats', s, flow: true }; }
     if (h === 'checkout') return { name: 'checkout', flow: true };
     if (h.startsWith('confirmation-')) return { name: 'confirmation', ref: h.slice(13), priv: true };
+    if (h === 'tickets') return { name: 'tickets', priv: true };
+    if (h.startsWith('ticket-')) return { name: 'ticket', ref: h.slice(7), priv: true };
     if (['signin', 'register', 'forgot', 'reset', 'reset-expired', 'verify', 'verify-expired'].includes(h)) return { name: h, auth: true };
     return { name: 'home' };
   }
   const PAGES = { home: pageHome, films: pageFilms, film: pageFilm, cinemas: pageCinemas, cinema: pageCinema, seats: pageSeats, checkout: pageCheckout,
-    confirmation: pageConfirmation, signin: pageSignin, register: pageSignin, forgot: pageForgot, reset: pageReset, 'reset-expired': pageResetExpired, verify: pageVerify, 'verify-expired': pageVerifyExpired };
+    confirmation: pageConfirmation, tickets: pageTickets, ticket: pageTicket, signin: pageSignin, register: pageSignin, forgot: pageForgot, reset: pageReset, 'reset-expired': pageResetExpired, verify: pageVerify, 'verify-expired': pageVerifyExpired };
   let lastKey = null;
   function focusSig(el) {
     if (el.id) return '#' + CSS.escape(el.id);
@@ -1283,7 +1379,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     copt: a => { toggleArr(S.cin.formats, a.dataset.v); a.setAttribute('aria-pressed', S.cin.formats.includes(a.dataset.v)); updateCinemas(); },
     'cchip-rm': a => { if (a.dataset.k === 'city') S.cin.city = ''; else toggleArr(S.cin.formats, a.dataset.v); updateCinemas(); const b = $('[data-act="cfilters"]'); if (b) b.focus(); },
     creset: () => { S.cin.city = ''; S.cin.formats = []; const body = document.getElementById('cbody'); if (body) body.innerHTML = cinFiltersBody(); updateCinemas(); },
-    tab: a => { if (a.dataset.scope === 'film') S.film.tab = a.dataset.tab; else S.cin.tab = a.dataset.tab; render(); },
+    tab: a => { const sc = a.dataset.scope; if (sc === 'film') S.film.tab = a.dataset.tab; else if (sc === 'tk') S.tkTab = a.dataset.tab; else S.cin.tab = a.dataset.tab; render(); },
     day: a => { if (a.dataset.scope === 'film') S.film.day = +a.dataset.day; else S.cin.day = +a.dataset.day; render(); },
     seat: a => onSeat(a.dataset.seat),
     party: a => { S.seatUi.party = clamp(S.seatUi.party + +a.dataset.d, 1, 10); document.getElementById('party').textContent = S.seatUi.party; },
@@ -1306,6 +1402,11 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     },
     forgot: () => { if (LAY && LAY.kind === 'sheet') openForgot(); else location.hash = 'forgot'; },
     pay: () => pay(),
+    'cancel-bk': a => confirmCancel(bookingByRef(a.dataset.ref)),
+    rate: a => openRate(a.dataset.film),
+    'rate-rm': a => { const slug = a.dataset.film; delete S.me.ratings[slug]; closeLayer(true); render(); refocus(`[data-act="rate"][data-film="${slug}"]`); toast(t('rt.removed'), 'ok'); },
+    feedback: a => openFeedback(a.dataset.ref),
+    'fb-reason': a => { toggleArr(S.fb.reasons, a.dataset.k); a.setAttribute('aria-pressed', S.fb.reasons.includes(a.dataset.k)); if (S.fb.reasons.length) showErr('fbr', ''); },
     'pay-checked': () => { S.me.verified = true; S.payErr = null; render(); toast(t('pay.verifiedToast'), 'ok'); pstatus('In the app this re-reads the account (GET /me). Here we assume you opened the link from the email.'); },
     calendar: a => pstatus(`In the app this downloads ${a.dataset.ref}.ics (GET /api/bookings/:id/calendar.ics) for any calendar app. Downloads are blocked in this preview.`),
     genre: a => { toggleArr(S.gpick, a.dataset.g); a.setAttribute('aria-pressed', S.gpick.includes(a.dataset.g)); if (S.gpick.length) document.getElementById('gp-e').hidden = true; },
@@ -1334,7 +1435,20 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
       S.forgotSent = email; render(); document.getElementById('st-h').focus();
     },
     reset: f => { if (!checkForm(f)) return; if (S.signedIn) signOut(); S.resetDone = true; render(); document.getElementById('st-h').focus(); },
-    ai: () => { const inp = document.getElementById('ai-in'), v = inp.value; inp.value = ''; aiSend(v); }
+    ai: () => { const inp = document.getElementById('ai-in'), v = inp.value; inp.value = ''; aiSend(v); },
+    rate: f => {
+      if (!S.rtStars) { showErr('rt', t('rt.err')); f.querySelector('[name="rt"]').focus(); return; }
+      const slug = f.dataset.film;
+      S.me.ratings[slug] = { stars: S.rtStars, review: f.querySelector('#rt-review').value.trim() };
+      closeLayer(true); render(); refocus(`[data-act="rate"][data-film="${slug}"]`); toast(t('rt.saved'), 'ok');
+    },
+    feedback: f => {
+      const fb = S.fb;
+      if (!fb.score) { showErr('fb', t('fb.errScore')); f.querySelector('[name="fb"]').focus(); return; }
+      if (fb.score <= 3 && !fb.reasons.length) { showErr('fbr', t('fb.errReason')); f.querySelector('[data-act="fb-reason"]').focus(); return; }
+      bookingByRef(fb.ref).feedback = { score: fb.score, reasons: [...fb.reasons], comment: f.querySelector('#fb-c').value.trim() };
+      closeLayer(true); render(); refocus('#tr-' + fb.ref, 'pb-t'); toast(t('fb.thanks'), 'ok');
+    }
   };
   device.addEventListener('click', e => {
     POPS.forEach(([id, wrap]) => { const pop = document.getElementById(id); if (pop && !pop.hidden && !e.target.closest(wrap)) togglePop(id, false); });
@@ -1348,6 +1462,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     const el = e.target;
     if (el.id === 'q') { S.filters.q = el.value; updateFilms(); }
     else if (el.id === 'cq') { S.cin.q = el.value; updateCinemas(); }
+    else if (el.tagName === 'TEXTAREA' && el.maxLength > 0) { const c = document.getElementById(el.id + '-c'); if (c) c.textContent = `${el.value.length}/${el.maxLength}`; }
     else if (el.dataset && el.dataset.v && el.getAttribute('aria-invalid') === 'true') validateField(el);
   });
   device.addEventListener('change', e => {
@@ -1362,6 +1477,11 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     else if (el.id === 'f-day') { S.filters.day = el.value === '' ? null : +el.value; updateFilms(); }
     else if (el.id === 'c-city') { S.cin.city = el.value; updateCinemas(); }
     else if (el.id === 'pay-dev') S.payDev = el.checked;
+    else if (el.name === 'rt') {
+      S.rtStars = +el.value; $$('.stars-in label').forEach((l, i) => l.classList.toggle('on', i < S.rtStars));
+      document.getElementById('rt-val').textContent = t('rt.outOf', { n: S.rtStars }); showErr('rt', '');
+    }
+    else if (el.name === 'fb') { S.fb.score = +el.value; document.getElementById('fb-val').textContent = `${el.value} · ${t('fb.s' + el.value)}`; document.getElementById('fbr-t').textContent = t(S.fb.score <= 3 ? 'fb.reasonsReq' : 'fb.reasonsOpt'); showErr('fb', ''); if (S.fb.score > 3) showErr('fbr', ''); }
     else if (el.type === 'checkbox' && el.dataset.v) validateField(el);
   });
   device.addEventListener('focusout', e => {
@@ -1416,6 +1536,8 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     if (parseRoute().priv && !S.signedIn) location.hash = 'home'; else render();
     pstatus(v === 'guest' ? 'Viewing as a guest.' : v === 'new' ? 'Signed in as a new customer: no bookings yet and the email is not confirmed.' : 'Signed in as a returning customer with bookings, ratings and a watchlist.');
   }
+  function asReturning() { if (S.visitor !== 'returning') signIn(persona('returning'), 'returning'); }
+  const later = fn => setTimeout(fn, 150); // after the hash change has rendered the page
   function go(h) { closeLayer(true); if (location.hash === '#' + h) render(); else location.hash = h; }
   function ensureHold() {
     if (S.hold && S.hold.seats.length) return;
@@ -1442,6 +1564,16 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     verify: () => go('verify'),
     'verify-expired': () => go('verify-expired'),
     pay: () => { if (!S.signedIn) signIn(persona('returning'), 'returning'); ensureHold(); go('checkout'); },
+    tickets: () => { asReturning(); S.tkTab = 'up'; go('tickets'); },
+    'tickets-past': () => { asReturning(); S.tkTab = 'past'; go('tickets'); },
+    'tickets-empty': () => { signIn(persona('new'), 'new'); S.tkTab = 'up'; go('tickets'); },
+    'tk-live': () => { asReturning(); go('ticket-SC-7KQ4M2'); },
+    'tk-soon': () => { asReturning(); go('ticket-SC-3MD9PA'); },
+    'tk-used': () => { asReturning(); go('ticket-SC-H2WQ8T'); },
+    'tk-cx': () => { asReturning(); go('ticket-SC-K8RV3N'); },
+    'cancel-dlg': () => { asReturning(); go('ticket-SC-7KQ4M2'); later(() => confirmCancel(bookingByRef('SC-7KQ4M2'))); },
+    rate: () => { asReturning(); S.tkTab = 'past'; go('tickets'); later(() => openRate('oppenheimer')); },
+    feedback: () => { asReturning(); S.tkTab = 'past'; go('tickets'); later(() => openFeedback('SC-H2WQ8T')); },
     'confirm-first': () => { closeLayer(true); signIn(persona('new'), 'new'); ensureHold(); paySuccess(); },
     confirm: () => { closeLayer(true); signIn(persona('returning'), 'returning'); ensureHold(); paySuccess(); },
     ai: () => { closeLayer(true); openAI(); }

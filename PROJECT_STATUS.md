@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2, the customer screen design, is in progress in `design/d2-customer/` (built on the approved D1 prototype): sign-in and account access, payment with its errors, and the confirmation page with the e-ticket are designed (D2-01 to D2-03); next, My tickets and cancellation (D2-04). `main` holds the docs and approved designs; `develop_frontend_v1` holds the frontend and the D2 work in progress, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2, the customer screen design, is in progress in `design/d2-customer/` (built on the approved D1 prototype): sign-in and account access, payment with its errors, the confirmation page, My tickets with cancellation, and the rating and feedback sheets are designed (D2-01 to D2-04, part of D2-06); next, the account page, the watchlist and recommendations. `main` holds the docs and approved designs; `develop_frontend_v1` holds the frontend and the D2 work in progress, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -16,7 +16,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
-| D2. Customer screen design | 🔄 In Progress | 3 / 11 |
+| D2. Customer screen design | 🔄 In Progress | 4 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
@@ -89,9 +89,9 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D2-01 | Sign-in, register, email verification, forgot and reset password | ✅ Done | 2026-12-29 | `design/d2-customer/`, built on the approved D1 prototype. Signed-in header with an account menu (My tickets, Watchlist, Account, Sign out), also in the phone menu; full sign-in and create-account pages (private pages show sign-in in place, then open after sign-in); the "wrong email or password" and "email already registered" errors; forgot password as a page and inside the checkout sheet (the hold timer stays visible); reset password from the email link, its success and expired states; email confirmed and confirmation link expired; a "Confirm your email" banner for later pages. Review bar: a Visitor switch (guest, new customer, returning customer). Checked in the browser in fr, en and ar (phone) |
 | D2-02 | Checkout payment and its error states | ✅ Done | 2026-12-29 | Signed-in payment card: "Paying…" with the button disabled (no double payments), the development-only "Simulate a declined payment" switch (`PAYMENT_SIMULATE_FAILURES`). Errors in the server's order (docs/04 §9): sales closed (dialog, seats released, "See other showtimes"), email not confirmed for a second booking (BR-11: "Resend the link", "I've confirmed it"), hold expired (dialog, back to the seat map), price changed (new total shown, old one struck through, pay again), declined (seats stay held). Each can be forced from the review bar. Checked in the browser in en and ar (phone) |
 | D2-03 | Confirmation page with e-ticket, genres prompt, add to calendar | ✅ Done | 2026-12-29 | Step 3 of 3: "You're booked", the emailed note, the e-ticket (stand-in QR code on a white tile, reference, brightness hint, cinema, screen, date, seats, people, amount paid), "Add to calendar" (an .ics download in the app; downloads are blocked in the preview, so the review bar explains it), "See my tickets", the cancellation rule ("Free cancellation until 17:20"), and after a first booking the favourite-genres prompt (A-02: "Save genres" / "Not now"). Checked in en and ar (phone) |
-| D2-04 | My tickets, ticket page, cancellation dialog | ⬜ Pending | — | |
+| D2-04 | My tickets, ticket page, cancellation dialog | ✅ Done | 2026-12-29 | My tickets: "Upcoming" and "Past" tabs with counts; rows with poster, date, cinema, screen, seats and reference; "Today" and "Cancelled" badges; cancelled bookings sit in Past with who cancelled and the refund; empty states ("No tickets yet. Find a film for tonight."). Ticket page in four states: valid (QR, add to calendar, cancellation box with the rule and refund), within 3 hours (cancellation closed), used ("Used at 20:12", QR greyed), cancelled by the customer or the cinema (QR replaced, refund note). Cancel dialog names the booking, focuses "Keep booking", frees the seats at once. Checked in en and de (phone) |
 | D2-05 | Account page | ⬜ Pending | — | |
-| D2-06 | Rating, screening feedback, watchlist | ⬜ Pending | — | |
+| D2-06 | Rating, screening feedback, watchlist | 🔄 In Progress | 2026-12-29 | Done: the film rating sheet (1–5 stars as a radio group, optional review with a 0/1000 counter, save, change, remove; offered only once the showtime has ended) and the screening feedback sheet (1–5 score, reasons required at 3 or lower, optional comment, once per booking within 7 days, "Feedback sent" / "Feedback closed" afterwards). Still to do: the watchlist |
 | D2-07 | Recommendations with reasons | ⬜ Pending | — | |
 | D2-08 | Signed-in assistant extras | ⬜ Pending | — | |
 | D2-09 | Phone and computer layouts, 4 languages, dark and light | ⬜ Pending | — | |
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | D2-04 and part of D2-06: My tickets (Upcoming and Past tabs), the ticket page in its four states, the cancel dialog, the film rating sheet and the screening feedback sheet; review-bar shortcuts to each | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html, styles.css}` |
 | 2026-12-29 | D2-02 and D2-03: payment card with its five error states and a development-only decline switch; confirmation page with the e-ticket, add to calendar, the cancellation rule and the favourite-genres prompt; review-bar scenarios for each payment outcome | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html, styles.css}` |
 | 2026-12-29 | D2-01: the D2 prototype starts from a copy of D1; sign-in, create account, forgot and reset password, email confirmation pages; account menu; Visitor switch in the review bar. `design/serve.js` uses ES module syntax, because the root `package.json` (phase 0) makes `.js` files modules | Start of D2 | `design/d2-customer/**`, `design/serve.js`, `design/README.md` |
 | 2026-12-29 | F1-09: phase F1 verified; a 360 px journey per language and theme added to the Playwright tests; phase F1 marked done | F1's "done when" | `apps/web/e2e/guest.spec.ts`, `PROJECT_STATUS.md` |
