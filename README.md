@@ -39,7 +39,7 @@ npm run dev
 
 `VITE_MOCK_AREAS` lists the areas answered by the mock API: `guest`, `customer`, `admin`. To change it, copy `.env.example` to `.env` at the repository root (`.env` is never committed). When the variable isn't set, every area is mocked in development; an empty value turns the mocks off and sends every request to the real API through the Vite proxy. The mocks are never part of the production build.
 
-Seat holds live in the browser tab, so a reload starts fresh. Accounts, bookings, ratings and the watchlist are saved in the browser (`localStorage` key `sc-mock-customers`), so a reload stays signed in.
+Seat holds live in the browser tab, so a reload starts fresh, and two tabs or two browsers don't see each other's holds: each runs its own mock. Shared, live seat holds come with the real API (phase B2). Accounts, bookings, ratings and the watchlist are saved in the browser (`localStorage` key `sc-mock-customers`), so a reload stays signed in.
 
 **Demo customers** (created on first use, with bookings around that day; any new registration works too):
 

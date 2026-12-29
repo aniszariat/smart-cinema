@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; designed in D2, waiting for the user's approval) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -160,7 +160,9 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - for a guest, the sign-in / register sheet opens on arrival; closed, it leaves a "Sign in to pay" card with "Sign in" and "Create account"
   - "Forgot password?" works inside the sheet, so the hold isn't lost; the full sign-in and register pages link to each other instead of using tabs
   - the sheet shows the time left on the hold; the header's "Sign in" button (in the menu on phones) opens the same sheet from any page
-  - a payment card marked "Simulated payment, no card needed" with a "Pay 24 TND" button; in development, a "Simulate a declined payment" switch on the card
+  - a payment card with the card form: card number (grouped by 4, the brand shown once recognised), expiry date (MM/YY) and security code, each with its own label and blur-first errors, all left to right in every language; a note says the payment is simulated and no money is taken, and gives the test card with a "Use the test card" button that fills the form; in development, the always-declined test card is listed under a "Development only" badge
+  - "Pay 24 TND" checks the card and turns the card into the code step: "Enter the code we sent to y•••••@example.com" (or "by SMS to +216 •• ••• 456"), one 6-digit field (`autocomplete="one-time-code"`), "Confirm payment", "Send a new code" (counting down 30 seconds), "Send it by email instead" for an SMS code, and the card's brand and last 4 digits with "Change card"; with the mock API, a "Development only" notice shows the code
+  - code errors sit under the field ("That code isn't right. 2 tries left."); after 3 wrong codes, or with no new code left, the card form comes back with an alert
   - payment errors appear above the card: "The price changed" shows the old total struck through beside the new one; "Confirm your email" offers "Resend the link" and "I've confirmed it", keeping the seats held
 - **Ticket:**
   - a large QR code on a white tile, even in dark mode, so scanners read it easily, with a "turn up your brightness" hint
@@ -168,7 +170,7 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - "Cancel booking" with the rule spelled out ("Free cancellation until 18:15")
 - **My tickets:** "Upcoming" and "Past" tabs. Past bookings show "Rate the film" and "How was the screening?". Cancelled bookings are listed under Past, saying who cancelled and the refund.
 - **Watchlist:** each film with its next showing or release date, "See showtimes" and "Remove"; films on it carry an "On your watchlist" badge elsewhere.
-- **Account:** profile, language, theme, favourite genres, password, delete account.
+- **Account:** profile; preferences (language, theme, and payment codes: email or SMS, with an optional mobile number); favourite genres; password; delete account.
 - **Assistant panel:** see [05-smart-features.md](05-smart-features.md#b1-the-experience).
 
 ### Door staff (phones)

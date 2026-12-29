@@ -553,6 +553,22 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px}
 @media (prefers-reduced-motion:reduce){.spin{animation:none;border-inline-end-color:currentColor;opacity:.6}}
 .btn[aria-busy=true]{cursor:progress;opacity:1}
 .devsim{font-size:14px;color:var(--muted)}
+.simnote .btn{margin-top:10px}
+.ccnum{position:relative}
+.ccnum .inp{padding-inline-end:112px}
+.ccbrand{position:absolute;inset-block:0;inset-inline-end:14px;display:flex;align-items:center;font:600 13px/1 var(--f-body);color:var(--muted);pointer-events:none}
+.codein{font:600 24px/1 var(--f-body);letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}
+.nowrap{white-space:nowrap}
+.code-links{display:flex;flex-wrap:wrap;gap:8px}
+.code-links .btn[disabled]{color:var(--muted);cursor:not-allowed;font-variant-numeric:tabular-nums}
+.cardline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--muted)}
+.cardline svg{flex:none}
+.subsec{border-block-start:1px solid var(--border);padding-block-start:16px}
+.radios{border:0;padding:0;margin:0;display:grid;gap:10px;min-width:0}
+.radios legend{padding:0;margin-block-end:4px}
+.phone{display:flex}
+.phone .cc{display:flex;align-items:center;padding:0 12px;border:1px solid var(--border-strong);border-inline-end:0;border-start-start-radius:8px;border-end-start-radius:8px;background:var(--hover);font-variant-numeric:tabular-nums}
+.phone .inp{border-start-start-radius:0;border-end-start-radius:0}
 .devsim .badge{margin-inline-start:4px}
 .sum-total s{font-size:15px;margin-inline-end:6px}
 .conf{max-width:760px}

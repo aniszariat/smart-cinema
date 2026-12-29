@@ -1,6 +1,6 @@
 # Smart Cinema: Data model
 
-Status: agreed during planning (2026-12-25) · Version 1.1 (2026-12-28): `cities` table and `films.year` added with the F1 catalogue contract
+Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-30): mobile number and payment-code channel on `users`, `payment_challenges`, card brand and last 4 digits on `payments`, the one hold extension at payment (designed in D2, waiting for the user's approval) (1.1: `cities` table and `films.year` added with the F1 catalogue contract)
 
 PostgreSQL, managed with Drizzle migrations. Names use `snake_case`. Every table has a `uuid` primary key (`gen_random_uuid()`) unless noted, plus `created_at` / `updated_at` (`timestamptz`, default `now()`) where useful.
 
@@ -31,6 +31,7 @@ erDiagram
   SHOWTIMES ||--o{ BOOKINGS : "booked for"
   BOOKINGS ||--o{ BOOKING_SEATS : contains
   BOOKINGS ||--o{ PAYMENTS : "paid by"
+  CHECKOUTS ||--o{ PAYMENT_CHALLENGES : "confirmed by"
   BOOKINGS ||--o| SCREENING_FEEDBACK : receives
   USERS ||--o{ RATINGS : gives
   FILMS ||--o{ RATINGS : receives
@@ -56,6 +57,8 @@ erDiagram
 | `feedback_reason` | `sound`, `picture`, `noise`, `cleanliness`, `seat_comfort`, `temperature`, `staff`, `other` |
 | `feedback_status` | `new`, `acknowledged`, `resolved` |
 | `token_type` | `verify_email`, `reset_password`, `staff_invite` |
+| `code_channel` | `email`, `sms` |
+| `payment_challenge_status` | `pending`, `confirmed`, `replaced`, `locked` |
 
 ## 3. Cinemas, screens and seats
 
@@ -210,7 +213,9 @@ One row per seat per showtime, created together with the showtime by copying the
 | `cinema_id` | FK → cinemas, nullable | Required for `door_staff` and `cinema_manager` (CHECK) |
 | `preferred_locale` | `locale` | Used for emails |
 | `theme` | text, `dark` or `light` | |
-| `email_verified_at`, `last_login_at`, `disabled_at`, `deleted_at` | timestamptz | Deleted accounts are anonymized; bookings kept for reports |
+| `phone` | text, nullable | Tunisian mobile in E.164 (`+216` and 8 digits); used only for payment codes |
+| `payment_code_channel` | `code_channel`, default `email` | CHECK: `sms` needs a `phone` |
+| `email_verified_at`, `last_login_at`, `disabled_at`, `deleted_at` | timestamptz | Deleted accounts are anonymized (the phone is cleared); bookings kept for reports |
 
 | Table | Columns | Notes |
 |---|---|---|
@@ -230,7 +235,8 @@ A checkout is one visitor's set of held seats for one showtime.
 | `user_id` | FK → users, nullable | Set for customers, or when a guest signs in |
 | `guest_id` | uuid, nullable | From the `sc_gid` cookie |
 | `status` | `checkout_status` | |
-| `expires_at` | timestamptz | `now()` + 8 minutes, set once when the checkout is created with its first seats; never extended |
+| `expires_at` | timestamptz | `now()` + 8 minutes, set once when the checkout is created with its first seats; extended only once, at payment (BR-18) |
+| `hold_extended_at` | timestamptz, nullable | When that one extension happened |
 
 - `CHECK (user_id IS NOT NULL OR guest_id IS NOT NULL)`
 - One active checkout per visitor (business rule BR-03), as partial unique indexes:
@@ -285,7 +291,32 @@ Primary key: (`booking_id`, `seat_id`).
 | `idempotency_key` | text | From the `Idempotency-Key` header |
 | `refunded_at` | timestamptz, nullable | |
 
+| `card_brand` | text, nullable | `visa` or `mastercard`; null for refunds |
+| `card_last4` | char(4), nullable | |
+
 Unique: (`user_id`, `idempotency_key`).
+
+### `payment_challenges`
+
+One card entry waiting for its confirmation code ([04](04-booking-and-seat-holds.md) §9). The card number and security code are never stored.
+
+| Column | Type | Notes |
+|---|---|---|
+| `checkout_id` | FK → checkouts | |
+| `user_id` | FK → users | |
+| `status` | `payment_challenge_status`, default `pending` | |
+| `channel` | `code_channel` | Where the current code went |
+| `sent_to` | text | Masked, as shown to the customer: `y•••••@example.com` or `+216 •• ••• 456` |
+| `code_hash` | text | HMAC-SHA-256 of the current code |
+| `code_expires_at` | timestamptz | 5 minutes after sending |
+| `codes_sent` | smallint, default 1 | At most 3 |
+| `last_sent_at` | timestamptz | A new code at most every 30 seconds |
+| `wrong_attempts` | smallint, default 0 | 3 → `locked` |
+| `total_tnd` | integer | The total the code confirms |
+| `card_brand` | text | `visa` or `mastercard` |
+| `card_last4` | char(4) | |
+
+Partial unique index: one `pending` challenge per checkout.
 
 ## 8. Engagement
 

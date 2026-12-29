@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.10 (2026-12-29): account pages, the web client's one refresh-and-retry, `qrcode` pinned, the confirmation route (1.9: F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout; 1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
+Status: agreed during planning (2026-12-25) · Version 1.11 (2026-12-30): card payment in two steps with a confirmation code by email or SMS, `SmsSender`, the `SMS_*` and `PAYMENT_CODE_SECRET` settings (designed in D2, waiting for the user's approval) (1.10: account pages, the web client's one refresh-and-retry, `qrcode` pinned, the confirmation route (1.9: F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout; 1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build))
 
 ## 1. Overview
 
@@ -115,6 +115,7 @@ smart_cinema/
 │   │   │   ├── realtime/         Socket.IO server, rooms, event broadcasting
 │   │   │   ├── jobs/             pg-boss setup and job handlers
 │   │   │   ├── mail/             Email templates (4 languages) and sender
+│   │   │   ├── sms/              Text messages (4 languages) and the SmsSender (provider, or Mailpit in development)
 │   │   │   ├── lib/              Errors, logger, auth middleware, permissions, time helpers
 │   │   │   ├── app.ts            Express app (no listening; used by tests)
 │   │   │   └── server.ts         Starts HTTP, Socket.IO, sweeper and job workers
@@ -153,7 +154,7 @@ smart_cinema/
 | `pricing` | Cinema price lists, price calculation |
 | `showtimes` | Scheduling, overlap rules, seat inventory creation, cancellation, seat blocking |
 | `checkouts` | Seat holds, timers, guest-to-customer claim (the concurrency core: [04-booking-and-seat-holds.md](04-booking-and-seat-holds.md)) |
-| `payments` | `PaymentProvider` interface and the simulated provider |
+| `payments` | `PaymentProvider` interface and the simulated provider; payment confirmation codes |
 | `bookings` | Booking creation, tickets, QR codes, cancellation and refunds |
 | `checkin` | Door staff scanning and lookup |
 | `engagement` | Ratings, watchlist, screening feedback |
@@ -188,13 +189,13 @@ Every error uses the same JSON shape with a stable code, which the web app trans
 
 | HTTP status | Used for |
 |---|---|
-| 400 | Invalid input (`VALIDATION_FAILED`, `SEAT_LIMIT_REACHED`); a verification or reset link that is unknown, expired or used (`LINK_INVALID`) |
+| 400 | Invalid input (`VALIDATION_FAILED`, `SEAT_LIMIT_REACHED`, `TEST_CARD_REQUIRED`, `PAYMENT_CODE_WRONG`); a verification or reset link that is unknown, expired or used (`LINK_INVALID`) |
 | 401 | Not signed in, or the token expired (`UNAUTHENTICATED`, the only code the web app answers with a refresh); sign-in failed or a wrong current password (`INVALID_CREDENTIALS`) |
 | 402 | Simulated payment declined (`PAYMENT_DECLINED`) |
 | 403 | Signed in but not allowed (`EMAIL_NOT_VERIFIED`; `FORBIDDEN` for a wrong role) |
 | 404 | Not found, including resources of another cinema, so nothing leaks (`NOT_FOUND`) |
-| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED`, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`, `FEEDBACK_CLOSED` |
-| 429 | Rate limit (`RATE_LIMITED`) or assistant limit (`ASSISTANT_LIMIT_REACHED`) reached |
+| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED`, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`, `FEEDBACK_CLOSED`, `PAYMENT_CODE_EXPIRED`, `PAYMENT_CODE_LOCKED`, `PAYMENT_CODE_LIMIT` |
+| 429 | Rate limit (`RATE_LIMITED`), assistant limit (`ASSISTANT_LIMIT_REACHED`) reached, or a new payment code asked for too soon (`PAYMENT_CODE_TOO_SOON`) |
 | 500 | Unexpected server error (`INTERNAL_ERROR`); details are logged, never sent |
 
 The codes and statuses live in `packages/shared/src/errors.ts`.
@@ -208,6 +209,8 @@ The codes and statuses live in `packages/shared/src/errors.ts`.
 | `SEAT_UNAVAILABLE` | `{ seatIds }`: the seats someone else took first |
 | `SEAT_LIMIT_REACHED` | `{ maxPeople }` |
 | `ACTIVE_CHECKOUT_EXISTS` | `{ checkoutId, showtimeId }`: the visitor's other checkout |
+| `PAYMENT_CODE_WRONG` | `{ attemptsLeft }` |
+| `PAYMENT_CODE_TOO_SOON` | `{ retryAfterSeconds }` |
 
 ### 4.4 Configuration
 
@@ -231,13 +234,15 @@ All settings come from environment variables, validated with Zod at startup. The
 | `AI_CUSTOMER_DAILY_LIMIT` | `50` | Assistant messages per customer per day |
 | `TMDB_API_KEY` | `<TMDB_API_KEY>` | **Placeholder.** Film import (optional) |
 | `HOLD_MINUTES` | `8` | Seat hold duration (only lowered in tests) |
-| `PAYMENT_SIMULATE_FAILURES` | `false` | Shows the "simulate a declined payment" option |
+| `PAYMENT_SIMULATE_FAILURES` | `false` | Accepts the always-declined test card and lists it on the payment form |
+| `PAYMENT_CODE_SECRET` | *(long random string)* | Keys the HMAC that stores payment codes |
+| `SMS_API_URL`, `SMS_API_KEY`, `SMS_SENDER` | `<SMS_API_URL>`, `<SMS_API_KEY>`, `<SMS_SENDER>` | **Placeholders.** SMS provider for payment codes |
 | `VITE_MOCK_AREAS` | `guest,customer,admin` | Development only: areas the mock API answers in the browser (section 8.3). Not set: every area; empty: none |
 | `PLAYWRIGHT_CHANNEL` | *(empty)* | End-to-end tests: empty uses Playwright's Chromium; `msedge` or `chrome` uses a browser installed on the machine |
 
 There is one `.env` at the repository root: the API reads it, and Vite reads it too (`envDir`), exposing only the `VITE_*` variables to the browser.
 
-If the three `AI_*` values aren't filled in, the assistant is turned off and its button is hidden. If `TMDB_API_KEY` is empty, the import button is hidden.
+If the three `AI_*` values aren't filled in, the assistant is turned off and its button is hidden. If `TMDB_API_KEY` is empty, the import button is hidden. If the `SMS_*` values are empty, text messages go to Mailpit in development (as an email to `<number>@sms.localhost`, so codes can be read at :8025); in production, SMS codes are turned off and the account page offers email only.
 
 ### 4.5 Time and money
 
@@ -325,7 +330,7 @@ All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
 | POST | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | Account and session |
 | POST | `/auth/verify-email`, `/auth/resend-verification` | Email verification |
 | POST | `/auth/forgot-password`, `/auth/reset-password` | Password reset |
-| GET, PATCH, DELETE | `/me` | Profile; delete account |
+| GET, PATCH, DELETE | `/me` | Profile (name, language, theme, mobile number, payment-code channel); delete account |
 | PUT | `/me/genres` | Favourite genres |
 | POST | `/me/password` | Change password |
 | GET | `/me/films` | Watchlist film ids, ratings and the films the customer can rate (watched), for badges and buttons |
@@ -341,7 +346,9 @@ All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
 | DELETE | `/checkouts/:id` | Visitor | Release everything |
 | POST | `/checkouts/:id/release` | Visitor | Same, for `navigator.sendBeacon` when the page closes |
 | POST | `/checkouts/:id/claim` | Customer | Move a guest checkout to the signed-in account |
-| POST | `/checkouts/:id/pay` | Customer | Simulated payment, needs an `Idempotency-Key` header; creates the booking. The checkout's `canSimulateDecline` says whether `simulateDecline` is honoured (`PAYMENT_SIMULATE_FAILURES`) |
+| POST | `/checkouts/:id/payment` | Customer | Payment step 1: checks the checkout ([04](04-booking-and-seat-holds.md) §9) and the test card, then sends a confirmation code by email or SMS. The checkout's `canSimulateDecline` says whether the declined test card is accepted and listed (`PAYMENT_SIMULATE_FAILURES`) |
+| POST | `/checkouts/:id/payment/code` | Customer | A new code, optionally by email instead of SMS (30-second wait, 3 codes per card entry) |
+| POST | `/checkouts/:id/payment/confirm` | Customer | Payment step 2: the code, with an `Idempotency-Key` header; creates the booking |
 | GET | `/bookings`, `/bookings/:id` | Customer | Own bookings and tickets |
 | POST | `/bookings/:id/cancel` | Customer | Cancel (3-hour rule) with simulated refund |
 | GET | `/bookings/:id/calendar.ics` | Customer | Calendar file |
@@ -398,7 +405,8 @@ On connection, the server reads the access token (sent in the handshake) or the 
 | Task | How | What it does |
 |---|---|---|
 | Hold sweeper | In-process timer, every 5 s | Releases expired holds, marks checkouts expired, broadcasts the freed seats. Safe to run on several servers at once. Correctness doesn't depend on it (see doc 04). |
-| `send-email` | pg-boss job, retried with backoff | Tickets, welcome and verification, password reset, cancellations, staff invitations |
+| `send-email` | pg-boss job, retried with backoff | Tickets, welcome and verification, password reset, payment codes, cancellations, staff invitations |
+| `send-sms` | pg-boss job, retried for up to 2 minutes (codes expire after 5) | Payment codes by SMS |
 | `showtime-ended` | pg-boss job scheduled at each showtime's end | Sends the "rate the film and the screening" invitation |
 | `showtime-cancelled` | pg-boss job | Cancels and refunds every booking of a cancelled showtime, then emails customers |
 | `daily-cleanup` | pg-boss daily schedule | Deletes old refresh tokens, old expired checkouts, and assistant usage counters older than 30 days |
@@ -435,10 +443,10 @@ The frontend is built before the backend ([07](07-implementation-plan.md)), so i
 - **Real rules:** handlers keep state that follows the documented rules:
   - seat holds that expire after 8 minutes (shorter in tests)
   - the 10-person limit and one active checkout per visitor
-  - claim, payment checks in the order of [04](04-booking-and-seat-holds.md) §9, idempotency keys
+  - claim, payment checks in the order of [04](04-booking-and-seat-holds.md) §9, test cards, payment codes (BR-18), idempotency keys
   - the 3-hour cancellation rule, BR-11 email verification, BR-12 ratings and BR-13 feedback
   - roles and cinema scope
-- **Customers between visits:** holds live in memory, so a reload starts fresh. Accounts (passwords hashed), bookings, ratings, watchlist and feedback are saved in `localStorage` (`sc-mock-customers`), and the browser's saved refresh token plays the httpOnly cookie, so a reload stays signed in. The demo customers of `packages/demo-data` are created on first use, with bookings around that day. Emails (verification and reset links, tickets) go to the browser console and `scMock.outbox`, where Mailpit would show them.
+- **Customers between visits:** holds live in memory, so a reload starts fresh. Accounts (passwords hashed), bookings, ratings, watchlist and feedback are saved in `localStorage` (`sc-mock-customers`), and the browser's saved refresh token plays the httpOnly cookie, so a reload stays signed in. The demo customers of `packages/demo-data` are created on first use, with bookings around that day. Emails (verification and reset links, tickets, payment codes) and text messages go to the browser console and `scMock.outbox`, where Mailpit would show them; the payment form also shows the code in a "Development only" notice.
 - **Live updates:** the web app talks to a `RealtimeClient` interface. The real implementation uses Socket.IO; the mock one simulates other visitors holding and releasing seats.
 - **Development controls:** the hold length, the simulated visitors, whether the assistant is configured and the access token lifetime can be changed with the `localStorage` key `sc-mock`. In the browser console, `scMock.loseNextSeat()` loses the next seat to another visitor, `scMock.nextPayment('price-changed' | 'sales-closed')` makes the next payment meet that problem, `scMock.expireSession()` ends the access token so the next request refreshes, and `scMock.resetCustomers()` restores the demo customers (README, "Mock API"). Playwright tests use the same controls.
 - **Data** comes from `packages/demo-data`, the same data the database seed uses later.
@@ -476,11 +484,12 @@ Backend tests never mock the database. Outside services (email, AI, TMDB) are re
 - Input validated with Zod on every route; Drizzle queries are parameterized.
 - helmet headers, plus a strict Content Security Policy for the production build.
 - CORS limited to `WEB_ORIGIN`.
-- Rate limits on sign-in, registration, password reset, seat holds, payment and the assistant.
+- Rate limits on sign-in, registration, password reset, seat holds, payment, payment codes and the assistant.
 - JWT access tokens in memory; refresh tokens rotated, hashed and checked for reuse.
 - Role and cinema scope checked on every back-office request; ownership checked on every customer resource.
 - Ticket codes are random 128-bit values; booking references are short but not guessable in sequence.
-- No card data anywhere.
+- No card numbers or security codes stored or logged (the logger redacts `card.*`); only test card numbers are accepted, in the browser and on the server; only the brand and last 4 digits are kept.
+- Payment codes are random 6-digit values stored as an HMAC (`PAYMENT_CODE_SECRET`), valid 5 minutes, with 3 tries (BR-18).
 - Secrets only in `.env`, which is never committed.
 - Audit log for back-office changes.
 - AI assistant tools are read-only, so a manipulated prompt can't change data ([05](05-smart-features.md#b6-safety-cost-and-privacy)).
@@ -488,6 +497,7 @@ Backend tests never mock the database. Outside services (email, AI, TMDB) are re
 ## 12. Growing later
 
 - **Several API servers:** add a Socket.IO adapter (PostgreSQL or Redis) so events reach every server. The sweeper and the locking design already work with several servers.
-- **Real payments:** implement `PaymentProvider` for a real provider. Payment becomes two steps (start payment, then confirm through the provider's webhook), with the hold extended while a payment is pending.
+- **Real payments:** implement `PaymentProvider` for a real provider. The provider's own check (3-D Secure) replaces our confirmation code, payment confirms through the provider's webhook, and the hold is extended while a payment is pending.
+- **Real SMS:** fill in the `SMS_*` settings for a provider; the `SmsSender` interface already separates it.
 - **Deployment:** the same Docker images on any cloud, with managed PostgreSQL and a real email provider.
 - **Images:** a CDN for posters and backdrops.

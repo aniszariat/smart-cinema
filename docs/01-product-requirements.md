@@ -1,6 +1,6 @@
 # Smart Cinema: Product requirements
 
-Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-29): deleting an account needs the password and waits until no booking is upcoming (1.1: the register form asks to accept the terms of use)
+Status: agreed during planning (2026-12-25) · Version 1.3 (2026-12-30): card payment with test cards and a confirmation code by email or SMS (designed in D2, waiting for the user's approval) (1.2: deleting an account needs the password and waits until no booking is upcoming; 1.1: the register form asks to accept the terms of use)
 
 Rules marked with `*` are defaults proposed while writing these docs. They were not discussed explicitly and can be changed freely.
 
@@ -22,7 +22,7 @@ Version 1 is built as a real product for cinemas: production-minded code, securi
 - Multi-cinema chain: several cinemas, each with its own screens and seat layouts
 - Guest browsing; sign-in asked only at payment
 - Live seat map with 8-minute seat holds and strict concurrency control
-- Simulated payment, e-ticket with QR code (in the app and by email), cancellation with simulated refund
+- Simulated card payment confirmed with a one-time code (by email or SMS), e-ticket with QR code (in the app and by email), cancellation with simulated refund
 - Ratings, watchlist, screening feedback
 - Personal recommendations with reasons; AI assistant
 - Back office for super admins and cinema managers; ticket scanning for door staff
@@ -78,7 +78,7 @@ flowchart LR
   B --> C[Pick seats<br/>8-minute hold starts]
   C --> D{Signed in?}
   D -- No --> E[Sign in or register<br/>over the checkout page]
-  E --> F[Simulated payment]
+  E --> F[Simulated card payment and confirmation code]
   D -- Yes --> F
   F --> G[E-ticket with QR code<br/>in the app and by email]
 ```
@@ -109,10 +109,11 @@ flowchart LR
 
 - **P-01 Summary:** film, cinema, screen, date and time, seats, price per seat, and total in TND.
 - **P-02 Sign-in at checkout:** if the visitor isn't signed in, a sign-in / register sheet opens over the checkout page. Seats and timer are kept.
-- **P-03 Simulated payment:** a "Pay 24 TND" style button. No card details are collected or stored, and the page clearly says the payment is simulated. In development, a "simulate a declined payment" option exists to test failures.
+- **P-03 Simulated card payment:** a card form (card number, expiry date as MM/YY, security code) and a "Pay 24 TND" button. The page says clearly that the payment is simulated and no money is taken. Only the test card numbers listed on the page are accepted, in the browser and on the server, so a real card is never sent. The card number and security code are never stored or logged; only the card brand and its last 4 digits are kept. In development (`PAYMENT_SIMULATE_FAILURES`), a test card that is always declined is listed too.
 - **P-04 No duplicates:** double clicks or retries never create two bookings or two payments.
 - **P-05 Expired hold:** if the hold expires before payment, payment is refused and the customer goes back to the seat map.
 - **P-06 Price check:** if a price changed while seats were held, the customer sees the new total before paying.
+- **P-07 Confirmation code:** once the card is accepted, a 6-digit code goes to the customer's email, or by SMS to their mobile, as chosen in the account (A-07; email by default). Entering it confirms the payment and creates the booking. The customer can ask for a new code, have an SMS code sent by email instead, or change the card. Rules in BR-18.
 
 ### 5.4 E-tickets and bookings
 
@@ -132,6 +133,7 @@ flowchart LR
 - **A-04 Email verification:** a link in the welcome email. The first booking is allowed before verification; later bookings require a verified email.
 - **A-05 Password reset** by email.
 - **A-06 Profile:** name, language, theme (dark or light), favourite genres, change password, delete account. Deleting asks for the password and is refused while the customer has an upcoming booking: they cancel it or wait until after the show.
+- **A-07 Payment codes:** in the account preferences, "Send payment codes by email or SMS" and an optional Tunisian mobile number (+216 and 8 digits), used only for these codes. SMS needs a number. Email is the default. `*`
 
 ### 5.6 Ratings, watchlist and screening feedback
 
@@ -214,7 +216,7 @@ Revenue counts confirmed bookings only; refunded bookings are excluded.
 
 | ID | Rule | Value |
 |---|---|---|
-| BR-01 | Seat hold duration | 8 minutes from the first seat picked; shared by the whole checkout |
+| BR-01 | Seat hold duration | 8 minutes from the first seat picked; shared by the whole checkout (extended once at payment, see BR-18) |
 | BR-02 | Maximum people per booking | 10 (a couple seat counts as 2) |
 | BR-03 | Active holds per visitor | One showtime at a time |
 | BR-04 | Customer cancellation | Up to 3 hours before the start; full simulated refund |
@@ -231,6 +233,7 @@ Revenue counts confirmed bookings only; refunded bookings are excluded.
 | BR-15 | Time zone and clock | Africa/Tunis; 24-hour clock |
 | BR-16 | Languages | French, Arabic, English, German. Default French `*`. Missing film text falls back to English. |
 | BR-17 | Digits | Latin digits (0–9) in every language, including Arabic `*` |
+| BR-18 | Payment codes | 6 digits, valid 5 minutes. 3 wrong entries end the attempt: the card is entered again. A new code at most every 30 seconds and 3 codes per card entry; a new code replaces the previous one. If less than 2 minutes are left on the hold when a code is sent, the hold is extended to 2 minutes from then, once per checkout. `*` |
 
 ## 7. Non-functional requirements
 
@@ -247,7 +250,7 @@ Revenue counts confirmed bookings only; refunded bookings are excluded.
 - **Languages:** 4 languages, with a full right-to-left layout for Arabic.
 - **Responsive:** customer pages phone-first (from 360 px wide), back office computer-first, scanner on phones.
 - **Reliability:** holds expire correctly even after a server restart, because expiry is stored in the database.
-- **Privacy:** minimal personal data, no card data, account deletion available.
+- **Privacy:** minimal personal data; no card numbers or security codes stored (only the brand and last 4 digits); the mobile number is optional and used only for payment codes; account deletion available.
 - **Maintainability:** strict TypeScript, automated tests, decisions documented in `docs/`.
 
 ## 8. Dummy data for development

@@ -33,7 +33,7 @@
   const S = {
     lang: store.get('lang', 'fr'), theme: store.get('theme', 'dark'), device: store.get('device', window.innerWidth < 700 ? 'phone' : 'desktop'),
     signedIn: false, email: '', me: null, visitor: 'guest', prevHash: 'home', authFail: null, forgotSent: null, resetDone: false,
-    paying: false, payNext: null, payErr: null, payDev: false, gpick: [], gDone: null, tkTab: 'up', rtStars: 0, fb: null, acG: null, pwFail: false, pendingWatch: null,
+    paying: false, payNext: null, payErr: null, card: { num: '', exp: '', cvc: '' }, code: null, codeTyped: '', codeNext: null, gpick: [], gDone: null, tkTab: 'up', rtStars: 0, fb: null, acG: null, pwFail: false, pendingWatch: null,
     cinemaPref: store.get('cinema', ''),
     hold: null, lostArmed: false, autoAuth: null, authTab: 'in',
     filters: freshFilters(),
@@ -258,6 +258,7 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     xcircle: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
     msg: '<path d="M4 5h16v11H9l-5 4z"/>'
@@ -361,9 +362,9 @@
   function soonSlot() { let m = Math.ceil((nowMin() + 105) / 15) * 15, d = 0; if (m >= 1440) { d = 1; m -= 1440; } return { d, t: m }; }
   // Two demo accounts: a new customer (nothing yet, email not confirmed) and a returning one with history.
   function persona(kind, email) {
-    const me = { first: 'Karim', last: 'Mansour', email: 'karim.mansour@example.com', verified: false, genres: [], watch: [], ratings: {}, bookings: [], asked: false };
+    const me = { first: 'Karim', last: 'Mansour', email: 'karim.mansour@example.com', verified: false, genres: [], watch: [], ratings: {}, bookings: [], asked: false, phone: '', codes: 'email' };
     if (kind !== 'returning') return me;
-    Object.assign(me, { first: 'Yasmine', last: 'Trabelsi', email: email || 'yasmine.trabelsi@example.com', verified: true, genres: ['scifi', 'thriller'],
+    Object.assign(me, { first: 'Yasmine', last: 'Trabelsi', email: email || 'yasmine.trabelsi@example.com', verified: true, genres: ['scifi', 'thriller'], phone: '98123456', codes: 'sms',
       watch: ['interstellar', 'the-godfather'], asked: true, ratings: { inception: { stars: 5, review: '' }, barbie: { stars: 3, review: '' } } });
     const fi = slug => filmBySlug(slug).i, ci = cinemaIdx;
     const dune = SHOWS.filter(x => x.fi === fi('dune-part-two') && x.fmt === 'IMAX' && x.d >= 1 && x.t >= 18 * 60).sort((a, b) => a.d - b.d || a.t - b.t)[0];
@@ -419,8 +420,9 @@
   </div></article>`;
   }
   const syncVisitor = () => { const el = document.getElementById('pvisitor'); if (el) el.value = S.visitor; };
-  function signIn(me, kind) { S.me = me; S.signedIn = true; S.email = me.email; S.visitor = kind; S.chat = freshChat(me); syncVisitor(); }
-  function signOut() { S.me = null; S.signedIn = false; S.email = ''; S.visitor = 'guest'; S.chat = freshChat(); syncVisitor(); }
+  function signIn(me, kind) { S.me = me; S.signedIn = true; S.email = me.email; S.visitor = kind; S.chat = freshChat(me); clearPayment(); syncVisitor(); }
+  function signOut() { S.me = null; S.signedIn = false; S.email = ''; S.visitor = 'guest'; S.chat = freshChat(); clearPayment(); syncVisitor(); }
+  function clearPayment() { S.card = { num: '', exp: '', cvc: '' }; S.code = null; S.codeTyped = ''; S.payErr = null; }
   const verifyBanner = () => (S.me && !S.me.verified ? `<div class="banner"><span class="bico" aria-hidden="true">${ic('mail')}</span><div class="bb"><strong>${t('ver.banner')}</strong><p class="small muted">${esc(t('ver.bannerBody', { email: S.me.email }))}</p></div><button type="button" class="btn secondary sm" data-act="resend">${t('ver.resend')}</button></div>` : '');
   const ACCT_LINKS = [['tickets', 'ticket', 'nav.tickets'], ['watchlist', 'bookmark', 'nav.watchlist'], ['account', 'user', 'nav.account']];
   const idBlock = () => `<p class="pop-id"><strong>${esc(fullName())}</strong><span class="small muted">${esc(S.me.email)}</span></p>`;
@@ -810,7 +812,7 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
 
   /* ---------- Holds: one checkout, 8 minutes from the first seat, never extended ---------- */
   function startHold(s, ids) { S.hold = { sid: s.id, seats: [...ids], exp: Date.now() + 8 * 60 * 1000, w2: false, w1: false }; }
-  function releaseHold() { S.hold = null; }
+  function releaseHold() { S.hold = null; S.code = null; S.codeTyped = ''; }
   function onSeat(id) {
     const s = S.route.s, { L, others } = seatsOf(s), c = L.byId.get(id), st = stateOf(s, id);
     if (st === 'yours') {
@@ -863,6 +865,12 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
     const ms = S.hold.exp - Date.now(), sec = Math.max(0, Math.ceil(ms / 1000)), txt = mmss(sec);
     $$('[data-timer]').forEach(e => { if (e.textContent !== txt) e.textContent = txt; });
     $$('[data-timer-wrap]').forEach(e => e.classList.toggle('warn', sec <= 120));
+    const rs = $('[data-resend]');
+    if (rs && S.code) {
+      const w = resendWait(), label = w ? t('code.resendIn', { time: mmss(w) }) : t('code.resend');
+      if (rs.textContent !== label) rs.textContent = label;
+      if (rs.disabled !== Boolean(w)) { rs.disabled = Boolean(w); const em = $('[data-resend-email]'); if (em) em.disabled = Boolean(w); }
+    }
     const chip = $('[data-hold-chip]'); if (chip) chip.setAttribute('aria-label', t('hold.aria', { time: txt }));
     if (ms <= 0) { expire(); return; }
     if (sec <= 120 && !S.hold.w2) { S.hold.w2 = true; if (sec > 60) toast(t('seats.warn2'), 'warn'); }
@@ -891,8 +899,7 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
     const byType = groupBy(cells, x => x.k);
     const seatLines = Object.keys(byType).map(k => `<span class="seatline"><span><bdi>${byType[k].map(x => x.id).join(', ')}</bdi> · ${t(k === 'couple' ? 'seat.couple' : 'seat.std')}</span><span class="num">${t('co.each', { price: price(holdPrice(s, byType[k][0])) })}</span></span>`).join('');
     const sign = `<section class="signcard card" aria-labelledby="sg-t"><h2 class="h3" id="sg-t">${t('co.signTitle')}</h2><p class="muted">${t('co.signBody')}</p><div class="btn-row"><button type="button" class="btn primary" data-act="auth" data-tab="in">${t('co.signIn')}</button><button type="button" class="btn secondary" data-act="auth" data-tab="up">${t('co.register')}</button></div></section>`;
-    const pay = `<section class="paycard card" aria-labelledby="py-t"><h2 class="h3" id="py-t">${t('co.payTitle')}</h2><p class="small muted">${esc(t('co.signed', { email: S.email }))}</p><p class="simtag">${ic('check')}${t('co.sim')}</p>${payAlert(total)}<button type="button" class="btn primary lg block" data-act="pay">${t('co.pay', { price: price(total) })}</button>
-  <label class="check devsim"><input type="checkbox" id="pay-dev"${S.payDev ? ' checked' : ''}><span>${t('pay.dev')} <span class="badge">${t('pay.devTag')}</span></span></label></section>`;
+    const pay = S.code ? codeCard(total) : cardCard(total);
     return `<div class="wrap co">${steps(2)}
   <h1 class="h1" style="margin-bottom:16px">${t('co.title')}</h1>
   <section class="sum card" aria-labelledby="sum-t">
@@ -905,24 +912,86 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
   <div class="co-actions"><a class="btn ghost" href="#seats-${s.id}">${ic('arrow-start')}${t('co.change')}</a></div>
 </div>`;
   }
+  /* Payment, step 1: the card (P-03). Only test cards are accepted, in the browser and on the server, so a real card
+     is never sent; the number and security code are never stored. Step 2: the confirmation code (P-07, BR-18). */
+  const TEST_CARD = '4242 4242 4242 4242', DECLINE_CARD = '4000 0000 0000 0002';
+  const TEST_CARDS = { '4242424242424242': 'Visa', '5555555555554444': 'Mastercard', '4000000000000002': 'Visa' };
+  const digits = v => String(v).replace(/\D/g, '');
+  const groups4 = v => digits(v).slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
+  const brandOf = n => (/^4/.test(n) ? 'Visa' : /^(5[1-5]|2[2-7])/.test(n) ? 'Mastercard' : '');
+  function luhn(n) {
+    let sum = 0, alt = false;
+    for (let i = n.length - 1; i >= 0; i--) { let d = +n[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } sum += d; alt = !alt; }
+    return n.length >= 12 && sum % 10 === 0;
+  }
+  const maskEmail = e => { const [u, d] = e.split('@'); return `${u[0]}${'•'.repeat(Math.max(3, u.length - 1))}@${d}`; };
+  const phoneText = p => `+216 ${p.replace(/^(\d{2})(\d{3})(\d{3})$/, '$1 $2 $3')}`;
+  const maskPhone = p => `+216 •• ••• ${p.slice(-3)}`;
+  const codeTo = c => `<bdi dir="ltr" class="nowrap">${esc(c.channel === 'sms' ? maskPhone(S.me.phone) : maskEmail(S.me.email))}</bdi>`;
+  const resendWait = () => (S.code ? Math.max(0, 30 - Math.floor((Date.now() - S.code.at) / 1000)) : 0);
+  const newCode = () => String(100000 + Math.floor(Math.random() * 900000));
+  function busyBtn(btn, label) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${label}`; }
+  function cardCard(total) {
+    const c = S.card, ltrField = (id, label, val, attrs, hint) => `<div class="field"><label for="${id}">${label}</label><input class="inp" id="${id}" dir="ltr" inputmode="numeric" value="${esc(val)}" ${attrs} aria-describedby="${hint ? id + '-h ' : ''}${id}-e">${hint ? `<p class="hint" id="${id}-h">${hint}</p>` : ''}${errP(id)}</div>`;
+    return `<section class="paycard card" aria-labelledby="py-t"><h2 class="h3" id="py-t">${t('co.payTitle')}</h2><p class="small muted">${esc(t('co.signed', { email: S.email }))}</p>
+  <div class="note simnote">${ic('info')}<div><p><strong>${t('card.sim')}</strong> ${t('card.test', { card: `<bdi class="num" dir="ltr">${TEST_CARD}</bdi>` })}</p><button type="button" class="btn secondary sm" data-act="card-fill">${t('card.fill')}</button></div></div>
+  ${payAlert(total)}
+  <form class="form" data-form="card" novalidate>
+    <div class="field"><label for="cc-num">${t('card.number')}</label><div class="ccnum" dir="ltr"><input class="inp" id="cc-num" dir="ltr" inputmode="numeric" autocomplete="cc-number" maxlength="23" data-v="ccnum" value="${esc(c.num)}" aria-describedby="cc-num-e"><span class="ccbrand" id="cc-brand" aria-hidden="true">${brandOf(digits(c.num))}</span></div>${errP('cc-num')}</div>
+    <div class="row2">${ltrField('cc-exp', t('card.expiry'), c.exp, 'autocomplete="cc-exp" maxlength="5" data-v="ccexp"', t('card.expiryHint'))}${ltrField('cc-cvc', t('card.cvc'), c.cvc, 'autocomplete="cc-csc" maxlength="4" data-v="cccvc"', t('card.cvcHint'))}</div>
+    <button type="submit" class="btn primary lg block">${t('co.pay', { price: price(total) })}</button>
+  </form>
+  <p class="devsim">${t('card.dev', { card: `<bdi class="num" dir="ltr">${DECLINE_CARD}</bdi>` })} <span class="badge">${t('pay.devTag')}</span></p></section>`;
+  }
+  function codeCard(total) {
+    const c = S.code, wait = resendWait();
+    return `<section class="paycard card" aria-labelledby="py-t"><h2 class="h3" id="py-t">${t('code.title')}</h2>
+  <p>${t(c.channel === 'sms' ? 'code.sentSms' : 'code.sentEmail', { to: codeTo(c) })}</p>
+  ${payAlert(total)}
+  <form class="form" data-form="code" novalidate>
+    <div class="field"><label for="cd-in">${t('code.label')}</label><input class="inp codein" id="cd-in" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-v="code" value="${esc(S.codeTyped)}" aria-describedby="cd-in-e">${errP('cd-in')}</div>
+    <button type="submit" class="btn primary lg block">${t('code.confirm', { price: price(total) })}</button>
+  </form>
+  <div class="code-links">${c.sends < 3
+    ? `<button type="button" class="btn ghost sm" data-act="code-resend" data-resend${wait ? ' disabled' : ''}>${wait ? t('code.resendIn', { time: mmss(wait) }) : t('code.resend')}</button>${c.channel === 'sms' ? `<button type="button" class="btn ghost sm" data-act="code-email" data-resend-email${wait ? ' disabled' : ''}>${t('code.byEmail')}</button>` : ''}`
+    : `<p class="small muted">${t('code.noMore')}</p>`}</div>
+  <p class="cardline">${ic('card')}<span>${t('code.card', { brand: c.brand, last4: `<bdi class="num" dir="ltr">${c.last4}</bdi>` })}</span><button type="button" class="btn ghost sm" data-act="code-change">${t('code.change')}</button></p>
+  <p class="devsim">${t('code.dev', { code: `<strong class="num" dir="ltr">${c.value}</strong>` })} <span class="badge">${t('pay.devTag')}</span></p></section>`;
+  }
+  // POST /checkouts/:id/payment/code: a new code replaces the last one; 30 seconds apart, 3 per card entry (BR-18).
+  function resendCode(channel) {
+    const c = S.code; if (!c || resendWait() || c.sends >= 3) return;
+    Object.assign(c, { value: newCode(), sends: c.sends + 1, at: Date.now(), channel: channel || c.channel });
+    S.codeTyped = ''; S.payErr = null; render();
+    const inp = $('#cd-in'); if (inp) inp.focus();
+    toast(t('code.sentAgain', { to: codeTo(c) }), 'ok');
+  }
+  function codeError(msg) {
+    render();
+    const inp = $('#cd-in'); if (!inp) return;
+    inp.setAttribute('aria-invalid', 'true'); showErr('cd-in', msg); inp.focus(); inp.select();
+  }
   const holdPrice = (s, c) => seatPrice(s, c) + (S.hold && S.hold.bump ? (c.k === 'couple' ? 4 : 2) : 0);
   function payAlert(total) {
     const e = S.payErr; if (!e) return '';
     const box = (tone, icon, title, body, extra = '') => `<div class="alert ${tone} pay-alert" role="alert" tabindex="-1">${ic(icon)}<div class="ab"><strong>${title}</strong><p>${body}</p>${extra}</div></div>`;
     if (e.k === 'declined') return box('error', 'alert', t('pay.declinedT'), t('pay.declined'));
+    if (e.k === 'locked') return box('error', 'lock', t('code.lockedT'), t('code.locked'));
     if (e.k === 'price') return box('warn', 'info', t('pay.priceT'), t('pay.price', { new: `<strong class="num">${price(total)}</strong>`, old: `<span class="num">${price(e.old)}</span>` }));
     return box('warn', 'mail', t('pay.verifyT'), esc(t('pay.verify', { email: S.me.email })),
       `<div class="btn-row"><button type="button" class="btn secondary sm" data-act="resend">${t('pay.resend')}</button><button type="button" class="btn ghost sm" data-act="pay-checked">${t('pay.checked')}</button></div>`);
   }
-  // POST /checkouts/:id/pay. The server checks in this order (docs/04 §9): sales open, email rule (BR-11), hold, price, then the charge.
-  function pay() {
-    const h = S.hold, btn = $('[data-act="pay"]');
-    if (!h || !btn || S.paying) return; // the button is disabled while paying, so a double click sends nothing (P-04)
+  // POST /checkouts/:id/payment (step 1). The server checks in this order (docs/04 §9): sales open, email rule (BR-11),
+  // hold, price, then the test card; then it sends the code by email or SMS, as chosen in the account (A-07).
+  function pay(form) {
+    const h = S.hold, btn = form.querySelector('[type="submit"]');
+    if (!h || S.paying || !checkForm(form)) return; // the button is disabled while paying, so a double click sends nothing (P-04)
     S.paying = true; S.payErr = null;
-    btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${t('pay.paying')}`;
+    busyBtn(btn, t('card.checking'));
+    const num = digits(S.card.num);
     let out = S.payNext; S.payNext = null;
     if (!out && !S.me.verified && S.me.bookings.length) out = 'unverified';
-    if (!out && S.payDev) out = 'declined';
+    if (!out && num === digits(DECLINE_CARD)) out = 'declined';
     setTimeout(() => {
       S.paying = false;
       if (S.hold !== h) return; // the hold ran out meanwhile: the expiry dialog is already showing
@@ -930,14 +999,25 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
       if (out === 'closed') { salesClosed(); return; }
       if (out === 'price') { const s = SHOW.get(h.sid); h.old = myCells(s).reduce((n, x) => n + holdPrice(s, x), 0); h.bump = true; }
       if (out) { S.payErr = { k: out, old: h.old }; render(); const a = $('.pay-alert'); if (a) a.focus(); return; }
-      paySuccess();
+      sendCode(num);
     }, 900);
+  }
+  // The code goes where the account says; less than 2 minutes left on the hold → 2 minutes from now, once (BR-18).
+  function sendCode(num) {
+    const me = S.me, h = S.hold;
+    S.code = { value: newCode(), channel: me.codes === 'sms' && me.phone ? 'sms' : 'email', sends: 1, at: Date.now(), wrong: 0, brand: TEST_CARDS[num], last4: num.slice(-4) };
+    S.card.cvc = ''; S.codeTyped = '';
+    const extend = leftSec() < 120 && !h.extended;
+    if (extend) Object.assign(h, { exp: Date.now() + 120000, extended: true, w2: true, w1: false });
+    render();
+    const inp = $('#cd-in'); if (inp) inp.focus();
+    if (extend) toast(t('code.extended'), 'info');
   }
   function paySuccess() {
     const h = S.hold, s = SHOW.get(h.sid), cells = myCells(s), ref = newRef(h.sid + ':' + h.exp);
     const b = bookingFromShow(s, cells, ref, h.bump);
     cells.forEach(c => seatsOf(s).others.set(c.id, 'booked'));
-    releaseHold(); S.payErr = null; S.gpick = []; S.gDone = null;
+    releaseHold(); S.payErr = null; S.gpick = []; S.gDone = null; S.card = { num: '', exp: '', cvc: '' };
     S.me.bookings.unshift(b);
     closeLayer(true);
     location.hash = 'confirmation-' + ref;
@@ -1063,7 +1143,12 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
     <div class="field"><span class="flabel">${t('auth.email')}</span><p class="ro"><span>${esc(me.email)}</span><span class="badge ${me.verified ? 'ok' : 'warn'}">${t(me.verified ? 'ac.verified' : 'ac.unverified')}</span></p></div>
     <div><button class="btn primary" type="submit">${t('ac.save')}</button></div></form>`)}
   ${sec('ac-pr', t('ac.prefs'), `<div class="field"><label for="ac-lang">${t('ac.lang')}</label><select class="sel" id="ac-lang" aria-describedby="ac-lang-h">${Object.keys(LANGS).map(k => `<option value="${k}" lang="${k}"${S.lang === k ? ' selected' : ''}>${LANGS[k]}</option>`).join('')}</select><p class="hint" id="ac-lang-h">${t('ac.langHint')}</p></div>
-    <div class="field"><span class="flabel" id="ac-th">${t('ac.theme')}</span><div class="seg" role="group" aria-labelledby="ac-th" style="justify-self:start"><button type="button" data-act="set-theme" data-theme="dark" aria-pressed="${S.theme === 'dark'}">${t('theme.dark')}</button><button type="button" data-act="set-theme" data-theme="light" aria-pressed="${S.theme === 'light'}">${t('theme.light')}</button></div></div>`)}
+    <div class="field"><span class="flabel" id="ac-th">${t('ac.theme')}</span><div class="seg" role="group" aria-labelledby="ac-th" style="justify-self:start"><button type="button" data-act="set-theme" data-theme="dark" aria-pressed="${S.theme === 'dark'}">${t('theme.dark')}</button><button type="button" data-act="set-theme" data-theme="light" aria-pressed="${S.theme === 'light'}">${t('theme.light')}</button></div></div>
+    <form class="form subsec" data-form="codes" novalidate id="ac-codes"><fieldset class="radios"><legend class="flabel">${t('ac.codesBy')}</legend><p class="hint">${t('ac.codesLead')}</p>
+      <label class="check"><input type="radio" name="codes" value="email"${me.codes !== 'sms' ? ' checked' : ''}><span>${t('ac.byEmail')} <span class="muted">· <bdi>${esc(me.email)}</bdi></span></span></label>
+      <label class="check"><input type="radio" name="codes" value="sms"${me.codes === 'sms' ? ' checked' : ''}><span>${t('ac.bySms')}</span></label></fieldset>
+      <div class="field"><label for="ac-phone">${t('ac.phone')}</label><div class="phone" dir="ltr"><span class="cc" aria-hidden="true">+216</span><input class="inp" id="ac-phone" type="tel" dir="ltr" inputmode="numeric" autocomplete="tel-national" maxlength="8" data-v="phone" value="${esc(me.phone)}" aria-describedby="ac-phone-h ac-phone-e"></div><p class="hint" id="ac-phone-h">${t('ac.phoneHint')}</p>${errP('ac-phone')}</div>
+      <div><button class="btn secondary" type="submit">${t('ac.codesSave')}</button></div></form>`)}
   ${sec('ac-g', t('ac.genres'), `<p class="muted">${t('ac.genresLead')}</p><div class="chips" role="group" aria-labelledby="ac-g">${Object.keys(D.genres).map(g => `<button type="button" class="chip" data-act="ac-genre" data-g="${g}" aria-pressed="${S.acG.includes(g)}">${D.genres[g][S.lang]}</button>`).join('')}</div><div><button type="button" class="btn secondary" data-act="ac-genres-save">${t('gp.save')}</button></div>`)}
   ${sec('ac-pw', t('ac.pw'), `<form class="form" data-form="password" novalidate>${formAlert()}<input type="email" autocomplete="username" value="${esc(me.email)}" hidden readonly>${pwField('ac-pwc', t('ac.pwCur'), false)}${pwField('ac-pwn', t('auth.newPw'), true)}<div><button class="btn secondary" type="submit">${t('ac.pwBtn')}</button></div></form>`)}
   ${sec('ac-so', t('acct.signOut'), `<p class="muted">${t('ac.soLead')}</p><div><button type="button" class="btn secondary" data-act="signout">${ic('logout')}${t('acct.signOut')}</button></div>`)}
@@ -1160,6 +1245,14 @@ ${Object.keys(pl).map(f => `<tr><th scope="row">${f}</th><td class="num">${price
     else if (kind === 'newpw') err = !raw ? t('auth.errReq') : raw.length < 8 ? t('auth.errPw') : raw.length > 128 ? t('auth.errPwMax') : '';
     else if (kind === 'req') err = v ? '' : t('auth.errReq');
     else if (kind === 'terms') err = v ? '' : t('auth.errTerms');
+    else if (kind === 'ccnum') { const n = digits(raw); err = !n ? t('card.errNumber') : !luhn(n) ? t('card.errNumberBad') : TEST_CARDS[n] ? '' : t('card.errTest', { card: `<bdi dir="ltr">${TEST_CARD}</bdi>` }); }
+    else if (kind === 'ccexp') {
+      const m = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(v), now = new Date(), yy = now.getFullYear() % 100, mm = now.getMonth() + 1;
+      err = !m ? t('card.errExpiry') : (+m[2] < yy || (+m[2] === yy && +m[1] < mm)) ? t('card.errExpired') : '';
+    }
+    else if (kind === 'cccvc') err = /^\d{3,4}$/.test(v) ? '' : t('card.errCvc');
+    else if (kind === 'code') err = /^\d{6}$/.test(v) ? '' : t('code.errReq');
+    else if (kind === 'phone') { const sms = inp.form && inp.form.querySelector('[name="codes"]:checked'); err = (v || (sms && sms.value === 'sms')) && !/^\d{8}$/.test(v) ? t('ac.errPhone') : ''; }
     inp.setAttribute('aria-invalid', err ? 'true' : 'false');
     const e = document.getElementById(inp.id + '-e');
     if (e) { e.hidden = !err; e.innerHTML = err ? `${ic('alert', 's16')}<span>${err}</span>` : ''; }
@@ -1528,7 +1621,13 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
       inp.type = show ? 'text' : 'password'; a.setAttribute('aria-label', t(show ? 'auth.hide' : 'auth.show')); a.innerHTML = ic(show ? 'eye-off' : 'eye');
     },
     forgot: () => { if (LAY && LAY.kind === 'sheet') openForgot(); else location.hash = 'forgot'; },
-    pay: () => pay(),
+    'card-fill': () => {
+      S.card = { num: TEST_CARD, exp: `12/${String((new Date().getFullYear() + 3) % 100).padStart(2, '0')}`, cvc: '123' };
+      render(); const b = $('[data-form="card"] [type="submit"]'); if (b) b.focus();
+    },
+    'code-resend': () => resendCode(),
+    'code-email': () => resendCode('email'),
+    'code-change': () => { S.code = null; S.codeTyped = ''; S.payErr = null; render(); const n = $('#cc-num'); if (n) n.focus(); },
     'cancel-bk': a => confirmCancel(bookingByRef(a.dataset.ref)),
     watch: a => {
       const slug = a.dataset.film;
@@ -1583,6 +1682,32 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
       S.me.first = f.querySelector('#ac-first').value.trim(); S.me.last = f.querySelector('#ac-last').value.trim();
       render(); $('[data-form="profile"] [type="submit"]').focus(); toast(t('ac.saved'), 'ok');
     },
+    card: f => pay(f),
+    // POST /checkouts/:id/payment/confirm (step 2), with an idempotency key; 3 wrong codes lock the attempt (BR-18).
+    code: f => {
+      const c = S.code; if (!c || S.paying || !checkForm(f)) return;
+      const typed = f.querySelector('#cd-in').value.trim(), next = S.codeNext; S.codeNext = null;
+      S.paying = true; busyBtn(f.querySelector('[type="submit"]'), t('code.confirming'));
+      setTimeout(() => {
+        S.paying = false;
+        if (S.code !== c) return; // the hold ran out meanwhile
+        if (next === 'expired' || Date.now() - c.at > 5 * 60 * 1000) { codeError(t('code.expiredErr')); return; }
+        if (typed !== c.value) {
+          c.wrong += 1;
+          if (c.wrong >= 3) { S.code = null; S.codeTyped = ''; S.payErr = { k: 'locked' }; render(); const a = $('.pay-alert'); if (a) a.focus(); return; }
+          codeError(t(c.wrong === 2 ? 'code.wrong1' : 'code.wrong2'));
+          return;
+        }
+        paySuccess();
+      }, 700);
+    },
+    codes: f => {
+      if (!checkForm(f)) return;
+      const ch = f.querySelector('[name="codes"]:checked').value, ph = digits(f.querySelector('#ac-phone').value);
+      Object.assign(S.me, { codes: ch, phone: ph });
+      render(); const b = $('[data-form="codes"] [type="submit"]'); if (b) b.focus();
+      toast(ch === 'sms' ? t('ac.codesSms', { phone: `<bdi dir="ltr">${phoneText(ph)}</bdi>` }) : esc(t('ac.codesEmail', { email: S.me.email })), 'ok');
+    },
     password: f => {
       if (!checkForm(f)) return;
       if (S.pwFail) { S.pwFail = false; showFormAlert(f, 'ac.pwWrong'); return; }
@@ -1613,6 +1738,12 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
   device.addEventListener('submit', e => { e.preventDefault(); const fn = FORMS[e.target.dataset.form]; if (fn) fn(e.target); });
   device.addEventListener('input', e => {
     const el = e.target;
+    // Card and code fields keep only digits, grouped as they're read; the state survives a re-render.
+    if (el.id === 'cc-num') { el.value = groups4(el.value); S.card.num = el.value; const b = document.getElementById('cc-brand'); if (b) b.textContent = brandOf(digits(el.value)); }
+    else if (el.id === 'cc-exp') { const d = digits(el.value).slice(0, 4); el.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; S.card.exp = el.value; }
+    else if (el.id === 'cc-cvc') { el.value = digits(el.value).slice(0, 4); S.card.cvc = el.value; }
+    else if (el.id === 'cd-in') { el.value = digits(el.value).slice(0, 6); S.codeTyped = el.value; }
+    else if (el.id === 'ac-phone') el.value = digits(el.value).slice(0, 8);
     if (el.id === 'q') { S.filters.q = el.value; updateFilms(); }
     else if (el.id === 'cq') { S.cin.q = el.value; updateCinemas(); }
     else if (el.tagName === 'TEXTAREA' && el.maxLength > 0) { const c = document.getElementById(el.id + '-c'); if (c) c.textContent = `${el.value.length}/${el.maxLength}`; }
@@ -1629,7 +1760,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     else if (el.id === 'f-cin') { S.filters.cinema = el.value; updateFilms(); }
     else if (el.id === 'f-day') { S.filters.day = el.value === '' ? null : +el.value; updateFilms(); }
     else if (el.id === 'c-city') { S.cin.city = el.value; updateCinemas(); }
-    else if (el.id === 'pay-dev') S.payDev = el.checked;
+    else if (el.name === 'codes') { const p = document.getElementById('ac-phone'); if (p && p.getAttribute('aria-invalid') === 'true') validateField(p); }
     else if (el.id === 'ac-lang') setLang(el.value);
     else if (el.name === 'rt') {
       S.rtStars = +el.value; $$('.stars-in label').forEach((l, i) => l.classList.toggle('on', i < S.rtStars));
@@ -1718,6 +1849,9 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     verify: () => go('verify'),
     'verify-expired': () => go('verify-expired'),
     pay: () => { if (!S.signedIn) signIn(persona('returning'), 'returning'); ensureHold(); go('checkout'); },
+    'pay-email': () => { signIn(persona('new'), 'new'); ensureHold(); go('checkout'); },
+    'pay-code': () => { signIn(persona('returning'), 'returning'); ensureHold(); go('checkout'); later(() => sendCode(digits(TEST_CARD))); },
+    'account-codes': () => { asReturning(); go('account'); later(() => { const el = document.getElementById('ac-codes'); if (el) el.scrollIntoView({ block: 'center' }); }); },
     tickets: () => { asReturning(); S.tkTab = 'up'; go('tickets'); },
     account: () => { asReturning(); go('account'); },
     'account-new': () => { signIn(persona('new'), 'new'); go('account'); },
@@ -1761,6 +1895,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     'pay-closed': () => { S.payNext = 'closed'; pstatus('The next payment will find that sales have closed. Go to › Checkout, signed in, then pay.'); },
     'pay-unverified': () => { S.payNext = 'unverified'; pstatus('The next payment will ask for a confirmed email. Go to › Checkout, signed in, then pay.'); },
     'pay-expired': () => { S.payNext = 'expired'; pstatus('The next payment will find that the hold ran out. Go to › Checkout, signed in, then pay.'); },
+    'code-expired': () => { S.codeNext = 'expired'; pstatus('The next code you confirm will have expired. Go to › Checkout: code step, then confirm.'); },
     'pw-wrong': () => { S.pwFail = true; pstatus('The next password change will fail: the current password is wrong. Go to › Account page.'); },
     lost: () => { S.lostArmed = true; pstatus('The next free seat you click will be taken by someone else a moment earlier.'); },
     two: () => { if (!S.hold) { pstatus('Hold a seat first: open a seat map and pick a seat.'); return; } S.hold.exp = Date.now() + 120500; S.hold.w2 = false; S.hold.w1 = false; pstatus('Timer set to 2:00. Warnings come at 2:00 and 1:00.'); },
@@ -1774,7 +1909,7 @@ ${S.signedIn ? `<div class="mgroup"><button type="button" class="btn secondary b
     },
     reset: () => {
       signOut();
-      Object.assign(S, { hold: null, lostArmed: false, autoAuth: null, authFail: null, payNext: null, payErr: null, payDev: false, filters: freshFilters() });
+      Object.assign(S, { hold: null, lostArmed: false, autoAuth: null, authFail: null, payNext: null, payErr: null, code: null, codeNext: null, codeTyped: '', card: { num: '', exp: '', cvc: '' }, filters: freshFilters() });
       Object.keys(SEATS).forEach(k => delete SEATS[k]);
       go('home'); pstatus('Demo reset.');
     }

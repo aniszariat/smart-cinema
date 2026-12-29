@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 and D2 design stages, phase 0, phase F1 (guest workflow frontend) and phase F2 (customer workflow frontend) are done. Phase F2 (customer workflow frontend) is done on `develop_frontend_v1`, following the approved D2 prototype (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk). Next is D3, the admin panel screen design. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-30):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2 and F2 were done on 2026-12-29 and are reopened for one change the user asked for: card payment with a confirmation code by email or SMS. Its design is on the D2 page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk), waiting for the user's approval (D2-13); F2 builds it after that (F2-12, F2-13), then D3 (admin panel screen design) starts. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -16,8 +16,8 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
-| D2. Customer screen design | ✅ Done | 11 / 11 |
-| F2. Customer workflow (frontend) | ✅ Done | 11 / 11 |
+| D2. Customer screen design | 🔄 In Progress | 12 / 13 |
+| F2. Customer workflow (frontend) | 🔄 In Progress | 11 / 13 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
 | B1. Database design (backend) | ⬜ Pending | 0 / 8 |
@@ -97,6 +97,8 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D2-09 | Phone and computer layouts, 4 languages, dark and light | ✅ Done | 2026-12-29 | Every D2 screen and layer (26 review-bar entries) swept on phone and computer in fr, ar, en and de with no page overflow (only the sideways-scrolling date strip extends, by design); spot checks in dark and light, Arabic right to left with references and seat labels kept left to right |
 | D2-10 | Prototype published for review | ✅ Done | 2026-12-29 | Private claude.ai page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk (updated the same day with the sign-in note) |
 | D2-11 | User approval | ✅ Done | 2026-12-29 | Approved by the user after one change (the "Prototype" note on the sign-in forms), together with the 11 proposals, now recorded in docs 01, 02, 05 and 06; closes the stage |
+| D2-12 | Card payment with a confirmation code (change asked for on 2026-12-30) | ✅ Done | 2026-12-30 | The checkout's payment card becomes a card form (number, expiry, security code; test cards only, "Use the test card", the declined test card under "Development only") and then a code step (6 digits by email or SMS, wrong-code count, new code after 30 s, "Send it by email instead", "Change card", the one 2-minute hold extension). Account › Preferences gains "Send payment codes by email or SMS" and an optional +216 mobile number. Review bar: "Checkout: card form" for both channels, "Checkout: confirmation code step", "Account: payment codes", scenario "Next code: expired". Docs 01 (P-03, P-07, A-07, BR-18), 02, 03, 04 §9, 06 and 07 updated as proposals. The D2 page was updated |
+| D2-13 | User approval of the card payment | ⬜ Pending | — | Closes the stage again |
 
 ### F2. Customer workflow (frontend)
 
@@ -113,6 +115,8 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | F2-09 | Signed-in assistant extras | ✅ Done | 2026-12-29 | Greeting by name, "My next booking" and "Recommend me a film" ideas, booking cards with "Show ticket", reasons on recommended films, and the customer's own end-of-day message. 4 tests; 208 unit and 13 Playwright tests pass |
 | F2-10 | Playwright journey: guest → register at checkout → pay → ticket → cancel | ✅ Done | 2026-12-29 | `apps/web/e2e/customer.spec.ts` runs the journey once in each of fr, ar, en and de, reading every label from that language's translation file, and checks that nothing overflows the screen |
 | F2-11 | Phase F2 "done when" checks verified | ✅ Done | 2026-12-29 | The full customer journey works against the mock API in the 4 languages (Playwright, 4 runs) and in the browser; 209 web, 50 shared and 32 demo-data unit tests and 17 Playwright tests pass in Edge; typecheck, lint (448 translation keys in each language) and formatting are clean |
+| F2-12 | Card payment and the confirmation-code step; payment codes in the account | ⬜ Pending | — | After D2-13: contract (`/checkouts/:id/payment`, `/payment/code`, `/payment/confirm`, profile phone and channel), mocks, screens, tests; the Playwright journey pays with the test card and a code |
+| F2-13 | Phase F2 "done when" checks verified again | ⬜ Pending | — | |
 
 ### D3. Admin panel screen design
 
@@ -220,6 +224,8 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-30 | D2-12: card payment with test cards and a confirmation code by email or SMS designed in the D2 prototype; the docs describe it as proposals (doc 01 v1.3: P-03, P-07, A-07, BR-18; doc 02 v1.11: two payment endpoints and a code endpoint, new error codes, `SMS_*` and `PAYMENT_CODE_SECRET`, `send-sms`; doc 03 v1.2: `users.phone`, `users.payment_code_channel`, `payment_challenges`, card brand and last 4 on `payments`, `checkouts.hold_extended_at`; doc 04 v1.2: §9 in two steps, edge cases, tests 14 and 15; doc 06 v1.6; doc 07 v2.2). D2 and F2 reopened (D2-13, F2-12, F2-13) | The user asked for a card form and a code sent by email or SMS following the customer's preference; they chose the account page for the number, a fake SMS sender until a provider is picked, and the prototype first | `docs/01-product-requirements.md`, `docs/02-architecture.md`, `docs/03-data-model.md`, `docs/04-booking-and-seat-holds.md`, `docs/06-design-system.md`, `docs/07-implementation-plan.md`, `design/d2-customer/{app.js,i18n-customer.js,index.html,styles.css}`, `PROJECT_STATUS.md` |
+| 2026-12-30 | README: two tabs or two browsers don't see each other's seat holds in the mock; shared live holds come with the real API in B2 | The user held the same seats from two browsers; the mock keeps holds per tab by design (docs/07 B2 "done when"), so the user chose to leave it for B2 | `README.md` |
 | 2026-12-29 | F2-10 and F2-11: the Playwright customer journey in the four languages; F2 closed. Two fixes found on the way: the assistant conversation now restarts on sign-in and sign-out (docs/05 §B1 asked for it, the frontend didn't do it yet), and the mock's "Find 3 seats" now tries each showtime it just suggested instead of only the first (late in the evening the first was nearly full and the reply said nothing was found) | F2 steps; docs/05 §B1 | `apps/web/e2e/customer.spec.ts`, `apps/web/src/features/assistant/{chat.ts,useAssistantChat.ts,assistant.test.tsx}`, `apps/web/src/mocks/server/assistant.ts`, `PROJECT_STATUS.md` |
 | 2026-12-29 | F2-06 to F2-09: account page, watchlist (film page button, film card tag, watchlist page), personal recommendations with reasons on home, "You might also like" on film pages, rating from the film page, and the assistant's signed-in extras. New shared pieces: `ReasonLine`/`reasonText`, `useWatchlist`, `ConfirmFormDialog`, `useFormAlert` (moved out of the auth forms), a filled bookmark icon | F2 steps | `apps/web/src/features/{account,engagement,recommendations,assistant}/**`, `apps/web/src/features/browse/{HomePage,FilmPage,FilmCard,queries}.ts(x)`, `apps/web/src/features/auth/{AuthForms,useFormAlert}.tsx`, `apps/web/src/components/{Dialog,Icon}.tsx`, `apps/web/src/app/{pages.ts,router.tsx}`, `apps/web/src/i18n/locales/*.json`, `PROJECT_STATUS.md` |
 | 2026-12-29 | F2-05 and part of F2-07: My tickets (tabs, rows, empty states), ticket page with cancellation behind a confirmation, rating and screening-feedback sheets. New shared pieces: a text area with a character counter, a danger badge and a destructive confirm dialog. 9 tests | F2 steps | `apps/web/src/features/tickets/{TicketsPage,TicketPage,PastActions,tickets.test}.tsx`, `apps/web/src/features/engagement/**`, `apps/web/src/components/{Field,Badge,Dialog}.tsx`, `apps/web/src/app/{pages.ts,router.tsx}`, `apps/web/src/i18n/locales/*.json`, `PROJECT_STATUS.md` |
@@ -254,6 +260,19 @@ Newest first.
 | 2026-12-25 | Wrote the planning documents and project rules | Planning rounds finished; requirements, architecture and design agreed | `docs/01`–`docs/07`, `CLAUDE.md` |
 
 ## 3. Session summaries
+
+### Session 8 (2026-12-30)
+
+- **Work completed:**
+  - looked into the user's report that two browsers could hold the same seats: each tab runs its own mock, so holds aren't shared until the real API (B2); the user chose to leave it for B2, and the README now says so
+  - designed card payment with a confirmation code in the D2 prototype (D2-12) and wrote it into docs 01, 02, 03, 04, 06 and 07; updated the private D2 page
+- **Key decisions:**
+  - from the user: the mobile number and the email/SMS choice live in the account preferences (email by default); SMS uses a fake sender until a provider is chosen (`SMS_*` placeholders, Mailpit in development, the code in a "Development only" notice with the mock); the change is designed and approved before it's built
+  - proposals waiting for approval with the prototype: only test card numbers accepted (in the browser and on the server); the card number and security code never stored or logged; 6-digit codes valid 5 minutes, 3 wrong tries, a new code every 30 s and 3 per card entry; a declined card is refused before any code is sent; the hold is extended to 2 minutes once if less is left when the code goes out
+- **Open issues:**
+  - D2-13: the user's approval of the card payment; F2-12 and F2-13 follow
+  - the user's own `.gitignore` change is left uncommitted; `develop_frontend_v1` isn't merged into `main`; no remote
+- **Next steps:** the user reviews the card payment on the D2 page. On approval: build it in F2 (contract, mocks, screens, tests, the Playwright journey with a code), then D3.
 
 ### Session 7 (2026-12-29)
 
