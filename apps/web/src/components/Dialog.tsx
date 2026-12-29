@@ -62,6 +62,8 @@ interface ConfirmDialogProps {
   tone?: 'warning' | 'neutral';
   /** The main action, such as "Release and continue". */
   confirmLabel: ReactNode;
+  /** The main action destroys something, such as "Cancel booking": drawn as a danger button. */
+  destructive?: boolean;
   onConfirm: () => void;
   /** The way out, such as "Keep my seats". Without it the dialog can only be confirmed. */
   cancelLabel?: ReactNode;
@@ -80,6 +82,7 @@ export function ConfirmDialog({
   icon,
   tone = 'neutral',
   confirmLabel,
+  destructive = false,
   onConfirm,
   cancelLabel,
   onCancel,
@@ -116,7 +119,7 @@ export function ConfirmDialog({
               </AlertDialog.Cancel>
             )}
             <AlertDialog.Action asChild>
-              <Button variant="primary" onClick={onConfirm}>
+              <Button variant={destructive ? 'danger' : 'primary'} onClick={onConfirm}>
                 {confirmLabel}
               </Button>
             </AlertDialog.Action>

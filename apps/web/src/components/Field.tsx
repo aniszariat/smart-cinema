@@ -1,6 +1,8 @@
+import { DEFAULT_LOCALE, isLocale } from '@smart-cinema/shared';
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formatNumber } from '../lib/format';
 import { cx } from './cx';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
@@ -90,6 +92,51 @@ export function TextField({ label, hint, error, start, end, className, ...props 
           />
           {end && <span className="absolute end-0.5 top-0.5">{end}</span>}
         </div>
+      )}
+    </Field>
+  );
+}
+
+interface TextAreaFieldProps extends Omit<
+  ComponentProps<'textarea'>,
+  'id' | 'value' | 'maxLength'
+> {
+  label: ReactNode;
+  error?: ReactNode;
+  value: string;
+  /** Shown as "120/1000" under the box. */
+  maxLength: number;
+}
+
+/** A few lines of free text with a character count, such as a review. */
+export function TextAreaField({
+  label,
+  error,
+  value,
+  maxLength,
+  className,
+  ...props
+}: TextAreaFieldProps) {
+  const { t, i18n } = useTranslation();
+  const locale = isLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE;
+  return (
+    <Field
+      label={label}
+      error={error}
+      className={className}
+      hint={t('field.counter', {
+        n: formatNumber(value.length, locale),
+        max: formatNumber(maxLength, locale),
+      })}
+    >
+      {(ids) => (
+        <textarea
+          {...ids}
+          value={value}
+          maxLength={maxLength}
+          className={cx(inputClass, 'h-auto min-h-24 py-2.5 leading-normal')}
+          {...props}
+        />
       )}
     </Field>
   );

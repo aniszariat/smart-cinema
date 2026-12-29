@@ -40,7 +40,9 @@
   },
   "field": {
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "optional": "(optional)",
+    "counter": "{{n}}/{{max}}"
   },
   "rating": {
     "label": "Rated {{score}} out of 5",
@@ -436,6 +438,81 @@
     "ended": "This showtime has ended",
     "void": "This ticket is no longer valid",
     "peopleCount_one": "{{n}} person",
-    "peopleCount_other": "{{n}} people"
+    "peopleCount_other": "{{n}} people",
+    "titleLive": "Your ticket",
+    "titlePast": "Past booking",
+    "titleCancelled": "Cancelled booking",
+    "cancelledByYou": "You cancelled this booking on {{day}}. We refunded {{price}} (simulated).",
+    "cancelledByCinema": "The cinema cancelled this showtime on {{day}}. We refunded {{price}} (simulated) and emailed you.",
+    "after": "How was it?"
+  },
+  "tickets": {
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "none": "No tickets yet",
+    "noneUpcoming": "No upcoming tickets",
+    "noneLead": "Find a film for tonight.",
+    "nonePast": "Your past bookings will appear here.",
+    "show": "Show ticket",
+    "cancelled": "Cancelled",
+    "byYou": "Cancelled by you",
+    "byCinema": "Cancelled by the cinema",
+    "refunded": "{{price}} refunded",
+    "rate": "Rate the film",
+    "feedback": "How was the screening?",
+    "feedbackSent": "Feedback sent",
+    "feedbackClosed": "Feedback closed (7 days after the show)"
+  },
+  "cancel": {
+    "heading": "Cancellation",
+    "refund": "You get a full refund of {{price}} (simulated), and your seats go back on sale.",
+    "title": "Cancel this booking?",
+    "body": "{{film}}, {{when}}, seats {{seats}}. You get a full refund of {{price}} (simulated). This can’t be undone.",
+    "keep": "Keep booking",
+    "confirm": "Cancel booking",
+    "done": "Booking cancelled. We’ll refund {{price}} (simulated).",
+    "late": "Too late to cancel: cancellation closes 3 hours before the show."
+  },
+  "rate": {
+    "title": "Rate {{film}}",
+    "your": "Your rating",
+    "outOf": "{{n}} out of 5",
+    "review": "Short review",
+    "save": "Save rating",
+    "remove": "Remove rating",
+    "error": "Choose from 1 to 5 stars.",
+    "saved": "Thanks, your rating is saved.",
+    "removed": "Rating removed.",
+    "yours": "Your rating: {{n}}/5",
+    "editLabel": "Change your rating of {{film}}, now {{n}} out of 5",
+    "notWatched": "You can rate a film once you’ve watched it."
+  },
+  "feedback": {
+    "title": "How was the screening?",
+    "note": "This is about the cinema, not the film.",
+    "score": "Overall, the screening was…",
+    "score1": "Very poor",
+    "score2": "Poor",
+    "score3": "OK",
+    "score4": "Good",
+    "score5": "Excellent",
+    "reasonsOptional": "Anything to mention? (optional)",
+    "reasonsRequired": "What went wrong?",
+    "reason": {
+      "sound": "Sound",
+      "picture": "Picture",
+      "noise": "Background noise",
+      "cleanliness": "Cleanliness",
+      "seat_comfort": "Seat comfort",
+      "temperature": "Temperature",
+      "staff": "Staff",
+      "other": "Other"
+    },
+    "comment": "Comment",
+    "send": "Send feedback",
+    "errorScore": "Choose a score from 1 to 5.",
+    "errorReason": "Choose at least one reason.",
+    "thanks": "Thanks for your feedback. We share it with the cinema team.",
+    "closed": "Feedback for this screening is closed."
   }
 }

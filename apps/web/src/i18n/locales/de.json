@@ -40,7 +40,9 @@
   },
   "field": {
     "showPassword": "Passwort anzeigen",
-    "hidePassword": "Passwort verbergen"
+    "hidePassword": "Passwort verbergen",
+    "optional": "(optional)",
+    "counter": "{{n}}/{{max}}"
   },
   "rating": {
     "label": "Bewertet mit {{score}} von 5",
@@ -436,6 +438,81 @@
     "ended": "Diese Vorstellung ist vorbei",
     "void": "Dieses Ticket ist nicht mehr gültig",
     "peopleCount_one": "{{n}} Person",
-    "peopleCount_other": "{{n}} Personen"
+    "peopleCount_other": "{{n}} Personen",
+    "titleLive": "Ihr Ticket",
+    "titlePast": "Vergangene Buchung",
+    "titleCancelled": "Stornierte Buchung",
+    "cancelledByYou": "Sie haben diese Buchung am {{day}} storniert. Wir haben {{price}} erstattet (simuliert).",
+    "cancelledByCinema": "Das Kino hat diese Vorstellung am {{day}} abgesagt. Wir haben {{price}} erstattet (simuliert) und Sie per E-Mail informiert.",
+    "after": "Wie war es?"
+  },
+  "tickets": {
+    "upcoming": "Anstehend",
+    "past": "Vergangen",
+    "none": "Noch keine Tickets",
+    "noneUpcoming": "Keine anstehenden Tickets",
+    "noneLead": "Finden Sie einen Film für heute Abend.",
+    "nonePast": "Ihre vergangenen Buchungen erscheinen hier.",
+    "show": "Ticket anzeigen",
+    "cancelled": "Storniert",
+    "byYou": "Von Ihnen storniert",
+    "byCinema": "Vom Kino storniert",
+    "refunded": "{{price}} erstattet",
+    "rate": "Film bewerten",
+    "feedback": "Wie war die Vorstellung?",
+    "feedbackSent": "Feedback gesendet",
+    "feedbackClosed": "Feedback geschlossen (7 Tage nach der Vorstellung)"
+  },
+  "cancel": {
+    "heading": "Stornierung",
+    "refund": "Sie erhalten {{price}} vollständig zurück (simuliert), und Ihre Plätze gehen wieder in den Verkauf.",
+    "title": "Diese Buchung stornieren?",
+    "body": "{{film}}, {{when}}, Plätze {{seats}}. Sie erhalten {{price}} vollständig zurück (simuliert). Das lässt sich nicht rückgängig machen.",
+    "keep": "Buchung behalten",
+    "confirm": "Buchung stornieren",
+    "done": "Buchung storniert. Wir erstatten {{price}} (simuliert).",
+    "late": "Zu spät zum Stornieren: Stornieren ist bis 3 Stunden vor der Vorstellung möglich."
+  },
+  "rate": {
+    "title": "{{film}} bewerten",
+    "your": "Ihre Bewertung",
+    "outOf": "{{n}} von 5",
+    "review": "Kurze Rezension",
+    "save": "Bewertung speichern",
+    "remove": "Bewertung entfernen",
+    "error": "Wählen Sie 1 bis 5 Sterne.",
+    "saved": "Danke, Ihre Bewertung ist gespeichert.",
+    "removed": "Bewertung entfernt.",
+    "yours": "Ihre Bewertung: {{n}}/5",
+    "editLabel": "Bewertung von {{film}} ändern, derzeit {{n}} von 5",
+    "notWatched": "Sie können einen Film bewerten, nachdem Sie ihn gesehen haben."
+  },
+  "feedback": {
+    "title": "Wie war die Vorstellung?",
+    "note": "Es geht um das Kino, nicht um den Film.",
+    "score": "Insgesamt war die Vorstellung…",
+    "score1": "Sehr schlecht",
+    "score2": "Schlecht",
+    "score3": "In Ordnung",
+    "score4": "Gut",
+    "score5": "Ausgezeichnet",
+    "reasonsOptional": "Möchten Sie etwas anmerken? (optional)",
+    "reasonsRequired": "Was war nicht gut?",
+    "reason": {
+      "sound": "Ton",
+      "picture": "Bild",
+      "noise": "Störgeräusche",
+      "cleanliness": "Sauberkeit",
+      "seat_comfort": "Sitzkomfort",
+      "temperature": "Temperatur",
+      "staff": "Personal",
+      "other": "Sonstiges"
+    },
+    "comment": "Kommentar",
+    "send": "Feedback senden",
+    "errorScore": "Wählen Sie eine Note von 1 bis 5.",
+    "errorReason": "Wählen Sie mindestens einen Grund.",
+    "thanks": "Danke für Ihr Feedback. Wir geben es an das Kinoteam weiter.",
+    "closed": "Feedback zu dieser Vorstellung ist geschlossen."
   }
 }

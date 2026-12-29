@@ -2,15 +2,16 @@ import type { ReactNode } from 'react';
 
 import { cx } from './cx';
 
-type BadgeVariant = 'outline' | 'solid' | 'on-media';
+type BadgeVariant = 'outline' | 'solid' | 'danger' | 'on-media';
 
 const VARIANTS: Record<BadgeVariant, string> = {
   outline: 'border-border-strong',
   solid: 'border-surface-raised bg-surface-raised',
+  danger: 'border-danger text-danger',
   'on-media': 'border-white/60 text-white',
 };
 
-/** Format, version and age rating labels: IMAX, VO, 12+. */
+/** Format, version and age rating labels: IMAX, VO, 12+; states such as "Cancelled". */
 export function Badge({
   variant = 'outline',
   className,

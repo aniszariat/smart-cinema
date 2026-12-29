@@ -40,7 +40,9 @@
   },
   "field": {
     "showPassword": "Afficher le mot de passe",
-    "hidePassword": "Masquer le mot de passe"
+    "hidePassword": "Masquer le mot de passe",
+    "optional": "(facultatif)",
+    "counter": "{{n}}/{{max}}"
   },
   "rating": {
     "label": "Noté {{score}} sur 5",
@@ -444,6 +446,81 @@
     "void": "Ce billet n’est plus valable",
     "peopleCount_one": "{{n}} personne",
     "peopleCount_other": "{{n}} personnes",
-    "peopleCount_many": "{{n}} personnes"
+    "peopleCount_many": "{{n}} personnes",
+    "titleLive": "Votre billet",
+    "titlePast": "Réservation passée",
+    "titleCancelled": "Réservation annulée",
+    "cancelledByYou": "Vous avez annulé cette réservation le {{day}}. Nous avons remboursé {{price}} (simulé).",
+    "cancelledByCinema": "Le cinéma a annulé cette séance le {{day}}. Nous avons remboursé {{price}} (simulé) et vous avons prévenu par e-mail.",
+    "after": "Votre avis"
+  },
+  "tickets": {
+    "upcoming": "À venir",
+    "past": "Passés",
+    "none": "Aucun billet pour le moment",
+    "noneUpcoming": "Aucun billet à venir",
+    "noneLead": "Trouvez un film pour ce soir.",
+    "nonePast": "Vos réservations passées apparaîtront ici.",
+    "show": "Afficher le billet",
+    "cancelled": "Annulée",
+    "byYou": "Annulée par vous",
+    "byCinema": "Annulée par le cinéma",
+    "refunded": "{{price}} remboursés",
+    "rate": "Noter le film",
+    "feedback": "Comment était la séance ?",
+    "feedbackSent": "Avis envoyé",
+    "feedbackClosed": "Avis fermé (7 jours après la séance)"
+  },
+  "cancel": {
+    "heading": "Annulation",
+    "refund": "Vous êtes remboursé intégralement de {{price}} (simulé) et vos places sont remises en vente.",
+    "title": "Annuler cette réservation ?",
+    "body": "{{film}}, {{when}}, places {{seats}}. Vous êtes remboursé intégralement de {{price}} (simulé). Cette action est définitive.",
+    "keep": "Garder la réservation",
+    "confirm": "Annuler la réservation",
+    "done": "Réservation annulée. Nous remboursons {{price}} (simulé).",
+    "late": "Trop tard pour annuler : l’annulation ferme 3 heures avant la séance."
+  },
+  "rate": {
+    "title": "Noter {{film}}",
+    "your": "Votre note",
+    "outOf": "{{n}} sur 5",
+    "review": "Court avis",
+    "save": "Enregistrer la note",
+    "remove": "Supprimer la note",
+    "error": "Choisissez de 1 à 5 étoiles.",
+    "saved": "Merci, votre note est enregistrée.",
+    "removed": "Note supprimée.",
+    "yours": "Votre note : {{n}}/5",
+    "editLabel": "Modifier votre note de {{film}}, actuellement {{n}} sur 5",
+    "notWatched": "Vous pourrez noter ce film après l’avoir vu."
+  },
+  "feedback": {
+    "title": "Comment était la séance ?",
+    "note": "Il s’agit du cinéma, pas du film.",
+    "score": "Dans l’ensemble, la séance était…",
+    "score1": "Très mauvaise",
+    "score2": "Mauvaise",
+    "score3": "Correcte",
+    "score4": "Bonne",
+    "score5": "Excellente",
+    "reasonsOptional": "Quelque chose à signaler ? (facultatif)",
+    "reasonsRequired": "Qu’est-ce qui n’allait pas ?",
+    "reason": {
+      "sound": "Son",
+      "picture": "Image",
+      "noise": "Bruit ambiant",
+      "cleanliness": "Propreté",
+      "seat_comfort": "Confort du siège",
+      "temperature": "Température",
+      "staff": "Personnel",
+      "other": "Autre"
+    },
+    "comment": "Commentaire",
+    "send": "Envoyer l’avis",
+    "errorScore": "Choisissez une note de 1 à 5.",
+    "errorReason": "Choisissez au moins une raison.",
+    "thanks": "Merci pour votre avis. Nous le transmettons à l’équipe du cinéma.",
+    "closed": "Les avis sur cette séance sont fermés."
   }
 }

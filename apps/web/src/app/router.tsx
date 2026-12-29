@@ -15,6 +15,8 @@ import {
   ResetPage,
   SeatsPage,
   SignInPage,
+  TicketPage,
+  TicketsPage,
   VerifyPage,
 } from './pages';
 import { RedirectToLanguage } from './RedirectToLanguage';
@@ -33,6 +35,8 @@ export const routes: RouteObject[] = [
       { path: 'cinemas/:slug', element: <CinemaPage /> },
       { path: 'showtimes/:id/seats', element: <SeatsPage /> },
       { path: 'checkout/:checkoutId', element: <CheckoutPage /> },
+      { path: 'bookings', element: <TicketsPage /> },
+      { path: 'bookings/:bookingId', element: <TicketPage /> },
       { path: 'bookings/:bookingId/confirmed', element: <ConfirmationPage /> },
       { path: 'auth/signin', element: <SignInPage /> },
       { path: 'auth/register', element: <RegisterPage /> },
