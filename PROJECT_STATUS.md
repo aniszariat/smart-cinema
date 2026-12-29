@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. F1 was built on `develop_frontend_v1` against the mock API: contract and mocks, design system, languages, browsing pages, seat map with live holds, checkout entry with the sign-in sheet, assistant panel and Playwright journeys. Next: D2, the customer screen design (prototype for approval). `main` holds the docs and approved designs; `develop_frontend_v1` is not merged into it and there is no remote yet.
+**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2, the customer screen design, is in progress in `design/d2-customer/` (built on the approved D1 prototype): sign-in and account access are designed (D2-01); next, payment and its error states (D2-02). `main` holds the docs and approved designs; `develop_frontend_v1` holds the frontend and the D2 work in progress, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -16,7 +16,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
-| D2. Customer screen design | ⬜ Pending | 0 / 11 |
+| D2. Customer screen design | 🔄 In Progress | 1 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
@@ -86,7 +86,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 
 | ID | Task | Status | Last Updated | Notes |
 |---|---|---|---|---|
-| D2-01 | Sign-in, register, email verification, forgot and reset password | ⬜ Pending | — | |
+| D2-01 | Sign-in, register, email verification, forgot and reset password | ✅ Done | 2026-12-29 | `design/d2-customer/`, built on the approved D1 prototype. Signed-in header with an account menu (My tickets, Watchlist, Account, Sign out), also in the phone menu; full sign-in and create-account pages (private pages show sign-in in place, then open after sign-in); the "wrong email or password" and "email already registered" errors; forgot password as a page and inside the checkout sheet (the hold timer stays visible); reset password from the email link, its success and expired states; email confirmed and confirmation link expired; a "Confirm your email" banner for later pages. Review bar: a Visitor switch (guest, new customer, returning customer). Checked in the browser in fr, en and ar (phone) |
 | D2-02 | Checkout payment and its error states | ⬜ Pending | — | |
 | D2-03 | Confirmation page with e-ticket, genres prompt, add to calendar | ⬜ Pending | — | |
 | D2-04 | My tickets, ticket page, cancellation dialog | ⬜ Pending | — | |
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | D2-01: the D2 prototype starts from a copy of D1; sign-in, create account, forgot and reset password, email confirmation pages; account menu; Visitor switch in the review bar. `design/serve.js` uses ES module syntax, because the root `package.json` (phase 0) makes `.js` files modules | Start of D2 | `design/d2-customer/**`, `design/serve.js`, `design/README.md` |
 | 2026-12-29 | F1-09: phase F1 verified; a 360 px journey per language and theme added to the Playwright tests; phase F1 marked done | F1's "done when" | `apps/web/e2e/guest.spec.ts`, `PROJECT_STATUS.md` |
 | 2026-12-29 | F1-08: Playwright journeys for the guest workflow; the e2e TypeScript setup knows browser types for code run in the page | Done-when of F1 needs them | `apps/web/e2e/guest.spec.ts`, `apps/web/tsconfig.node.json` |
 | 2026-12-29 | F1-07: the assistant button and panel with cards, chips and the daily limit; seats chosen in the assistant are held by the seat map on arrival; the seat map's bar height is shared as `--bottom-bar` (toasts and the assistant button sit above it); an `ActionChip` for one-off suggestions; doc 05 v1.1, doc 02 v1.7 (`sc-assistant` in session storage) | The guest can ask the assistant and act on its cards | `apps/web/src/features/assistant/**`, `apps/web/src/features/booking/{SeatsPage.tsx,useSeatHold.ts,handoff.ts}`, `apps/web/src/components/{bottomBar.ts,Chip.tsx,Toast.tsx}`, `apps/web/src/app/LanguageLayout.tsx`, `apps/web/src/styles/index.css`, `apps/web/src/i18n/locales/*.json`, `docs/05-smart-features.md`, `docs/02-architecture.md` |

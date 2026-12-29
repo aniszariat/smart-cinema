@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Cinema customer screens</title>
+<meta name="claude:search" content="Clickable prototype of the signed-in customer screens of a cinema booking web app: sign-in and account pages, password reset, simulated payment with its error states, an e-ticket with a QR code, my tickets with cancellation, film ratings, screening feedback, a watchlist, explained recommendations and the AI assistant. Dark crimson cinema look in four languages including right-to-left Arabic, viewable at phone or computer size. A movie theatre ticketing site mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="pbar" role="region" aria-label="Prototype review controls">
+  <p class="pb-title">Smart Cinema <span>· D2 customer screens prototype</span></p>
+  <div class="pseg" role="group" aria-label="Device size">
+    <button type="button" data-pdev="phone" aria-pressed="false">Phone</button>
+    <button type="button" data-pdev="desktop" aria-pressed="true">Computer</button>
+  </div>
+  <label class="pb-field"><span>Visitor</span>
+    <select id="pvisitor">
+      <option value="guest">Guest</option>
+      <option value="new">New customer</option>
+      <option value="returning">Returning customer</option>
+    </select>
+  </label>
+  <label class="pb-field"><span>Go to</span>
+    <select id="pjump">
+      <option value="">Choose a screen…</option>
+      <optgroup label="Sign-in and account (D2)">
+        <option value="signin">Sign-in page</option>
+        <option value="register">Create account page</option>
+        <option value="forgot">Forgot password</option>
+        <option value="reset">Reset password (link from the email)</option>
+        <option value="reset-expired">Reset link expired</option>
+        <option value="verify">Email confirmed (link from the email)</option>
+        <option value="verify-expired">Confirmation link expired</option>
+      </optgroup>
+      <optgroup label="Guest screens (D1, approved)">
+        <option value="home">Home</option>
+        <option value="films">Films</option>
+        <option value="film">Film page (Dune: Part Two)</option>
+        <option value="cinemas">Cinemas</option>
+        <option value="cinema">Cinema page (Pathé Azur City)</option>
+        <option value="seats">Seat map (IMAX)</option>
+        <option value="checkout">Checkout</option>
+        <option value="auth">Checkout: sign-in sheet</option>
+        <option value="ai">Assistant panel</option>
+      </optgroup>
+    </select>
+  </label>
+  <details class="pb-menu">
+    <summary>Scenarios</summary>
+    <div class="pmenu">
+      <p class="pm-h">Sign-in</p>
+      <button type="button" data-pscn="fail-in">Next sign-in: wrong email or password</button>
+      <button type="button" data-pscn="fail-up">Next account: email already registered</button>
+      <p class="pm-h">Seats (D1)</p>
+      <button type="button" data-pscn="other">Another visitor holds a seat</button>
+      <button type="button" data-pscn="lost">Lose the next seat race</button>
+      <button type="button" data-pscn="two">Jump the timer to 2:00</button>
+      <button type="button" data-pscn="expire">Expire the hold now</button>
+      <button type="button" data-pscn="replace">Hold seats for another showtime</button>
+      <p class="pm-h">Demo</p>
+      <button type="button" data-pscn="reset">Reset the demo</button>
+    </div>
+  </details>
+  <p id="pstatus" role="status"></p>
+</div>
+<div id="stage">
+  <div id="device" class="theme-dark" lang="fr" dir="ltr">
+    <div id="scroller"></div>
+    <div id="fab-slot"></div>
+    <div id="toasts" aria-live="polite"></div>
+    <div id="layer"></div>
+    <div id="live" class="sr" aria-live="polite"></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n-customer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
