@@ -1,6 +1,6 @@
 # Smart Cinema: Product requirements
 
-Status: agreed during planning (2026-12-25) · Version 1.1 (2026-12-29): the register form asks to accept the terms of use
+Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-29): deleting an account needs the password and waits until no booking is upcoming (1.1: the register form asks to accept the terms of use)
 
 Rules marked with `*` are defaults proposed while writing these docs. They were not discussed explicitly and can be changed freely.
 
@@ -131,7 +131,7 @@ flowchart LR
 - **A-03 Sign in:** email and password, using JWT (details in [02-architecture.md](02-architecture.md#5-authentication-and-authorization)). Customers stay signed in for 30 days unless they sign out.
 - **A-04 Email verification:** a link in the welcome email. The first booking is allowed before verification; later bookings require a verified email.
 - **A-05 Password reset** by email.
-- **A-06 Profile:** name, language, theme (dark or light), favourite genres, change password, delete account.
+- **A-06 Profile:** name, language, theme (dark or light), favourite genres, change password, delete account. Deleting asks for the password and is refused while the customer has an upcoming booking: they cancel it or wait until after the show.
 
 ### 5.6 Ratings, watchlist and screening feedback
 

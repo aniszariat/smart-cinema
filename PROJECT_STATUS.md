@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-29):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2, the customer screen design, is designed, checked and published as a private page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk); it waits for the user's approval (D2-11) before F2 starts. `main` holds the docs and approved designs; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-29):** planning, the D1 and D2 design stages, phase 0 and phase F1 (guest workflow frontend) are done. Phase F2 (customer workflow frontend) is starting on `develop_frontend_v1`, following the approved D2 prototype (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk). `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -16,7 +16,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
-| D2. Customer screen design | 🔄 In Progress | 10 / 11 |
+| D2. Customer screen design | ✅ Done | 11 / 11 |
 | F2. Customer workflow (frontend) | ⬜ Pending | 0 / 11 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
@@ -96,7 +96,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D2-08 | Signed-in assistant extras | ✅ Done | 2026-12-29 | Greets the customer by first name; starting chips "My next booking", "Recommend me a film", "Something funny tonight"; booking cards (film, cinema, screen, time, seats, reference, "Show ticket") and film cards (rating, the recommendation reason, "See showtimes"); 50 messages a day instead of 10. A guest asking for bookings is told to sign in. The conversation restarts on sign-in and sign-out |
 | D2-09 | Phone and computer layouts, 4 languages, dark and light | ✅ Done | 2026-12-29 | Every D2 screen and layer (26 review-bar entries) swept on phone and computer in fr, ar, en and de with no page overflow (only the sideways-scrolling date strip extends, by design); spot checks in dark and light, Arabic right to left with references and seat labels kept left to right |
 | D2-10 | Prototype published for review | ✅ Done | 2026-12-29 | Private claude.ai page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk (updated the same day with the sign-in note) |
-| D2-11 | User approval | 🔄 In Progress | 2026-12-29 | Waiting for the user's review of the prototype and of the new proposals listed in session 6; closes the stage |
+| D2-11 | User approval | ✅ Done | 2026-12-29 | Approved by the user after one change (the "Prototype" note on the sign-in forms), together with the 11 proposals, now recorded in docs 01, 02, 05 and 06; closes the stage |
 
 ### F2. Customer workflow (frontend)
 
@@ -220,6 +220,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-29 | D2 approved (D2-11). Its proposals are recorded: link lifetimes, `EMAIL_TAKEN` and `ACCOUNT_HAS_UPCOMING_BOOKINGS` (doc 02 v1.8), account deletion rule (doc 01 v1.2), "You might also like" for guests and the assistant restarting on sign-in and sign-out (doc 05 v1.2), the account menu, sign-in sheet, payment errors, My tickets and Watchlist screens (doc 06 v1.5) | The user approved D2 | `docs/01..06`, `design/README.md`, `PROJECT_STATUS.md` |
 | 2026-12-29 | D2-01 modified: a "Prototype" note on the sign-in and create-account forms says any email and password work, and that signing in gives a returning customer and creating an account a new one; the review page is updated | The user asked how to test booking and payment without demo credentials | `design/d2-customer/{app.js, styles.css}`, `design/README.md` |
 | 2026-12-29 | D2-10: the D2 prototype is a private claude.ai page for the user's review; session 6 summary | D2 steps, status | `PROJECT_STATUS.md`, `design/README.md` |
 | 2026-12-29 | D2-08 and D2-09: the signed-in assistant (greeting by first name, my bookings, personal recommendations, 50 messages a day) and the phone, language and theme sweep of every D2 screen | D2 steps | `design/d2-customer/{app.js, i18n-customer.js, index.html}` |

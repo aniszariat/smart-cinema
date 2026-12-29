@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.7 (2026-12-29): the assistant conversation in session storage (1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
+Status: agreed during planning (2026-12-25) · Version 1.8 (2026-12-29): D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS` (1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)
 
 ## 1. Overview
 
@@ -187,7 +187,7 @@ Every error uses the same JSON shape with a stable code, which the web app trans
 | 402 | Simulated payment declined (`PAYMENT_DECLINED`) |
 | 403 | Signed in but not allowed (`EMAIL_NOT_VERIFIED`; `FORBIDDEN` for a wrong role) |
 | 404 | Not found, including resources of another cinema, so nothing leaks (`NOT_FOUND`) |
-| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED` |
+| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED`, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS` |
 | 429 | Rate limit (`RATE_LIMITED`) or assistant limit (`ASSISTANT_LIMIT_REACHED`) reached |
 | 500 | Unexpected server error (`INTERNAL_ERROR`); details are logged, never sent |
 
@@ -286,7 +286,10 @@ Guests need an identity to hold seats and to count assistant messages. On the fi
 - Email addresses are trimmed and lower-cased, so one address is one account.
 - The rules are Zod schemas in `packages/shared/src/api/auth.ts`, written in F1 for the sign-in sheet; F2 adds the auth endpoints to the same file.
 - Rate limits on sign-in per IP address and per email.
-- One message for every sign-in failure ("Email or password is incorrect"), so attackers can't tell which emails have accounts.
+- One message for every sign-in failure ("Email or password is incorrect"), so attackers can't tell which emails have accounts. "Forgot password" answers the same way whether or not the email has an account.
+- Registering with an email that already has an account returns `EMAIL_TAKEN`, and the form offers to sign in or reset the password. This tells a visitor that the email has an account, a trade-off accepted for clarity; the registration rate limit slows anyone testing emails.
+- A password reset link works for 60 minutes and only once; using it signs out every session. An email verification link works for 24 hours; "Resend" sends a fresh one.
+- Deleting the account needs the current password and returns `ACCOUNT_HAS_UPCOMING_BOOKINGS` while a booking is upcoming.
 
 ## 6. API overview
 

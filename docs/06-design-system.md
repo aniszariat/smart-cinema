@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -140,7 +140,7 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
 ### Customer (designed for phones first)
 
 - **Home:**
-  - header with the logo, language switcher and account; while seats are held, a hold reminder on every other page (time left, turning to the warning colour at 2:00) that leads back to the seat map
+  - header with the logo, language switcher and account (signed in: an initials button whose menu holds My tickets, Watchlist, Account and Sign out); while seats are held, a hold reminder on every other page (time left, turning to the warning colour at 2:00) that leads back to the seat map
   - the featured film's backdrop with "Book now"
   - a cinema and date picker
   - "Now showing" grid (2 columns on phones, 4–6 on computers)
@@ -158,13 +158,16 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
 - **Checkout:**
   - a summary card and the countdown
   - for a guest, the sign-in / register sheet opens on arrival; closed, it leaves a "Sign in to pay" card with "Sign in" and "Create account"
+  - "Forgot password?" works inside the sheet, so the hold isn't lost; the full sign-in and register pages link to each other instead of using tabs
   - the sheet shows the time left on the hold; the header's "Sign in" button (in the menu on phones) opens the same sheet from any page
-  - a payment card marked "Simulated payment, no card needed" with a "Pay 24 TND" button
+  - a payment card marked "Simulated payment, no card needed" with a "Pay 24 TND" button; in development, a "Simulate a declined payment" switch on the card
+  - payment errors appear above the card: "The price changed" shows the old total struck through beside the new one; "Confirm your email" offers "Resend the link" and "I've confirmed it", keeping the seats held
 - **Ticket:**
   - a large QR code on a white tile, even in dark mode, so scanners read it easily, with a "turn up your brightness" hint
   - the booking reference and details, and "Add to calendar"
   - "Cancel booking" with the rule spelled out ("Free cancellation until 18:15")
-- **My tickets:** "Upcoming" and "Past" tabs. Past bookings show "Rate the film" and "How was the screening?".
+- **My tickets:** "Upcoming" and "Past" tabs. Past bookings show "Rate the film" and "How was the screening?". Cancelled bookings are listed under Past, saying who cancelled and the refund.
+- **Watchlist:** each film with its next showing or release date, "See showtimes" and "Remove"; films on it carry an "On your watchlist" badge elsewhere.
 - **Account:** profile, language, theme, favourite genres, password, delete account.
 - **Assistant panel:** see [05-smart-features.md](05-smart-features.md#b1-the-experience).
 
