@@ -1,7 +1,7 @@
 /**
  * The mock API's server side: answers the guest and customer endpoints from the demo data and keeps
  * state that follows docs/04 (holds, the 8-minute timer, the 10-person limit, one checkout per
- * visitor, expiry, claim, payment, cancellation) and docs/05 (recommendations, assistant limits).
+ * visitor, expiry, claim, payment with its confirmation code, cancellation) and docs/05 (recommendations, assistant limits).
  * Every answer has the contract's shape; the handlers check it again before sending.
  *
  * The browser tab is one guest visitor, who may sign in. Holds live in memory, so a reload starts
@@ -18,11 +18,14 @@ import {
   type AssistantStatus,
   type Booking,
   CANCELLATION_CUTOFF_HOURS,
+  type CardBrand,
   type Checkout,
   type CheckoutStatus,
   type Cinema,
   type CinemaDetail,
   type CinemaRef,
+  type CodeChannel,
+  DECLINED_TEST_CARD_NUMBER,
   FEEDBACK_WINDOW_DAYS,
   type FilmDetail,
   type FilmStatus,
@@ -31,17 +34,26 @@ import {
   type Genre,
   HOLD_MINUTES,
   type Locale,
+  maskEmail,
+  maskPhone,
   MAX_PEOPLE_PER_BOOKING,
   type Me,
   type MyFilms,
   type MyRating,
   normalizeForSearch,
+  PAYMENT_CODE_ATTEMPTS,
+  PAYMENT_CODE_MINUTES,
+  PAYMENT_CODE_RESEND_SECONDS,
+  PAYMENT_CODES_PER_CARD,
+  PAYMENT_HOLD_EXTENSION_SECONDS,
+  type PaymentChallengeAnswer,
   peopleCount,
   pickLocalized,
   type Recommendations,
   type SeatMap,
   type Showtime,
   type ShowtimeDetail,
+  testCardBrand,
   type WatchlistItem,
 } from '@smart-cinema/shared';
 import type {
@@ -51,10 +63,10 @@ import type {
   feedbackBodySchema,
   filmListQuerySchema,
   filmShowtimesQuerySchema,
-  payCheckoutBodySchema,
   rateFilmBodySchema,
   recommendationsQuerySchema,
   registerBodySchema,
+  startPaymentBodySchema,
   updateMeBodySchema,
 } from '@smart-cinema/shared';
 import type { z } from 'zod';
@@ -93,7 +105,7 @@ type CreateCheckoutBody = z.output<typeof createCheckoutBodySchema>;
 type ChatBody = z.output<typeof assistantChatBodySchema>;
 type RegisterBody = z.output<typeof registerBodySchema>;
 type UpdateMeBody = z.output<typeof updateMeBodySchema>;
-type PayBody = z.output<typeof payCheckoutBodySchema>;
+type StartPaymentBody = z.output<typeof startPaymentBodySchema>;
 type RateBody = z.output<typeof rateFilmBodySchema>;
 type FeedbackBody = z.output<typeof feedbackBodySchema>;
 
@@ -136,6 +148,29 @@ interface VisitorCheckout {
   status: CheckoutStatus;
   /** The customer it belongs to; null while it is the guest's (docs/04 §8). */
   userId: string | null;
+  /** The one hold extension at payment happened (BR-18). */
+  extended: boolean;
+}
+
+/** A confirmation code waiting for the customer (docs/03 `payment_challenges`). Memory only. */
+interface PaymentChallengeState {
+  id: string;
+  checkoutId: string;
+  channel: CodeChannel;
+  code: string;
+  codeExpiresAt: number;
+  lastSentAt: number;
+  sends: number;
+  wrongAttempts: number;
+  status: 'pending' | 'confirmed' | 'replaced' | 'locked';
+  brand: CardBrand;
+  last4: string;
+  totalTnd: number;
+}
+
+function newPaymentCode(): string {
+  const [value = 0] = crypto.getRandomValues(new Uint32Array(1));
+  return String(value % 1_000_000).padStart(6, '0');
 }
 
 const ASSISTANT_USAGE_KEY = 'sc-mock-assistant-usage';
@@ -165,6 +200,8 @@ export class MockServer {
   private readonly hub: MockRealtimeHub;
   private readonly inventory: SeatInventory;
   private readonly checkouts = new Map<string, VisitorCheckout>();
+  /** The latest challenge of each checkout. */
+  private readonly challenges = new Map<string, PaymentChallengeState>();
   private loseNextSeat = false;
   private paymentTrouble: PaymentTrouble | null = null;
   /** Price rises per seat, by showtime (the dev control's "prices changed"). */
@@ -226,6 +263,7 @@ export class MockServer {
     this.accounts.replaceState(this.customers);
     this.inventory.clear();
     this.checkouts.clear();
+    this.challenges.clear();
     this.paymentTrouble = null;
     this.priceRise.clear();
     this.closedSales.clear();
@@ -479,6 +517,7 @@ export class MockServer {
       expiresAt: this.now() + this.settings.holdSeconds * 1000,
       status: 'active',
       userId: viewer?.id ?? null,
+      extended: false,
     };
     this.checkouts.set(checkout.id, checkout);
     this.hold(checkout, showtime, seats);
@@ -540,25 +579,23 @@ export class MockServer {
     return this.checkoutView(checkout, locale);
   }
 
-  /** Simulated payment (docs/04 §9), checked in the documented order. */
-  payCheckout(
+  /**
+   * Payment step 1 (docs/04 §9): the test card first (P-03), then the checkout in the documented
+   * order, then a code by email or SMS as the account says (A-07, BR-18).
+   */
+  startPayment(
     checkoutId: string,
     user: StoredUser,
-    body: PayBody,
-    idempotencyKey: string,
+    body: StartPaymentBody,
     locale: Locale,
-  ): Booking {
+  ): PaymentChallengeAnswer {
     this.sweep();
-    const repeat = this.customers.bookings.find(
-      (b) => b.userId === user.id && b.idempotencyKey === idempotencyKey,
-    );
-    if (repeat) return this.bookingView(repeat, locale);
-    const checkout = this.checkoutOr404(checkoutId);
-    if (checkout.userId !== user.id) throw notFound('This checkout');
-    if (checkout.status === 'paid') {
-      const booking = this.customers.bookings.find((b) => b.checkoutId === checkout.id);
-      if (booking) return this.bookingView(booking, locale);
+    // The mock is development only, where PAYMENT_SIMULATE_FAILURES is on.
+    const brand = testCardBrand(body.card.number, true);
+    if (!brand) {
+      throw new MockApiError('TEST_CARD_REQUIRED', 'Only the test cards can be used.');
     }
+    const checkout = this.ownCheckout(checkoutId, user);
     this.assertActive(checkout);
     const showtime = this.showtimeOr404(checkout.showtimeId);
 
@@ -574,15 +611,116 @@ export class MockServer {
     if (!user.verified && this.customers.bookings.some((b) => b.userId === user.id)) {
       throw new MockApiError('EMAIL_NOT_VERIFIED', 'Confirm your email address to book again.');
     }
-    const states = this.inventory.of(showtime, this.now());
-    const seats = this.seatsOf(checkout).sort(bySeatOrder);
-    const allHeld =
-      seats.length > 0 &&
-      seats.every((seat) => {
-        const state = effectiveState(states.get(seat.id), this.now());
-        return state.status === 'held' && state.holder === checkout.id;
+    const totalTnd = this.assertStillHeld(checkout, showtime);
+    if (totalTnd !== body.expectedTotalTnd) {
+      throw new MockApiError('PRICE_CHANGED', 'Prices changed while you were booking.', {
+        totalTnd,
       });
-    if (!allHeld) throw new MockApiError('HOLD_EXPIRED', 'This hold has ended.');
+    }
+    if (body.card.number === DECLINED_TEST_CARD_NUMBER) {
+      throw new MockApiError('PAYMENT_DECLINED', 'The payment was declined.');
+    }
+
+    const previous = this.challenges.get(checkout.id);
+    if (previous?.status === 'pending') previous.status = 'replaced';
+    const now = this.now();
+    const challenge: PaymentChallengeState = {
+      id: crypto.randomUUID(),
+      checkoutId: checkout.id,
+      channel: user.paymentCodeChannel === 'sms' && user.phone ? 'sms' : 'email',
+      code: newPaymentCode(),
+      codeExpiresAt: now + PAYMENT_CODE_MINUTES * 60_000,
+      lastSentAt: now,
+      sends: 1,
+      wrongAttempts: 0,
+      status: 'pending',
+      brand,
+      last4: body.card.number.slice(-4),
+      totalTnd,
+    };
+    this.challenges.set(checkout.id, challenge);
+    return this.codeSent(checkout, showtime, challenge, user, locale);
+  }
+
+  /** A new code in place of the last one: 30 seconds apart, 3 per card entry (BR-18). */
+  resendPaymentCode(
+    checkoutId: string,
+    user: StoredUser,
+    channel: 'email' | undefined,
+    locale: Locale,
+  ): PaymentChallengeAnswer {
+    this.sweep();
+    const checkout = this.ownCheckout(checkoutId, user);
+    this.assertActive(checkout);
+    const challenge = this.pendingChallenge(checkout);
+    const now = this.now();
+    const wait = Math.ceil(
+      (challenge.lastSentAt + PAYMENT_CODE_RESEND_SECONDS * 1000 - now) / 1000,
+    );
+    if (wait > 0) {
+      throw new MockApiError('PAYMENT_CODE_TOO_SOON', 'Wait a moment before asking again.', {
+        retryAfterSeconds: wait,
+      });
+    }
+    if (challenge.sends >= PAYMENT_CODES_PER_CARD) {
+      throw new MockApiError('PAYMENT_CODE_LIMIT', 'Enter your card again to get a new code.');
+    }
+    Object.assign(challenge, {
+      code: newPaymentCode(),
+      codeExpiresAt: now + PAYMENT_CODE_MINUTES * 60_000,
+      lastSentAt: now,
+      sends: challenge.sends + 1,
+      channel: channel ?? challenge.channel,
+    });
+    const showtime = this.showtimeOr404(checkout.showtimeId);
+    return this.codeSent(checkout, showtime, challenge, user, locale);
+  }
+
+  /**
+   * Payment step 2 (docs/04 §9): the code, then the step 1 checks again; creates the booking. A
+   * repeated idempotency key answers the same booking (P-04).
+   */
+  confirmPayment(
+    checkoutId: string,
+    user: StoredUser,
+    code: string,
+    idempotencyKey: string,
+    locale: Locale,
+  ): Booking {
+    this.sweep();
+    const repeat = this.customers.bookings.find(
+      (b) => b.userId === user.id && b.idempotencyKey === idempotencyKey,
+    );
+    if (repeat) return this.bookingView(repeat, locale);
+    const checkout = this.ownCheckout(checkoutId, user);
+    if (checkout.status === 'paid') {
+      const booking = this.customers.bookings.find((b) => b.checkoutId === checkout.id);
+      if (booking) return this.bookingView(booking, locale);
+    }
+    this.assertActive(checkout);
+    const challenge = this.pendingChallenge(checkout);
+    if (challenge.codeExpiresAt <= this.now()) {
+      throw new MockApiError('PAYMENT_CODE_EXPIRED', 'This code has expired. Ask for a new one.');
+    }
+    if (code !== challenge.code) {
+      challenge.wrongAttempts += 1;
+      const attemptsLeft = PAYMENT_CODE_ATTEMPTS - challenge.wrongAttempts;
+      if (attemptsLeft <= 0) {
+        challenge.status = 'locked';
+        throw new MockApiError('PAYMENT_CODE_LOCKED', 'Enter your card again to get a new code.');
+      }
+      throw new MockApiError('PAYMENT_CODE_WRONG', 'That code is not right.', { attemptsLeft });
+    }
+
+    const showtime = this.showtimeOr404(checkout.showtimeId);
+    this.assertSalesOpen(showtime);
+    const totalTnd = this.assertStillHeld(checkout, showtime);
+    if (totalTnd !== challenge.totalTnd) {
+      throw new MockApiError('PRICE_CHANGED', 'Prices changed while you were booking.', {
+        totalTnd,
+      });
+    }
+    const seats = this.seatsOf(checkout).sort(bySeatOrder);
     const priced = seats.map((seat) => ({
       id: seat.id,
       row: seat.row,
@@ -591,16 +729,6 @@ export class MockServer {
       capacity: seat.capacity,
       priceTnd: this.priceOf(showtime, seat.type),
     }));
-    const totalTnd = priced.reduce((sum, seat) => sum + seat.priceTnd, 0);
-    if (totalTnd !== body.expectedTotalTnd) {
-      throw new MockApiError('PRICE_CHANGED', 'Prices changed while you were booking.', {
-        totalTnd,
-      });
-    }
-    if (body.simulateDecline) {
-      throw new MockApiError('PAYMENT_DECLINED', 'The payment was declined.');
-    }
-
     const booking: StoredBooking = {
       id: crypto.randomUUID(),
       userId: user.id,
@@ -633,6 +761,7 @@ export class MockServer {
     checkout.status = 'paid';
     this.setStates(showtime, seats, { status: 'booked' });
     this.accounts.sendEmail(user, 'ticket', `/${locale}/bookings/${booking.id}`);
+    challenge.status = 'confirmed';
     return this.bookingView(booking, locale);
   }
 
@@ -713,6 +842,7 @@ export class MockServer {
     return { accessToken, user: this.accounts.me(user) };
   }
 
+  /** Payment codes by SMS need a mobile number (A-07). */
   updateMe(user: StoredUser, changes: UpdateMeBody): Me {
     return this.accounts.me(this.accounts.update(user, changes));
   }
@@ -909,6 +1039,80 @@ export class MockServer {
   /** Development control: the next payment finds the prices changed or the sales closed. */
   armPaymentTrouble(trouble: PaymentTrouble | null): void {
     this.paymentTrouble = trouble;
+  }
+
+  /* ---------- Payment helpers ---------- */
+
+  private ownCheckout(checkoutId: string, user: StoredUser): VisitorCheckout {
+    const checkout = this.checkoutOr404(checkoutId);
+    if (checkout.userId !== user.id) throw notFound('This checkout');
+    return checkout;
+  }
+
+  /** Every seat still held by this checkout; answers the current total. */
+  private assertStillHeld(checkout: VisitorCheckout, showtime: MockShowtime): number {
+    const states = this.inventory.of(showtime, this.now());
+    const seats = this.seatsOf(checkout);
+    const allHeld =
+      seats.length > 0 &&
+      seats.every((seat) => {
+        const state = effectiveState(states.get(seat.id), this.now());
+        return state.status === 'held' && state.holder === checkout.id;
+      });
+    if (!allHeld) throw new MockApiError('HOLD_EXPIRED', 'This hold has ended.');
+    return seats.reduce((sum, seat) => sum + this.priceOf(showtime, seat.type), 0);
+  }
+
+  /** No code waiting (3 wrong tries, or never sent): the card is entered again. */
+  private pendingChallenge(checkout: VisitorCheckout): PaymentChallengeState {
+    const challenge = this.challenges.get(checkout.id);
+    if (challenge?.status !== 'pending') {
+      throw new MockApiError('PAYMENT_CODE_LOCKED', 'Enter your card again to get a new code.');
+    }
+    return challenge;
+  }
+
+  /**
+   * Sends the challenge's code and answers it. Less than 2 minutes left on the hold: it lasts 2
+   * minutes from now, once per checkout (BR-18). Seats don't change, so nothing is broadcast.
+   */
+  private codeSent(
+    checkout: VisitorCheckout,
+    showtime: MockShowtime,
+    challenge: PaymentChallengeState,
+    user: StoredUser,
+    locale: Locale,
+  ): PaymentChallengeAnswer {
+    const now = this.now();
+    const extendTo = now + PAYMENT_HOLD_EXTENSION_SECONDS * 1000;
+    const holdExtended = !checkout.extended && checkout.expiresAt < extendTo;
+    if (holdExtended) {
+      checkout.extended = true;
+      checkout.expiresAt = extendTo;
+      const states = this.inventory.of(showtime, now);
+      for (const seatId of checkout.seatIds) {
+        const state = states.get(seatId);
+        if (state?.status === 'held' && state.holder === checkout.id) {
+          states.set(seatId, { ...state, expiresAt: extendTo });
+        }
+      }
+    }
+    this.accounts.sendPaymentCode(user, challenge.channel, challenge.code);
+    return {
+      challenge: {
+        id: challenge.id,
+        channel: challenge.channel,
+        sentTo:
+          challenge.channel === 'sms' && user.phone ? maskPhone(user.phone) : maskEmail(user.email),
+        codeExpiresAt: new Date(challenge.codeExpiresAt).toISOString(),
+        resendAt: new Date(challenge.lastSentAt + PAYMENT_CODE_RESEND_SECONDS * 1000).toISOString(),
+        codesLeft: PAYMENT_CODES_PER_CARD - challenge.sends,
+        card: { brand: challenge.brand, last4: challenge.last4 },
+        totalTnd: challenge.totalTnd,
+      },
+      checkout: this.checkoutView(checkout, locale),
+      holdExtended,
+    };
   }
 
   /* ---------- Views ---------- */

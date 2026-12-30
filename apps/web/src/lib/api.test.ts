@@ -54,6 +54,8 @@ const ME = {
   theme: 'dark',
   emailVerified: true,
   favouriteGenres: [],
+  phone: null,
+  paymentCodeChannel: 'email',
 };
 
 function headersOf(call: Parameters<typeof fetch> | undefined): Record<string, string> {

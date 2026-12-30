@@ -12,6 +12,10 @@ export const ERROR_STATUS = {
   SEAT_LIMIT_REACHED: 400,
   /** A verification or password reset link that is unknown, expired or already used. */
   LINK_INVALID: 400,
+  /** Payment is simulated: only the test cards listed on the payment form are accepted (P-03). */
+  TEST_CARD_REQUIRED: 400,
+  /** The confirmation code is wrong; `attemptsLeft` tries remain (BR-18). */
+  PAYMENT_CODE_WRONG: 400,
   UNAUTHENTICATED: 401,
   /** Sign-in failed, or the current password given to change it or delete the account is wrong. */
   INVALID_CREDENTIALS: 401,
@@ -30,8 +34,16 @@ export const ERROR_STATUS = {
   ACCOUNT_HAS_UPCOMING_BOOKINGS: 409,
   /** Feedback was already sent for this booking, or the 7 days have passed (BR-13). */
   FEEDBACK_CLOSED: 409,
+  /** The code's 5 minutes have passed: ask for a new one. */
+  PAYMENT_CODE_EXPIRED: 409,
+  /** 3 wrong codes, or no code waiting: the customer enters the card again. */
+  PAYMENT_CODE_LOCKED: 409,
+  /** 3 codes were sent for this card entry: the customer enters the card again. */
+  PAYMENT_CODE_LIMIT: 409,
   RATE_LIMITED: 429,
   ASSISTANT_LIMIT_REACHED: 429,
+  /** A new code within 30 seconds of the last one; `retryAfterSeconds` says when. */
+  PAYMENT_CODE_TOO_SOON: 429,
   INTERNAL_ERROR: 500,
 } as const satisfies Record<string, number>;
 
@@ -85,6 +97,16 @@ export const activeCheckoutDetailsSchema = z.object({ checkoutId: idSchema, show
 
 /** PRICE_CHANGED: the total the server calculated; the customer checks it and pays again (P-06). */
 export const priceChangedDetailsSchema = z.object({ totalTnd: z.number().int().nonnegative() });
+
+/** PAYMENT_CODE_WRONG: tries left before the attempt locks (BR-18). */
+export const paymentCodeWrongDetailsSchema = z.object({
+  attemptsLeft: z.number().int().positive(),
+});
+
+/** PAYMENT_CODE_TOO_SOON: seconds until a new code can be sent. */
+export const paymentCodeTooSoonDetailsSchema = z.object({
+  retryAfterSeconds: z.number().int().positive(),
+});
 
 /** Builds the VALIDATION_FAILED body from a failed Zod parse of a request. */
 export function validationErrorBody(error: z.ZodError): ApiErrorBody {

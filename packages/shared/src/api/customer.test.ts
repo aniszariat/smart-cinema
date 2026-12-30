@@ -5,8 +5,8 @@ import {
   assistantCardSchema,
   feedbackBodySchema,
   getBookingCalendar,
-  payCheckoutBodySchema,
   rateFilmBodySchema,
+  startPaymentBodySchema,
   setFavouriteGenres,
   updateMeBodySchema,
 } from './index';
@@ -26,12 +26,36 @@ describe('customer error codes (docs/02 §4.3)', () => {
 });
 
 describe('payment', () => {
-  it('asks for the expected total and declines only when asked', () => {
-    expect(payCheckoutBodySchema.parse({ expectedTotalTnd: 24 })).toEqual({
+  const card = { number: '4242424242424242', expiry: '12/49', securityCode: '123' };
+
+  it('asks for the card and the expected total', () => {
+    expect(startPaymentBodySchema.parse({ card, expectedTotalTnd: 24 })).toEqual({
+      card,
       expectedTotalTnd: 24,
-      simulateDecline: false,
     });
-    expect(payCheckoutBodySchema.safeParse({ expectedTotalTnd: 24.5 }).success).toBe(false);
+    expect(startPaymentBodySchema.safeParse({ card, expectedTotalTnd: 24.5 }).success).toBe(false);
+    expect(startPaymentBodySchema.safeParse({ expectedTotalTnd: 24 }).success).toBe(false);
+  });
+
+  it('refuses a card with a wrong check digit, a past date or a short security code', () => {
+    const bad = (change: Partial<typeof card>) =>
+      startPaymentBodySchema.safeParse({ card: { ...card, ...change }, expectedTotalTnd: 24 })
+        .success;
+    expect(bad({ number: '4242424242424241' })).toBe(false);
+    expect(bad({ number: '4242 4242 4242 4242' })).toBe(false);
+    expect(bad({ expiry: '01/20' })).toBe(false);
+    expect(bad({ expiry: '13/40' })).toBe(false);
+    expect(bad({ securityCode: '12' })).toBe(false);
+    expect(bad({ securityCode: '1234' })).toBe(true);
+  });
+
+  it('maps the code errors to their statuses (BR-18)', () => {
+    expect(errorStatus('TEST_CARD_REQUIRED')).toBe(400);
+    expect(errorStatus('PAYMENT_CODE_WRONG')).toBe(400);
+    expect(errorStatus('PAYMENT_CODE_EXPIRED')).toBe(409);
+    expect(errorStatus('PAYMENT_CODE_LOCKED')).toBe(409);
+    expect(errorStatus('PAYMENT_CODE_LIMIT')).toBe(409);
+    expect(errorStatus('PAYMENT_CODE_TOO_SOON')).toBe(429);
   });
 });
 
@@ -40,6 +64,22 @@ describe('profile', () => {
     expect(updateMeBodySchema.parse({ theme: 'light' })).toEqual({ theme: 'light' });
     expect(updateMeBodySchema.safeParse({}).success).toBe(false);
     expect(updateMeBodySchema.safeParse({ language: 'es' }).success).toBe(false);
+  });
+
+  it('takes a Tunisian mobile, and SMS codes only with a number (A-07)', () => {
+    expect(updateMeBodySchema.parse({ phone: '+21698123456', paymentCodeChannel: 'sms' })).toEqual({
+      phone: '+21698123456',
+      paymentCodeChannel: 'sms',
+    });
+    expect(updateMeBodySchema.safeParse({ phone: '98123456' }).success).toBe(false);
+    expect(updateMeBodySchema.safeParse({ phone: '+2169812345' }).success).toBe(false);
+    expect(updateMeBodySchema.safeParse({ phone: null, paymentCodeChannel: 'sms' }).success).toBe(
+      false,
+    );
+    expect(updateMeBodySchema.parse({ phone: null, paymentCodeChannel: 'email' })).toEqual({
+      phone: null,
+      paymentCodeChannel: 'email',
+    });
   });
 
   it('takes each favourite genre once', () => {

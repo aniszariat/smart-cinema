@@ -66,6 +66,37 @@ describe('account page', () => {
     });
   });
 
+  it('sends payment codes by SMS only with a mobile number (A-07)', async () => {
+    await openAccount(karim.email);
+    const prefs = section('Preferences');
+    const byEmail = prefs.getByRole('radio', { name: /^Email/ });
+    expect(byEmail).toHaveProperty('checked', true);
+    fireEvent.click(prefs.getByRole('radio', { name: 'SMS' }));
+    fireEvent.click(prefs.getByRole('button', { name: 'Save payment codes' }));
+    expect(prefs.getByText('Enter your 8-digit mobile number.')).toBeDefined();
+    const phone = prefs.getByLabelText('Mobile number');
+    expect(document.activeElement).toBe(phone);
+
+    fireEvent.change(phone, { target: { value: '98 12a3456' } });
+    expect(phone).toHaveProperty('value', '98123456');
+    // The error goes as soon as the number is right.
+    expect(prefs.queryByText('Enter your 8-digit mobile number.')).toBeNull();
+    fireEvent.click(prefs.getByRole('button', { name: 'Save payment codes' }));
+    expect(
+      await screen.findByText('Saved. Payment codes now go by SMS to \u2066+216 98 123 456\u2069.'),
+    ).toBeDefined();
+    expect(account(karim.email)).toMatchObject({
+      phone: '+21698123456',
+      paymentCodeChannel: 'sms',
+    });
+
+    fireEvent.click(byEmail);
+    fireEvent.change(phone, { target: { value: '' } });
+    fireEvent.click(prefs.getByRole('button', { name: 'Save payment codes' }));
+    expect(await screen.findByText(`Saved. Payment codes now go to ${karim.email}.`)).toBeDefined();
+    expect(account(karim.email)).toMatchObject({ phone: null, paymentCodeChannel: 'email' });
+  });
+
   it('saves favourite genres', async () => {
     await openAccount();
     const genres = section('Favourite genres');

@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-30):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2 and F2 were done on 2026-12-29 and are reopened for one change the user asked for: card payment with a confirmation code by email or SMS. Its design on the D2 page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk) was approved on 2026-12-30 (D2-13); F2 is building it (F2-12, F2-13), then D3 (admin panel screen design) starts. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-30):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2 and F2 (customer workflow frontend) were done on 2026-12-29, reopened on 2026-12-30 for card payment with a confirmation code by email or SMS, and are done again: the design was approved on the D2 page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk, D2-13) and built in F2 (F2-12, F2-13). Next is D3, the admin panel screen design. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -17,7 +17,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
 | D2. Customer screen design | ✅ Done | 13 / 13 |
-| F2. Customer workflow (frontend) | 🔄 In Progress | 11 / 13 |
+| F2. Customer workflow (frontend) | ✅ Done | 13 / 13 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
 | B1. Database design (backend) | ⬜ Pending | 0 / 8 |
@@ -115,8 +115,8 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | F2-09 | Signed-in assistant extras | ✅ Done | 2026-12-29 | Greeting by name, "My next booking" and "Recommend me a film" ideas, booking cards with "Show ticket", reasons on recommended films, and the customer's own end-of-day message. 4 tests; 208 unit and 13 Playwright tests pass |
 | F2-10 | Playwright journey: guest → register at checkout → pay → ticket → cancel | ✅ Done | 2026-12-29 | `apps/web/e2e/customer.spec.ts` runs the journey once in each of fr, ar, en and de, reading every label from that language's translation file, and checks that nothing overflows the screen |
 | F2-11 | Phase F2 "done when" checks verified | ✅ Done | 2026-12-29 | The full customer journey works against the mock API in the 4 languages (Playwright, 4 runs) and in the browser; 209 web, 50 shared and 32 demo-data unit tests and 17 Playwright tests pass in Edge; typecheck, lint (448 translation keys in each language) and formatting are clean |
-| F2-12 | Card payment and the confirmation-code step; payment codes in the account | ⬜ Pending | — | After D2-13: contract (`/checkouts/:id/payment`, `/payment/code`, `/payment/confirm`, profile phone and channel), mocks, screens, tests; the Playwright journey pays with the test card and a code |
-| F2-13 | Phase F2 "done when" checks verified again | ⬜ Pending | — | |
+| F2-12 | Card payment and the confirmation-code step; payment codes in the account | ✅ Done | 2026-12-30 | Contract: `startPayment`, `resendPaymentCode`, `confirmPayment` replace `payCheckout`; card and code rules in `packages/shared/src/payment.ts` (test cards, Luhn, expiry in Tunisia's month, masks); 6 new error codes; `Me` and `updateMe` gain `phone` and `paymentCodeChannel`. Mock: challenges in memory (BR-18 tries, 30 s, 3 codes, 5 minutes, the one 2-minute extension), codes in `scMock.outbox` by email or SMS. Screens: `CardStep`, `CodeStep`, `PayCard` in `features/checkout`; Account › Preferences › payment codes. Tests: shared 61, mock 66, checkout 15, account 8, rules 6; the Playwright journey pays with the test card and the code in fr, ar, en and de |
+| F2-13 | Phase F2 "done when" checks verified again | ✅ Done | 2026-12-30 | npm test (web 227, shared 61, demo-data 32), typecheck, lint ("Translations OK: 491 keys"), Prettier and Playwright 17/17 in Edge pass. Checked in the browser in Arabic at phone size: card form, test card button, code step (masked email, countdown, wrong-code message in the dual form, "Development only" code), booking, account payment codes; card numbers and masked addresses stay left to right on one line |
 
 ### D3. Admin panel screen design
 
@@ -224,6 +224,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-30 | F2-12 and F2-13: card payment built against the mock API: the contract's two payment steps and code endpoint, card and code rules, the profile's mobile number and code channel; the mock's challenges and messages; the card form, code step and account payment codes; tests and the Playwright journey with a code. docs/04 says a resent code also extends a short hold (BR-18 already said "when a code is sent"); README lists the test cards. F2 closed again | The approved D2 design (D2-13) | `packages/shared/src/{payment.ts,payment.test.ts,constants.ts,enums.ts,errors.ts,index.ts}`, `packages/shared/src/api/{checkouts.ts,auth.ts,account.ts,customer.test.ts}`, `apps/web/src/mocks/{controls.ts,server/MockServer.ts,server/accounts.ts,handlers/customer.ts,handlers/customer.test.ts}`, `apps/web/src/features/checkout/{PayCard.tsx,CardStep.tsx,CodeStep.tsx,card.ts,card.test.ts,payment.test.tsx}`, `apps/web/src/features/account/{AccountPage.tsx,phone.ts,account.test.tsx}`, `apps/web/src/components/Icon.tsx`, `apps/web/src/lib/api.test.ts`, `apps/web/src/i18n/locales/*.json`, `apps/web/e2e/customer.spec.ts`, `docs/04-booking-and-seat-holds.md`, `README.md`, `PROJECT_STATUS.md` |
 | 2026-12-30 | D2-13: the user approved the card payment design and its proposals; D2 closed again; the "waiting for approval" notes in docs 01, 02, 03, 04 and 06 now say approved | D2 steps | `docs/01-product-requirements.md`, `docs/02-architecture.md`, `docs/03-data-model.md`, `docs/04-booking-and-seat-holds.md`, `docs/06-design-system.md`, `design/README.md`, `PROJECT_STATUS.md` |
 | 2026-12-30 | D2-12: card payment with test cards and a confirmation code by email or SMS designed in the D2 prototype; the docs describe it as proposals (doc 01 v1.3: P-03, P-07, A-07, BR-18; doc 02 v1.11: two payment endpoints and a code endpoint, new error codes, `SMS_*` and `PAYMENT_CODE_SECRET`, `send-sms`; doc 03 v1.2: `users.phone`, `users.payment_code_channel`, `payment_challenges`, card brand and last 4 on `payments`, `checkouts.hold_extended_at`; doc 04 v1.2: §9 in two steps, edge cases, tests 14 and 15; doc 06 v1.6; doc 07 v2.2). D2 and F2 reopened (D2-13, F2-12, F2-13) | The user asked for a card form and a code sent by email or SMS following the customer's preference; they chose the account page for the number, a fake SMS sender until a provider is picked, and the prototype first | `docs/01-product-requirements.md`, `docs/02-architecture.md`, `docs/03-data-model.md`, `docs/04-booking-and-seat-holds.md`, `docs/06-design-system.md`, `docs/07-implementation-plan.md`, `design/d2-customer/{app.js,i18n-customer.js,index.html,styles.css}`, `PROJECT_STATUS.md` |
 | 2026-12-30 | README: two tabs or two browsers don't see each other's seat holds in the mock; shared live holds come with the real API in B2 | The user held the same seats from two browsers; the mock keeps holds per tab by design (docs/07 B2 "done when"), so the user chose to leave it for B2 | `README.md` |
@@ -267,13 +268,15 @@ Newest first.
 - **Work completed:**
   - looked into the user's report that two browsers could hold the same seats: each tab runs its own mock, so holds aren't shared until the real API (B2); the user chose to leave it for B2, and the README now says so
   - designed card payment with a confirmation code in the D2 prototype (D2-12) and wrote it into docs 01, 02, 03, 04, 06 and 07; updated the private D2 page
+  - the user approved it (D2-13); built it in F2 against the mock API with tests and the Playwright journey (F2-12) and verified F2 again (F2-13)
 - **Key decisions:**
   - from the user: the mobile number and the email/SMS choice live in the account preferences (email by default); SMS uses a fake sender until a provider is chosen (`SMS_*` placeholders, Mailpit in development, the code in a "Development only" notice with the mock); the change is designed and approved before it's built
-  - proposals waiting for approval with the prototype: only test card numbers accepted (in the browser and on the server); the card number and security code never stored or logged; 6-digit codes valid 5 minutes, 3 wrong tries, a new code every 30 s and 3 per card entry; a declined card is refused before any code is sent; the hold is extended to 2 minutes once if less is left when the code goes out
+  - proposals approved with the prototype: only test card numbers accepted (in the browser and on the server); the card number and security code never stored or logged; 6-digit codes valid 5 minutes, 3 wrong tries, a new code every 30 s and 3 per card entry; a declined card is refused before any code is sent; the hold is extended to 2 minutes once if less is left when the code goes out
+  - in the build: the "Development only" code is read from the mock's outbox (`scMock`), so the contract carries no code; a resent code extends a short hold too (BR-18); the demo customers keep codes by email, and SMS is tried by adding a number in the account
 - **Open issues:**
-  - D2-13: the user's approval of the card payment; F2-12 and F2-13 follow
+  - seat holds aren't shared between tabs or browsers until B2 (by design for the mock)
   - the user's own `.gitignore` change is left uncommitted; `develop_frontend_v1` isn't merged into `main`; no remote
-- **Next steps:** the user reviews the card payment on the D2 page. On approval: build it in F2 (contract, mocks, screens, tests, the Playwright journey with a code), then D3.
+- **Next steps:** D3, the admin panel screen design (prototype in `design/`, then the user's approval).
 
 ### Session 7 (2026-12-29)
 

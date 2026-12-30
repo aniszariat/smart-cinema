@@ -8,5 +8,6 @@ export * from './primitives';
 export * from './errors';
 export * from './realtime';
 export * from './seating';
+export * from './payment';
 export * from './endpoint';
 export * from './api';

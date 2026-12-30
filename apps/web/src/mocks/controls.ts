@@ -6,9 +6,10 @@
  *
  * In the browser console, `scMock` changes them while the app runs and can make the next seat the
  * visitor picks be taken by someone else a moment earlier. For the customer area it also lists the
- * emails the mock "sent" (with their verification and reset links), makes the next payment find the
- * prices changed or the sales closed, ends the access token early to try the silent refresh, and
- * restores the demo customers.
+ * emails and text messages the mock "sent" (with their links and payment codes; the payment form's
+ * "Development only" notice reads the code there), makes the next payment find the prices changed
+ * or the sales closed, ends the access token early to try the silent refresh, and restores the demo
+ * customers.
  */
 import { z } from 'zod';
 
@@ -45,7 +46,7 @@ export interface MockControls {
   readonly settings: MockSettings;
   /** The next seat the visitor asks for is taken a moment earlier by someone else (S-08). */
   loseNextSeat?(): void;
-  /** Emails the mock "sent", oldest first, with the links they carry. */
+  /** Emails and text messages the mock "sent", oldest first, with their links and codes. */
   readonly outbox?: readonly MockEmail[];
   /** The next payment finds the prices changed (+2 TND a seat) or the sales closed; null clears. */
   nextPayment?(trouble: PaymentTrouble | null): void;

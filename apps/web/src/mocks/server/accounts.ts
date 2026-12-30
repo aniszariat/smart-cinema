@@ -5,9 +5,10 @@
  *
  * The browser plays the refresh cookie: the mock keeps the current refresh token in its saved state,
  * so a reload stays signed in. Access tokens live in memory only and last 15 minutes (shorter in
- * tests). Emails go to an outbox and the browser console, with their links.
+ * tests). Emails and text messages go to an outbox and the browser console, with their links and codes.
  */
 import {
+  type CodeChannel,
   EMAIL_VERIFICATION_LINK_HOURS,
   type Locale,
   type Me,
@@ -28,6 +29,9 @@ export interface StoredUser {
   theme: Theme;
   verified: boolean;
   genres: string[];
+  /** Mobile in E.164, for payment codes (A-07). Missing in accounts saved before it existed. */
+  phone?: string | null;
+  paymentCodeChannel?: CodeChannel;
   createdAt: string;
   deleted: boolean;
 }
@@ -41,10 +45,15 @@ interface StoredLink {
 }
 
 export interface MockEmail {
+  /** An email address, or a mobile number for a text message. */
   to: string;
-  subject: 'welcome' | 'verify' | 'reset' | 'ticket' | 'cancellation';
+  /** A text message goes to Mailpit too in development, as `<number>@sms.localhost` (docs/02 §7). */
+  channel: CodeChannel;
+  subject: 'welcome' | 'verify' | 'reset' | 'ticket' | 'cancellation' | 'payment-code';
   /** Path of the link in the email, e.g. `/fr/auth/verify?token=…`. */
   link: string | null;
+  /** The confirmation code of a payment-code message. */
+  code?: string;
   sentAt: string;
 }
 
@@ -240,10 +249,23 @@ export class MockAccounts {
 
   /* ---------- Profile ---------- */
 
+  /** Payment codes by SMS need a mobile number, given now or saved before (docs/03 CHECK). */
   update(
     user: StoredUser,
-    changes: Partial<Pick<StoredUser, 'firstName' | 'lastName' | 'language' | 'theme'>>,
+    changes: Partial<
+      Pick<
+        StoredUser,
+        'firstName' | 'lastName' | 'language' | 'theme' | 'phone' | 'paymentCodeChannel'
+      >
+    >,
   ): StoredUser {
+    const phone = changes.phone !== undefined ? changes.phone : (user.phone ?? null);
+    const channel = changes.paymentCodeChannel ?? user.paymentCodeChannel ?? 'email';
+    if (channel === 'sms' && phone === null) {
+      throw new MockApiError('VALIDATION_FAILED', 'Payment codes by SMS need a mobile number.', {
+        issues: [{ path: 'phone', message: 'Payment codes by SMS need a mobile number' }],
+      });
+    }
     Object.assign(user, changes);
     this.options.save();
     return user;
@@ -282,6 +304,8 @@ export class MockAccounts {
     user.lastName = '';
     user.passwordHash = '';
     user.genres = [];
+    user.phone = null;
+    user.paymentCodeChannel = 'email';
     this.endSessions(user.id);
     if (this.state.refresh?.userId === user.id) this.state.refresh = null;
     this.state.links = this.state.links.filter((link) => link.userId !== user.id);
@@ -299,6 +323,8 @@ export class MockAccounts {
       theme: user.theme,
       emailVerified: user.verified,
       favouriteGenres: [...user.genres],
+      phone: user.phone ?? null,
+      paymentCodeChannel: user.paymentCodeChannel ?? 'email',
     };
   }
 
@@ -306,12 +332,27 @@ export class MockAccounts {
   sendEmail(user: StoredUser, subject: MockEmail['subject'], link: string | null = null): void {
     const email: MockEmail = {
       to: user.email,
+      channel: 'email',
       subject,
       link,
       sentAt: new Date(this.options.now()).toISOString(),
     };
     this.outbox.push(email);
     console.info(`[mock email] ${subject} → ${user.email}${link ? `: ${link}` : ''}`);
+  }
+
+  /** A payment confirmation code by email or SMS (P-07), where Mailpit would show it. */
+  sendPaymentCode(user: StoredUser, channel: CodeChannel, code: string): void {
+    const to = channel === 'sms' && user.phone ? user.phone : user.email;
+    this.outbox.push({
+      to,
+      channel: to === user.email ? 'email' : 'sms',
+      subject: 'payment-code',
+      link: null,
+      code,
+      sentAt: new Date(this.options.now()).toISOString(),
+    });
+    console.info(`[mock ${channel === 'sms' ? 'sms' : 'email'}] payment code ${code} → ${to}`);
   }
 
   /* ---------- Inside ---------- */

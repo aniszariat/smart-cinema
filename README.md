@@ -48,7 +48,9 @@ Seat holds live in the browser tab, so a reload starts fresh, and two tabs or tw
 | Yasmine | `yasmine.trabelsi@example.com` | `popcorn-night` | Upcoming, past and cancelled tickets, ratings, watchlist, personal recommendations |
 | Karim | `karim.mansour@example.com` | `popcorn-night` | A new account: first booking, email not yet confirmed |
 
-These accounts exist only in the mock API and in development databases. Emails the mock "sends" (verification and reset links, tickets) appear in the browser console and in `scMock.outbox`.
+These accounts exist only in the mock API and in development databases. Emails and text messages the mock "sends" (verification and reset links, tickets, payment codes) appear in the browser console and in `scMock.outbox`.
+
+**Paying:** payment is simulated and accepts only test cards. Use `4242 4242 4242 4242` (Visa) or `5555 5555 5555 4444` (Mastercard) with any future date and any 3-digit security code, or press "Use the test card". `4000 0000 0000 0002` is always declined. A 6-digit code then goes by email, or by SMS when the account's preferences say so; with the mock, the payment form also shows it under "Development only".
 
 Development controls:
 
@@ -61,7 +63,7 @@ Development controls:
   `holdSeconds` shortens the 8-minute hold, `visitors: false` stops the simulated other visitors, `assistant: false` hides the assistant as if the AI settings were empty. Remove the key to go back to the defaults.
   `accessSeconds` shortens the 15-minute access token.
 - **While the app runs:** `scMock.loseNextSeat()` makes the next seat you pick be taken by someone else a moment earlier, and `scMock.settings` changes the settings above.
-- **Payment and sessions:** `scMock.nextPayment('price-changed')` or `scMock.nextPayment('sales-closed')` makes the next payment meet that problem; the payment card's decline switch tries a declined card. `scMock.expireSession()` ends the access token, so the next request refreshes the session silently. `scMock.resetCustomers()` brings back the demo customers as on first use, and ends every hold and payment problem.
+- **Payment and sessions:** `scMock.nextPayment('price-changed')` or `scMock.nextPayment('sales-closed')` makes the next card entry meet that problem; the test card `4000 0000 0000 0002` tries a declined card. `scMock.expireSession()` ends the access token, so the next request refreshes the session silently. `scMock.resetCustomers()` brings back the demo customers as on first use, and ends every hold and payment problem.
 
 ## Repository layout
 

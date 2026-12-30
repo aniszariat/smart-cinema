@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * The customer journey against the mock API (docs/07 F2), once in each language: a guest holds two
- * seats, creates an account at checkout, pays, finds the ticket in My tickets and cancels it. Every
+ * seats, creates an account at checkout, pays with the test card and the emailed code, finds the
+ * ticket in My tickets and cancels it. Every
  * label comes from the app's own translation files, so the run also checks that each step is
  * translated. Simulated visitors are off so seats only change when the test changes them.
  */
@@ -35,6 +36,16 @@ function pattern(all: Messages, key: string): RegExp {
   const parts = text(all, key).split(/\{\{\w+\}\}/);
   const escape = (part: string) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`^${parts.map(escape).join('.+')}$`);
+}
+
+/** The code of the last message the mock API "sent" (its outbox, docs/02 §8.3). */
+async function lastCode(page: Page): Promise<string> {
+  const code = await page.evaluate(() => {
+    const controls = (window as { scMock?: { outbox?: readonly { code?: string }[] } }).scMock;
+    return controls?.outbox?.at(-1)?.code ?? '';
+  });
+  expect(code).toMatch(/^\d{6}$/);
+  return code;
 }
 
 async function mockSettings(page: Page) {
@@ -80,7 +91,12 @@ for (const lang of LANGS) {
       await sheet.getByRole('button', { name: text(m, 'auth.submitRegister') }).click();
       await expect(sheet).toBeHidden();
 
+      await page.getByRole('button', { name: text(m, 'card.fill') }).click();
       await page.getByRole('button', { name: pattern(m, 'checkout.pay') }).click();
+      const codeField = page.getByLabel(text(m, 'code.label'), { exact: true });
+      await expect(codeField).toBeFocused();
+      await codeField.fill(await lastCode(page));
+      await page.getByRole('button', { name: pattern(m, 'code.confirm') }).click();
       await expect(
         page.getByRole('heading', { level: 1, name: text(m, 'confirmation.title') }),
       ).toBeVisible();

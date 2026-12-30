@@ -17,7 +17,8 @@
 import { z } from 'zod';
 
 import { defineEndpoint } from '../endpoint';
-import { localeSchema, userRoleSchema } from '../enums';
+import { codeChannelSchema, localeSchema, userRoleSchema } from '../enums';
+import { tunisianMobileSchema } from '../payment';
 import { idSchema, slugSchema } from '../primitives';
 
 export const PASSWORD_MIN_LENGTH = 8;
@@ -67,6 +68,10 @@ export const meSchema = z.object({
   emailVerified: z.boolean(),
   /** Genre slugs, for recommendations (A-02). */
   favouriteGenres: z.array(slugSchema),
+  /** Tunisian mobile in E.164, used only for payment codes (A-07); null when not given. */
+  phone: tunisianMobileSchema.nullable(),
+  /** Where payment codes go; `sms` only with a phone (docs/03). */
+  paymentCodeChannel: codeChannelSchema,
 });
 export type Me = z.infer<typeof meSchema>;
 

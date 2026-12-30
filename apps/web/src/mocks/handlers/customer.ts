@@ -12,6 +12,7 @@ import {
   cancelBooking,
   changePassword,
   claimCheckout,
+  confirmPayment,
   CSRF_HEADER,
   CSRF_HEADER_VALUE,
   deleteMe,
@@ -24,18 +25,19 @@ import {
   getWatchlist,
   IDEMPOTENCY_HEADER,
   idSchema,
-  payCheckout,
   rateFilm,
   refreshSession,
   register,
   removeFromWatchlist,
   removeRating,
+  resendPaymentCode,
   resendVerification,
   resetPassword,
   sendFeedback,
   setFavouriteGenres,
   signIn,
   signOut,
+  startPayment,
   updateMe,
   verifyEmail,
 } from '@smart-cinema/shared';
@@ -164,14 +166,34 @@ export function createCustomerHandlers(server: MockServer): HttpHandler[] {
         ),
       ),
     ),
-    http.post(mockPath(payCheckout), ({ request, params }) =>
+    http.post(mockPath(startPayment), ({ request, params }) =>
+      run(async () => {
+        const user = customer(request);
+        const payment = await body(startPayment, request);
+        return respond(
+          startPayment,
+          server.startPayment(param(params, 'id'), user, payment, localeOf(request)),
+        );
+      }),
+    ),
+    http.post(mockPath(resendPaymentCode), ({ request, params }) =>
+      run(async () => {
+        const user = customer(request);
+        const { channel } = await body(resendPaymentCode, request);
+        return respond(
+          resendPaymentCode,
+          server.resendPaymentCode(param(params, 'id'), user, channel, localeOf(request)),
+        );
+      }),
+    ),
+    http.post(mockPath(confirmPayment), ({ request, params }) =>
       run(async () => {
         const user = customer(request);
         const key = parseValue(idSchema, request.headers.get(IDEMPOTENCY_HEADER));
-        const payment = await body(payCheckout, request);
+        const { code } = await body(confirmPayment, request);
         return respond(
-          payCheckout,
-          server.payCheckout(param(params, 'id'), user, payment, key, localeOf(request)),
+          confirmPayment,
+          server.confirmPayment(param(params, 'id'), user, code, key, localeOf(request)),
           { status: 201 },
         );
       }),

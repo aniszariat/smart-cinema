@@ -29,6 +29,10 @@ export type BookingStatus = z.infer<typeof bookingStatusSchema>;
 export const cancelReasonSchema = z.enum(['customer', 'admin', 'showtime_cancelled']);
 export type CancelReason = z.infer<typeof cancelReasonSchema>;
 
+/** Where payment confirmation codes go (docs/01 A-07). */
+export const codeChannelSchema = z.enum(['email', 'sms']);
+export type CodeChannel = z.infer<typeof codeChannelSchema>;
+
 export const paymentStatusSchema = z.enum(['succeeded', 'failed', 'refunded']);
 export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
 

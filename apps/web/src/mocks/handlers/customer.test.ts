@@ -12,6 +12,8 @@ import {
   getSimilarFilms,
   getWatchlist,
   IDEMPOTENCY_HEADER,
+  meSchema,
+  paymentChallengeAnswerSchema,
   sessionSchema,
   type ErrorCode,
 } from '@smart-cinema/shared';
@@ -92,12 +94,37 @@ async function holdSeats(token?: string, nth = 0) {
   return checkoutSchema.parse(json);
 }
 
-function pay(checkoutId: string, token: string, expectedTotalTnd: number, extra = {}) {
-  return call('POST', `/checkouts/${checkoutId}/pay`, {
+const TEST_CARD = { number: '4242424242424242', expiry: '12/49', securityCode: '123' };
+
+/** Payment step 1 (docs/04 §9): the card; a code goes out. */
+function startPay(checkoutId: string, token: string, expectedTotalTnd: number, card = TEST_CARD) {
+  return call('POST', `/checkouts/${checkoutId}/payment`, {
     token,
-    body: { expectedTotalTnd, ...extra },
-    headers: { [IDEMPOTENCY_HEADER]: crypto.randomUUID() },
+    body: { card, expectedTotalTnd },
   });
+}
+
+/** The code of the last message the mock sent. */
+function lastCode(): string {
+  const message = mock.outbox().at(-1);
+  expect(message?.subject).toBe('payment-code');
+  return message?.code ?? '';
+}
+
+/** Payment step 2: the code, with its own idempotency key. */
+function confirm(checkoutId: string, token: string, code: string, key = crypto.randomUUID()) {
+  return call('POST', `/checkouts/${checkoutId}/payment/confirm`, {
+    token,
+    body: { code },
+    headers: { [IDEMPOTENCY_HEADER]: key },
+  });
+}
+
+/** Both steps with the test card and the code that was sent; a refused step 1 answers as is. */
+async function pay(checkoutId: string, token: string, expectedTotalTnd: number) {
+  const started = await startPay(checkoutId, token, expectedTotalTnd);
+  if (started.status !== 200) return started;
+  return confirm(checkoutId, token, lastCode());
 }
 
 describe('sessions', () => {
@@ -196,13 +223,10 @@ describe('claim and payment (docs/04 §8–§9)', () => {
     );
     expect(claimed.expiresAt).toBe(checkout.expiresAt);
 
+    expect((await startPay(checkout.id, token, checkout.totalTnd)).status).toBe(200);
+    const code = lastCode();
     const key = crypto.randomUUID();
-    const request = () =>
-      call('POST', `/checkouts/${checkout.id}/pay`, {
-        token,
-        body: { expectedTotalTnd: checkout.totalTnd },
-        headers: { [IDEMPOTENCY_HEADER]: key },
-      });
+    const request = () => confirm(checkout.id, token, code, key);
     const first = await request();
     expect(first.status).toBe(201);
     const booking = bookingSchema.parse(first.json);
@@ -221,9 +245,9 @@ describe('claim and payment (docs/04 §8–§9)', () => {
   it('needs the idempotency key and a signed-in owner', async () => {
     const checkout = await holdSeats();
     const token = await signIn(karim?.email ?? '');
-    const noKey = await call('POST', `/checkouts/${checkout.id}/pay`, {
+    const noKey = await call('POST', `/checkouts/${checkout.id}/payment/confirm`, {
       token,
-      body: { expectedTotalTnd: checkout.totalTnd },
+      body: { code: '123456' },
     });
     expect(errorCode(noKey.json)).toBe('VALIDATION_FAILED');
     // Not claimed yet: the checkout is still the guest's.
@@ -236,7 +260,10 @@ describe('claim and payment (docs/04 §8–§9)', () => {
     const token = await signIn(yasmine?.email ?? '');
     await call('POST', `/checkouts/${checkout.id}/claim`, { token });
 
-    const declined = await pay(checkout.id, token, checkout.totalTnd, { simulateDecline: true });
+    const declined = await startPay(checkout.id, token, checkout.totalTnd, {
+      ...TEST_CARD,
+      number: '4000000000000002',
+    });
     expect(declined.status).toBe(402);
     expect(errorCode(declined.json)).toBe('PAYMENT_DECLINED');
 
@@ -268,6 +295,164 @@ describe('claim and payment (docs/04 §8–§9)', () => {
     const refused = await pay(second.id, token, second.totalTnd);
     expect(refused.status).toBe(403);
     expect(errorCode(refused.json)).toBe('EMAIL_NOT_VERIFIED');
+  });
+});
+
+describe('card and confirmation code (P-03, P-07, BR-18)', () => {
+  async function claimedHold() {
+    const token = await signIn(yasmine?.email ?? '');
+    const checkout = await holdSeats(token);
+    return { token, checkout };
+  }
+
+  it('accepts only the test cards, after the card format', async () => {
+    const { token, checkout } = await claimedHold();
+    const otherCard = await startPay(checkout.id, token, checkout.totalTnd, {
+      ...TEST_CARD,
+      number: '4012888888881881',
+    });
+    expect(otherCard.status).toBe(400);
+    expect(errorCode(otherCard.json)).toBe('TEST_CARD_REQUIRED');
+    const badDigit = await startPay(checkout.id, token, checkout.totalTnd, {
+      ...TEST_CARD,
+      number: '4242424242424241',
+    });
+    expect(errorCode(badDigit.json)).toBe('VALIDATION_FAILED');
+    const mastercard = await startPay(checkout.id, token, checkout.totalTnd, {
+      ...TEST_CARD,
+      number: '5555555555554444',
+    });
+    const { challenge } = paymentChallengeAnswerSchema.parse(mastercard.json);
+    expect(challenge.card).toEqual({ brand: 'mastercard', last4: '4444' });
+    expect(challenge.totalTnd).toBe(checkout.totalTnd);
+  });
+
+  it('sends the code by email, or by SMS once the account has a mobile (A-07)', async () => {
+    const { token, checkout } = await claimedHold();
+    const byEmail = paymentChallengeAnswerSchema.parse(
+      (await startPay(checkout.id, token, checkout.totalTnd)).json,
+    );
+    expect(byEmail.challenge).toMatchObject({
+      channel: 'email',
+      sentTo: 'y•••••••••••••••@example.com',
+      codesLeft: 2,
+    });
+    expect(mock.outbox().at(-1)).toMatchObject({ to: yasmine?.email, channel: 'email' });
+    const emailCode = lastCode();
+
+    const me = await call('PATCH', '/me', {
+      token,
+      body: { phone: '+21698123456', paymentCodeChannel: 'sms' },
+    });
+    expect(meSchema.parse(me.json)).toMatchObject({
+      phone: '+21698123456',
+      paymentCodeChannel: 'sms',
+    });
+    const bySms = paymentChallengeAnswerSchema.parse(
+      (await startPay(checkout.id, token, checkout.totalTnd)).json,
+    );
+    expect(bySms.challenge).toMatchObject({ channel: 'sms', sentTo: '+216 •• ••• 456' });
+    expect(mock.outbox().at(-1)).toMatchObject({ to: '+21698123456', channel: 'sms' });
+    // A new card entry replaces the earlier code.
+    const smsCode = lastCode();
+    if (emailCode !== smsCode) {
+      expect(errorCode((await confirm(checkout.id, token, emailCode)).json)).toBe(
+        'PAYMENT_CODE_WRONG',
+      );
+    }
+    expect((await confirm(checkout.id, token, smsCode)).status).toBe(201);
+  });
+
+  it('counts wrong codes and locks the attempt after 3', async () => {
+    const { token, checkout } = await claimedHold();
+    await startPay(checkout.id, token, checkout.totalTnd);
+    const right = lastCode();
+    const wrong = right === '000000' ? '111111' : '000000';
+    const first = await confirm(checkout.id, token, wrong);
+    expect(first.status).toBe(400);
+    expect(apiErrorSchema.parse(first.json).error.details).toEqual({ attemptsLeft: 2 });
+    const second = await confirm(checkout.id, token, wrong);
+    expect(apiErrorSchema.parse(second.json).error.details).toEqual({ attemptsLeft: 1 });
+    const third = await confirm(checkout.id, token, wrong);
+    expect(third.status).toBe(409);
+    expect(errorCode(third.json)).toBe('PAYMENT_CODE_LOCKED');
+    expect(errorCode((await confirm(checkout.id, token, right)).json)).toBe('PAYMENT_CODE_LOCKED');
+    expect(
+      errorCode(
+        (await call('POST', `/checkouts/${checkout.id}/payment/code`, { token, body: {} })).json,
+      ),
+    ).toBe('PAYMENT_CODE_LOCKED');
+    // Entering the card again starts over; the seats were held all along.
+    expect((await pay(checkout.id, token, checkout.totalTnd)).status).toBe(201);
+  });
+
+  it('sends a new code 30 seconds apart, 3 per card entry; a code works 5 minutes', async () => {
+    const { token, checkout } = await claimedHold();
+    await startPay(checkout.id, token, checkout.totalTnd);
+    const resend = (body = {}) =>
+      call('POST', `/checkouts/${checkout.id}/payment/code`, { token, body });
+    const soon = await resend();
+    expect(soon.status).toBe(429);
+    expect(apiErrorSchema.parse(soon.json).error.details).toEqual({ retryAfterSeconds: 30 });
+    clock += 30_000;
+    const second = paymentChallengeAnswerSchema.parse((await resend({ channel: 'email' })).json);
+    expect(second.challenge.codesLeft).toBe(1);
+    clock += 30_000;
+    const third = paymentChallengeAnswerSchema.parse((await resend()).json);
+    expect(third.challenge.codesLeft).toBe(0);
+    clock += 30_000;
+    expect(errorCode((await resend()).json)).toBe('PAYMENT_CODE_LIMIT');
+
+    const code = lastCode();
+    clock += 5 * 60_000 - 30_000;
+    expect(errorCode((await confirm(checkout.id, token, code)).json)).toBe('PAYMENT_CODE_EXPIRED');
+  });
+
+  it('extends a short hold to 2 minutes, once per checkout (BR-18)', async () => {
+    const { token, checkout } = await claimedHold();
+    clock += 7 * 60_000;
+    const first = paymentChallengeAnswerSchema.parse(
+      (await startPay(checkout.id, token, checkout.totalTnd)).json,
+    );
+    expect(first.holdExtended).toBe(true);
+    expect(Date.parse(first.checkout.expiresAt)).toBe(clock + 120_000);
+    clock += 90_000;
+    // Past the first 8 minutes, the seats are still held.
+    const map = getShowtimeSeats.response.parse(
+      (await call('GET', `/showtimes/${checkout.showtime.id}/seats`, { token })).json,
+    );
+    const mine = map.seats.filter((s) => checkout.seats.some((c) => c.id === s.id));
+    expect(mine.every((s) => s.status === 'mine')).toBe(true);
+    const again = paymentChallengeAnswerSchema.parse(
+      (await startPay(checkout.id, token, checkout.totalTnd)).json,
+    );
+    expect(again.holdExtended).toBe(false);
+    const code = lastCode();
+    clock += 31_000;
+    expect(errorCode((await confirm(checkout.id, token, code)).json)).toBe('HOLD_EXPIRED');
+  });
+});
+
+describe('payment codes in the profile (A-07)', () => {
+  it('keeps a mobile number, and sends codes by SMS only with one', async () => {
+    const token = await signIn(karim?.email ?? '');
+    const start = meSchema.parse((await call('GET', '/me', { token })).json);
+    expect(start).toMatchObject({ phone: null, paymentCodeChannel: 'email' });
+    const noPhone = await call('PATCH', '/me', { token, body: { paymentCodeChannel: 'sms' } });
+    expect(errorCode(noPhone.json)).toBe('VALIDATION_FAILED');
+    const saved = await call('PATCH', '/me', {
+      token,
+      body: { phone: '+21622333444', paymentCodeChannel: 'sms' },
+    });
+    expect(meSchema.parse(saved.json).paymentCodeChannel).toBe('sms');
+    expect(errorCode((await call('PATCH', '/me', { token, body: { phone: null } })).json)).toBe(
+      'VALIDATION_FAILED',
+    );
+    const back = await call('PATCH', '/me', {
+      token,
+      body: { phone: null, paymentCodeChannel: 'email' },
+    });
+    expect(meSchema.parse(back.json)).toMatchObject({ phone: null, paymentCodeChannel: 'email' });
   });
 });
 

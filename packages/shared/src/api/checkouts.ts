@@ -18,13 +18,18 @@
  * - EMAIL_NOT_VERIFIED (403): a later booking before the email is confirmed (BR-11); seats stay held
  * - PRICE_CHANGED (409, `totalTnd`): prices changed during the hold; the customer checks the new
  *   total and pays again (P-06)
+ * - TEST_CARD_REQUIRED (400): not one of the test cards (P-03)
  * - PAYMENT_DECLINED (402): the simulated card was declined; seats stay held
+ * - PAYMENT_CODE_WRONG (400, `attemptsLeft`), PAYMENT_CODE_EXPIRED (409), PAYMENT_CODE_LOCKED (409),
+ *   PAYMENT_CODE_LIMIT (409), PAYMENT_CODE_TOO_SOON (429, `retryAfterSeconds`): the code rules of
+ *   BR-18
  */
 import { z } from 'zod';
 
 import { MAX_PEOPLE_PER_BOOKING } from '../constants';
 import { defineEndpoint } from '../endpoint';
-import { checkoutStatusSchema, seatTypeSchema } from '../enums';
+import { checkoutStatusSchema, codeChannelSchema, seatTypeSchema } from '../enums';
+import { cardBrandSchema, paymentCardSchema, paymentCodeSchema } from '../payment';
 import { idSchema, isoDateTimeSchema, priceTndSchema, totalTndSchema } from '../primitives';
 import { bookingSchema } from './bookings';
 import { showtimeDetailSchema } from './catalogue';
@@ -62,7 +67,7 @@ export const checkoutSchema = z.object({
   /** A couple seat counts as 2. */
   peopleCount: z.number().int().nonnegative().max(MAX_PEOPLE_PER_BOOKING),
   totalTnd: totalTndSchema,
-  /** PAYMENT_SIMULATE_FAILURES is on: the payment card offers "Simulate a declined payment". */
+  /** PAYMENT_SIMULATE_FAILURES is on: the declined test card is accepted and listed on the form. */
   canSimulateDecline: z.boolean(),
 });
 export type Checkout = z.infer<typeof checkoutSchema>;
@@ -134,21 +139,65 @@ export const claimCheckout = defineEndpoint({
   response: checkoutSchema,
 });
 
-export const payCheckoutBodySchema = z.object({
+export const startPaymentBodySchema = z.object({
+  /** Digits only; checked against the test cards after its format (P-03). */
+  card: paymentCardSchema,
   /** The total the customer saw; a different server total answers PRICE_CHANGED. */
   expectedTotalTnd: totalTndSchema,
-  /** Honoured only when PAYMENT_SIMULATE_FAILURES is on (P-03). */
-  simulateDecline: z.boolean().default(false),
+});
+
+/** The confirmation code waiting for the customer (P-07, BR-18). */
+export const paymentChallengeSchema = z.object({
+  id: idSchema,
+  channel: codeChannelSchema,
+  /** Masked: `y•••••@example.com` or `+216 •• ••• 456`. */
+  sentTo: z.string().min(1),
+  /** The current code stops working then. */
+  codeExpiresAt: isoDateTimeSchema,
+  /** A new code can be asked for from then on (30 seconds after the last). */
+  resendAt: isoDateTimeSchema,
+  /** New codes still allowed for this card entry (3 codes in all). */
+  codesLeft: z.number().int().nonnegative(),
+  card: z.object({ brand: cardBrandSchema, last4: z.string().regex(/^\d{4}$/) }),
+  totalTnd: totalTndSchema,
+});
+export type PaymentChallenge = z.infer<typeof paymentChallengeSchema>;
+
+export const paymentChallengeAnswerSchema = z.object({
+  challenge: paymentChallengeSchema,
+  /** The checkout as it is now; `expiresAt` moves when the hold was extended. */
+  checkout: checkoutSchema,
+  /** The hold was just extended to 2 minutes so the customer has time to type the code (BR-18). */
+  holdExtended: z.boolean(),
+});
+export type PaymentChallengeAnswer = z.infer<typeof paymentChallengeAnswerSchema>;
+
+/**
+ * Payment step 1 (docs/04 §9): checks the checkout and the card, then sends a 6-digit code by email
+ * or SMS, as the account says (A-07). A pending code from an earlier card entry stops working.
+ */
+export const startPayment = defineEndpoint({
+  method: 'POST',
+  path: '/checkouts/:id/payment',
+  body: startPaymentBodySchema,
+  response: paymentChallengeAnswerSchema,
+});
+
+/** A new code in place of the last one; `channel: 'email'` sends an SMS code by email instead. */
+export const resendPaymentCode = defineEndpoint({
+  method: 'POST',
+  path: '/checkouts/:id/payment/code',
+  body: z.object({ channel: z.literal('email').optional() }),
+  response: paymentChallengeAnswerSchema,
 });
 
 /**
- * Simulated payment; needs the `Idempotency-Key` header, a new UUID per attempt. Creates the
- * booking and answers it with 201. Repeating a request with the same key answers the same booking
- * (P-04).
+ * Payment step 2; needs the `Idempotency-Key` header, a new UUID per attempt. Creates the booking
+ * and answers it with 201. Repeating a request with the same key answers the same booking (P-04).
  */
-export const payCheckout = defineEndpoint({
+export const confirmPayment = defineEndpoint({
   method: 'POST',
-  path: '/checkouts/:id/pay',
-  body: payCheckoutBodySchema,
+  path: '/checkouts/:id/payment/confirm',
+  body: z.object({ code: paymentCodeSchema }),
   response: bookingSchema,
 });

@@ -1,12 +1,14 @@
 import {
   changePassword,
+  type CodeChannel,
   deleteMe,
+  formatPhone,
   setFavouriteGenres,
   updateMe,
   type Me,
 } from '@smart-cinema/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 
@@ -21,7 +23,7 @@ import { Card } from '../../components/Card';
 import { Chip } from '../../components/Chip';
 import { cx } from '../../components/cx';
 import { ConfirmFormDialog } from '../../components/Dialog';
-import { PasswordField, SelectField, TextField } from '../../components/Field';
+import { Field, inputClass, PasswordField, SelectField, TextField } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { containerClass } from '../../components/layout';
 import { useToast } from '../../components/toastContext';
@@ -34,11 +36,13 @@ import { useForm } from '../auth/useForm';
 import { failure, useFormAlert } from '../auth/useFormAlert';
 import { VerifyBanner } from '../auth/VerifyBanner';
 import { genresQuery } from '../browse/queries';
+import { ltr } from '../checkout/card';
 import { bookingsQuery } from '../tickets/queries';
+import { phoneDigits, phoneRule, phoneValue } from './phone';
 
 /**
- * Account (docs/01 A-06): profile, language and theme, favourite genres, password, sign out and
- * deleting the account.
+ * Account (docs/01 A-06, A-07): profile, language, theme and payment codes, favourite genres,
+ * password, sign out and deleting the account.
  */
 export function AccountPage() {
   const { t } = useTranslation();
@@ -59,7 +63,7 @@ function Account() {
       <h1 className="text-h1">{t('nav.account')}</h1>
       <VerifyBanner />
       <Profile user={user} />
-      <Preferences />
+      <Preferences user={user} />
       <FavouriteGenres user={user} />
       <Password user={user} />
       <SignOut />
@@ -157,8 +161,11 @@ function Profile({ user }: { user: Me }) {
   );
 }
 
-/** Language and theme; both follow the customer to other devices (docs/01 A-06). */
-function Preferences() {
+/**
+ * Language and theme, which follow the customer to other devices (docs/01 A-06), and where payment
+ * codes go (A-07).
+ */
+function Preferences({ user }: { user: Me }) {
   const { t } = useTranslation();
   const lang = useLocale();
   const switchLanguage = useSwitchLanguage();
@@ -210,7 +217,140 @@ function Preferences() {
           ))}
         </div>
       </div>
+      <PaymentCodes user={user} />
     </Section>
+  );
+}
+
+/** Email or SMS for payment codes, and the mobile number SMS needs (docs/01 A-07). */
+function PaymentCodes({ user }: { user: Me }) {
+  const { t } = useTranslation();
+  const { setUser } = useAuth();
+  const toast = useToast();
+  const alert = useFormAlert();
+  const legendId = useId();
+  const hintId = useId();
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const [channel, setChannel] = useState<CodeChannel>(user.paymentCodeChannel);
+  const [phone, setPhone] = useState(phoneDigits(user.phone));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const recheck = (digits: string, next: CodeChannel) => {
+    if (error !== null) setError(phoneRule(digits, next));
+  };
+  return (
+    <form
+      noValidate
+      className="grid gap-4 border-t border-border pt-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const found = phoneRule(phone, channel);
+        setError(found);
+        if (found) {
+          phoneRef.current?.focus();
+          return;
+        }
+        alert.clear();
+        setBusy(true);
+        apiRequest(updateMe, {
+          body: { phone: phoneValue(phone), paymentCodeChannel: channel },
+        })
+          .then(
+            (me) => {
+              setUser(me);
+              toast(
+                me.paymentCodeChannel === 'sms' && me.phone
+                  ? t('account.codesSms', { phone: ltr(formatPhone(me.phone)) })
+                  : t('account.codesEmail', { email: me.email }),
+                { tone: 'success' },
+              );
+            },
+            (failed: unknown) => {
+              alert.show(t(failure(failed, {})));
+            },
+          )
+          .finally(() => {
+            setBusy(false);
+          });
+      }}
+    >
+      {alert.node}
+      <fieldset className="grid gap-2" aria-describedby={hintId}>
+        <legend id={legendId} className="text-small font-medium">
+          {t('account.codesBy')}
+        </legend>
+        <p id={hintId} className="text-small text-muted">
+          {t('account.codesLead')}
+        </p>
+        {(['email', 'sms'] as const).map((option) => (
+          <label
+            key={option}
+            className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem]"
+          >
+            <input
+              type="radio"
+              name="paymentCodeChannel"
+              value={option}
+              checked={channel === option}
+              onChange={() => {
+                setChannel(option);
+                recheck(phone, option);
+              }}
+              className="size-5 shrink-0 cursor-pointer accent-primary"
+            />
+            <span>
+              {t(option === 'email' ? 'account.byEmail' : 'account.bySms')}
+              {option === 'email' && (
+                <span className="text-muted">
+                  {' · '}
+                  <bdi>{user.email}</bdi>
+                </span>
+              )}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <Field
+        label={t('account.phone')}
+        hint={t('account.phoneHint')}
+        error={error === null ? undefined : t(error)}
+        className="sm:max-w-xs"
+      >
+        {(ids) => (
+          <div dir="ltr" className="flex">
+            <span
+              aria-hidden="true"
+              className="num inline-flex items-center rounded-s-control border border-e-0 border-border-strong bg-surface-raised px-3 text-muted"
+            >
+              +216
+            </span>
+            <input
+              {...ids}
+              ref={phoneRef}
+              type="tel"
+              name="phone"
+              dir="ltr"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              maxLength={8}
+              className={cx(inputClass, 'num rounded-s-none')}
+              value={phone}
+              onChange={(event) => {
+                const digits = event.target.value.replace(/\D/g, '').slice(0, 8);
+                setPhone(digits);
+                recheck(digits, channel);
+              }}
+              onBlur={(event) => {
+                if (event.currentTarget.value) setError(phoneRule(phone, channel));
+              }}
+            />
+          </div>
+        )}
+      </Field>
+      <Button type="submit" className="justify-self-start" loading={busy}>
+        {t('account.codesSave')}
+      </Button>
+    </form>
   );
 }
 

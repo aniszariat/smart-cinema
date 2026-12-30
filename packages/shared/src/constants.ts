@@ -22,6 +22,16 @@ export const HOLD_WARNING_SECONDS = [120, 60] as const;
 /** At most 10 people per booking; a couple seat counts as 2 (S-04). */
 export const MAX_PEOPLE_PER_BOOKING = 10;
 
+/** Payment confirmation codes (BR-18): 6 digits, valid 5 minutes, 3 wrong tries. */
+export const PAYMENT_CODE_LENGTH = 6;
+export const PAYMENT_CODE_MINUTES = 5;
+export const PAYMENT_CODE_ATTEMPTS = 3;
+/** A new code at most every 30 seconds, and 3 codes per card entry (BR-18). */
+export const PAYMENT_CODE_RESEND_SECONDS = 30;
+export const PAYMENT_CODES_PER_CARD = 3;
+/** A code sent with less than this left on the hold extends it to this, once per checkout (BR-18). */
+export const PAYMENT_HOLD_EXTENSION_SECONDS = 120;
+
 /** Customers can cancel up to 3 hours before the start (BR-04). */
 export const CANCELLATION_CUTOFF_HOURS = 3;
 
