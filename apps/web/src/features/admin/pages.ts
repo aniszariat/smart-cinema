@@ -34,3 +34,15 @@ export const PlannerPage = lazy(() =>
 export const ShowtimePage = lazy(() =>
   import('./showtimes/ShowtimePage').then((m) => ({ default: m.ShowtimePage })),
 );
+export const BookingsPage = lazy(() =>
+  import('./bookings/BookingsPage').then((m) => ({ default: m.BookingsPage })),
+);
+export const FeedbackPage = lazy(() =>
+  import('./feedback/FeedbackPage').then((m) => ({ default: m.FeedbackPage })),
+);
+export const StaffPage = lazy(() =>
+  import('./staff/StaffPage').then((m) => ({ default: m.StaffPage })),
+);
+export const AuditPage = lazy(() =>
+  import('./audit/AuditPage').then((m) => ({ default: m.AuditPage })),
+);

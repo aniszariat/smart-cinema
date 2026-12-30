@@ -29,11 +29,17 @@ export function adminShowtimeQuery(id: string, language: Locale) {
   });
 }
 
-/** After a change: the planner, the dashboard's showtimes and the films' programme read again. */
+/**
+ * After a change: the planner, the dashboard's showtimes, the films' programme, the bookings (a
+ * cancel refunds them), the reports and the audit log read again.
+ */
 export function refreshShowtimes(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: adminKey('showtimes') }),
     queryClient.invalidateQueries({ queryKey: adminKey('dashboard') }),
     queryClient.invalidateQueries({ queryKey: adminKey('films') }),
+    queryClient.invalidateQueries({ queryKey: adminKey('bookings') }),
+    queryClient.invalidateQueries({ queryKey: adminKey('reports') }),
+    queryClient.invalidateQueries({ queryKey: adminKey('audit') }),
   ]);
 }

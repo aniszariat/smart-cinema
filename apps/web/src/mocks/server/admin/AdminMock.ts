@@ -719,7 +719,8 @@ export class AdminMock {
     if (keys.size !== prices.length) throw invalid('prices', 'List each price once');
     const missing = cinema.formats.find((format) => !keys.has(`${format}|standard`));
     if (missing) throw invalid('prices', `A standard price for ${missing} is needed`);
-    const label = (p: { format: string; seatType: string }) => `${p.format} ${p.seatType}`;
+    // Field codes as the contract names them: price.3D.standard.
+    const label = (p: { format: string; seatType: string }) => `price.${p.format}.${p.seatType}`;
     const before = Object.fromEntries(cinema.prices.map((p) => [label(p), p.priceTnd]));
     const after = Object.fromEntries(prices.map((p) => [label(p), p.priceTnd]));
     const changes = changesOf(before, after, [
@@ -1615,13 +1616,20 @@ export class AdminMock {
       handledAt: feedback.handledAt ?? null,
       createdAt: feedback.createdAt,
       booking: { id: booking.id, reference: booking.reference },
-      customerName: summary.customer.name,
+      customerName: this.shortName(booking.userId),
       cinema: summary.cinema,
       screen: summary.screen,
       film: summary.film,
       startsAt: booking.startsAt,
       format: booking.format,
     };
+  }
+
+  /** "Yasmine T.": the first name and the initial, as the inbox shows customers. */
+  private shortName(userId: string): string {
+    const customer = this.host.accounts.byId(userId);
+    if (!customer || customer.deleted) return '—';
+    return `${customer.firstName} ${customer.lastName.charAt(0)}.`;
   }
 
   feedback(
