@@ -51,3 +51,7 @@ export const AdminLayout = lazy(() =>
 export const AdminRoute = lazy(() =>
   import('../features/admin/routes').then((m) => ({ default: m.AdminRoute })),
 );
+// The ticket scanner, for door staff phones: its own chunk, without the back office.
+export const ScannerPage = lazy(() =>
+  import('../features/scanner/ScannerPage').then((m) => ({ default: m.ScannerPage })),
+);

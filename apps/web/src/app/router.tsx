@@ -18,6 +18,7 @@ import {
   HomePage,
   RegisterPage,
   ResetPage,
+  ScannerPage,
   SeatsPage,
   SignInPage,
   TicketPage,
@@ -33,7 +34,7 @@ const admin = (path: string | undefined, page: AdminPageName): RouteObject =>
     ? { index: true, element: <AdminRoute page={page} /> }
     : { path, element: <AdminRoute page={page} /> };
 
-/** Routes of docs/02 §8.1: the customer site, the back office and (F3-08) the ticket scanner. */
+/** Routes of docs/02 §8.1: the customer site, the back office and the ticket scanner. */
 export const routes: RouteObject[] = [
   { path: '/', element: <RedirectToLanguage /> },
   {
@@ -85,6 +86,7 @@ export const routes: RouteObject[] = [
           { path: '*', element: <NotFoundPage /> },
         ],
       },
+      { path: 'staff/scan', element: <ScannerPage /> },
     ],
   },
 ];

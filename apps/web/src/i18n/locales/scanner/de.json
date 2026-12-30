@@ -1,0 +1,132 @@
+{
+  "title": "Ticketkontrolle",
+  "place": "{{cinema}} · {{name}}",
+  "allCinemas": "Alle Kinos",
+  "backOffice": "Backoffice",
+  "signOut": "Abmelden",
+  "gate": {
+    "signIn": "Melden Sie sich mit Ihrem Mitarbeiterkonto an, um Tickets zu kontrollieren.",
+    "customerTitle": "Diese Seite ist für Kinopersonal",
+    "customerBody": "Sie sind mit einem Kundenkonto angemeldet. Für die Ticketkontrolle braucht es ein Mitarbeiterkonto.",
+    "toSite": "Zu Smart Cinema"
+  },
+  "camera": {
+    "label": "Kamerabild",
+    "aim": "Halten Sie die Kamera auf den QR-Code des Tickets.",
+    "window": "Der Einlass beginnt {{before}} Minuten vor einer Vorstellung und endet {{after}} Minuten nach Beginn.",
+    "starting": "Kamera wird gestartet …",
+    "checking": "Ticket wird geprüft …",
+    "retry": "Erneut versuchen",
+    "error": "Das Ticket konnte nicht geprüft werden. Prüfen Sie die Verbindung und scannen Sie es erneut.",
+    "blocked": {
+      "title": "Die Kamera ist blockiert",
+      "body": "Erlauben Sie die Kamera für diese Seite in den Browsereinstellungen und versuchen Sie es erneut. Sie können auch die Buchungsnummer eingeben."
+    },
+    "missing": {
+      "title": "Keine Kamera gefunden",
+      "body": "Der Browser findet auf diesem Gerät keine Kamera. Geben Sie stattdessen die Buchungsnummer ein."
+    },
+    "insecure": {
+      "title": "Die Kamera braucht eine sichere Verbindung",
+      "body": "Browser öffnen die Kamera nur auf https://-Adressen. Geben Sie stattdessen die Buchungsnummer ein."
+    },
+    "failed": {
+      "title": "Die Kamera ist nicht gestartet",
+      "body": "Schließen Sie andere Apps, die sie vielleicht nutzen, und versuchen Sie es erneut. Sie können auch die Buchungsnummer eingeben."
+    }
+  },
+  "typeReference": "Buchungsnummer eingeben",
+  "last": {
+    "open": "Letztes Ergebnis erneut zeigen",
+    "at": "um {{time}}",
+    "valid_one": "Letzter Scan: gültig · {{count}} Person",
+    "valid_other": "Letzter Scan: gültig · {{count}} Personen",
+    "already_used": "Letzter Scan: bereits benutzt",
+    "cancelled": "Letzter Scan: storniert",
+    "wrong_cinema": "Letzter Scan: falsches Kino",
+    "too_early": "Letzter Scan: zu früh",
+    "too_late": "Letzter Scan: zu spät",
+    "unknown": "Letzter Scan: unbekanntes Ticket"
+  },
+  "result": {
+    "next": "Nächstes Ticket scannen",
+    "valid": {
+      "title": "Gültiges Ticket",
+      "lead_one": "Einlass für {{count}} Person.",
+      "lead_other": "Einlass für {{count}} Personen."
+    },
+    "already_used": {
+      "title": "Bereits benutzt",
+      "lead": "Dieses Ticket wurde {{when}} von {{name}} eingecheckt.",
+      "leadNoName": "Dieses Ticket wurde {{when}} eingecheckt."
+    },
+    "cancelled": {
+      "title": "Storniertes Ticket",
+      "lead": {
+        "customer": "Der Kunde hat diese Buchung storniert und eine Erstattung erhalten. Kein Einlass.",
+        "admin": "Das Kino hat diese Buchung storniert und erstattet. Kein Einlass.",
+        "showtime_cancelled": "Diese Vorstellung wurde abgesagt und die Buchung erstattet. Kein Einlass."
+      }
+    },
+    "wrong_cinema": {
+      "title": "Falsches Kino",
+      "lead": "Dieses Ticket gilt für {{cinema}}, nicht für dieses Kino."
+    },
+    "too_early": {
+      "title": "Zu früh",
+      "lead": "Der Einlass beginnt {{when}}, {{minutes}} Minuten vor der Vorstellung."
+    },
+    "too_late": {
+      "title": "Zu spät",
+      "lead": "Der Einlass endete {{when}}, {{minutes}} Minuten nach Beginn."
+    },
+    "unknown": {
+      "title": "Unbekanntes Ticket",
+      "lead": "Dieser Code ist kein Smart-Cinema-Ticket. Fragen Sie nach der Buchungsnummer und geben Sie sie ein."
+    }
+  },
+  "row": {
+    "film": "Film",
+    "screen": "Saal",
+    "time": "Uhrzeit",
+    "seats": "Plätze",
+    "people": "Personen",
+    "reference": "Buchungsnummer",
+    "cinema": "Kino",
+    "checkedIn": "Eingecheckt",
+    "cancelled": "Storniert"
+  },
+  "couple_one": "{{seats}} · Pärchensitz",
+  "couple_other": "{{seats}} · Pärchensitze",
+  "when": {
+    "today": "heute um {{time}}",
+    "tomorrow": "morgen um {{time}}",
+    "yesterday": "gestern um {{time}}",
+    "day": "am {{date}} um {{time}}"
+  },
+  "day": {
+    "today": "Heute {{time}}",
+    "tomorrow": "Morgen {{time}}",
+    "yesterday": "Gestern {{time}}"
+  },
+  "lookup": {
+    "title": "Buchungsnummer eingeben",
+    "back": "Zurück zur Kamera",
+    "label": "Buchungsnummer, unter dem QR-Code gedruckt",
+    "find": "Buchung suchen",
+    "format": "Eine Buchungsnummer sieht so aus: SC-7K4Q2M, also SC, ein Bindestrich und 6 Buchstaben oder Ziffern.",
+    "notFound": "Keine Buchung {{reference}} im {{cinema}}. Prüfen Sie die Zeichen oder fragen Sie, für welches Kino das Ticket gilt.",
+    "notFoundAll": "Keine Buchung {{reference}}. Prüfen Sie die Zeichen.",
+    "error": "Das hat nicht geladen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "status": "Status",
+    "ready": "Noch nicht eingecheckt",
+    "used": "Eingecheckt {{when}} von {{name}}",
+    "usedNoName": "Eingecheckt {{when}}",
+    "cancelled": "Storniert und erstattet",
+    "early": "Einlass beginnt {{when}}",
+    "late": "Einlass endete {{when}}",
+    "checkIn_one": "{{count}} Person einchecken",
+    "checkIn_other": "{{count}} Personen einchecken",
+    "why": "Grund ansehen"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "title": "Contrôle des billets",
+  "place": "{{cinema}} · {{name}}",
+  "allCinemas": "Tous les cinémas",
+  "backOffice": "Back-office",
+  "signOut": "Se déconnecter",
+  "gate": {
+    "signIn": "Connectez-vous avec votre compte du personnel pour contrôler les billets.",
+    "customerTitle": "Cette page est réservée au personnel des cinémas",
+    "customerBody": "Vous êtes connecté avec un compte client. Le contrôle des billets demande un compte du personnel.",
+    "toSite": "Aller sur Smart Cinema"
+  },
+  "camera": {
+    "label": "Vue de la caméra",
+    "aim": "Dirigez la caméra vers le code QR du billet.",
+    "window": "L’entrée ouvre {{before}} minutes avant une séance et ferme {{after}} minutes après le début.",
+    "starting": "Démarrage de la caméra…",
+    "checking": "Vérification du billet…",
+    "retry": "Réessayer",
+    "error": "Le billet n’a pas pu être vérifié. Vérifiez la connexion, puis scannez-le à nouveau.",
+    "blocked": {
+      "title": "La caméra est bloquée",
+      "body": "Autorisez la caméra pour ce site dans les réglages du navigateur, puis réessayez. Vous pouvez aussi saisir la référence de réservation."
+    },
+    "missing": {
+      "title": "Aucune caméra trouvée",
+      "body": "Le navigateur ne trouve aucune caméra sur cet appareil. Saisissez plutôt la référence de réservation."
+    },
+    "insecure": {
+      "title": "La caméra demande une connexion sécurisée",
+      "body": "Les navigateurs n’ouvrent la caméra que sur les adresses https://. Saisissez plutôt la référence de réservation."
+    },
+    "failed": {
+      "title": "La caméra n’a pas démarré",
+      "body": "Fermez les autres applications qui l’utilisent peut-être, puis réessayez. Vous pouvez aussi saisir la référence de réservation."
+    }
+  },
+  "typeReference": "Saisir une référence de réservation",
+  "last": {
+    "open": "Revoir le dernier résultat",
+    "at": "à {{time}}",
+    "valid_one": "Dernier scan : valide · {{count}} personne",
+    "valid_many": "Dernier scan : valide · {{count}} personnes",
+    "valid_other": "Dernier scan : valide · {{count}} personnes",
+    "already_used": "Dernier scan : déjà utilisé",
+    "cancelled": "Dernier scan : annulé",
+    "wrong_cinema": "Dernier scan : mauvais cinéma",
+    "too_early": "Dernier scan : trop tôt",
+    "too_late": "Dernier scan : trop tard",
+    "unknown": "Dernier scan : billet inconnu"
+  },
+  "result": {
+    "next": "Scanner le billet suivant",
+    "valid": {
+      "title": "Billet valide",
+      "lead_one": "Faites entrer : {{count}} personne.",
+      "lead_many": "Faites entrer : {{count}} personnes.",
+      "lead_other": "Faites entrer : {{count}} personnes."
+    },
+    "already_used": {
+      "title": "Déjà utilisé",
+      "lead": "Ce billet a été validé {{when}} par {{name}}.",
+      "leadNoName": "Ce billet a été validé {{when}}."
+    },
+    "cancelled": {
+      "title": "Billet annulé",
+      "lead": {
+        "customer": "Le client a annulé cette réservation et a été remboursé. Ne faites pas entrer.",
+        "admin": "Le cinéma a annulé cette réservation et l’a remboursée. Ne faites pas entrer.",
+        "showtime_cancelled": "Cette séance a été annulée et la réservation remboursée. Ne faites pas entrer."
+      }
+    },
+    "wrong_cinema": {
+      "title": "Mauvais cinéma",
+      "lead": "Ce billet est pour {{cinema}}. Il n’est pas valable ici."
+    },
+    "too_early": {
+      "title": "Trop tôt",
+      "lead": "L’entrée ouvre {{when}}, {{minutes}} minutes avant la séance."
+    },
+    "too_late": {
+      "title": "Trop tard",
+      "lead": "L’entrée a fermé {{when}}, {{minutes}} minutes après le début."
+    },
+    "unknown": {
+      "title": "Billet inconnu",
+      "lead": "Ce code n’est pas un billet Smart Cinema. Demandez la référence de réservation et saisissez-la."
+    }
+  },
+  "row": {
+    "film": "Film",
+    "screen": "Salle",
+    "time": "Heure",
+    "seats": "Places",
+    "people": "Personnes",
+    "reference": "Référence",
+    "cinema": "Cinéma",
+    "checkedIn": "Entrée validée",
+    "cancelled": "Annulé"
+  },
+  "couple_one": "{{seats}} · siège duo",
+  "couple_many": "{{seats}} · sièges duo",
+  "couple_other": "{{seats}} · sièges duo",
+  "when": {
+    "today": "aujourd’hui à {{time}}",
+    "tomorrow": "demain à {{time}}",
+    "yesterday": "hier à {{time}}",
+    "day": "le {{date}} à {{time}}"
+  },
+  "day": {
+    "today": "Aujourd’hui {{time}}",
+    "tomorrow": "Demain {{time}}",
+    "yesterday": "Hier {{time}}"
+  },
+  "lookup": {
+    "title": "Saisir une référence de réservation",
+    "back": "Retour à la caméra",
+    "label": "Référence de réservation, imprimée sous le code QR",
+    "find": "Trouver la réservation",
+    "format": "Une référence ressemble à SC-7K4Q2M : SC, un tiret et 6 lettres ou chiffres.",
+    "notFound": "Aucune réservation {{reference}} à {{cinema}}. Vérifiez les lettres, ou demandez pour quel cinéma est le billet.",
+    "notFoundAll": "Aucune réservation {{reference}}. Vérifiez les lettres.",
+    "error": "Le chargement a échoué. Vérifiez la connexion, puis réessayez.",
+    "status": "Statut",
+    "ready": "Entrée pas encore validée",
+    "used": "Entrée validée {{when}} par {{name}}",
+    "usedNoName": "Entrée validée {{when}}",
+    "cancelled": "Annulée et remboursée",
+    "early": "L’entrée ouvre {{when}}",
+    "late": "L’entrée a fermé {{when}}",
+    "checkIn_one": "Valider l’entrée de {{count}} personne",
+    "checkIn_many": "Valider l’entrée de {{count}} personnes",
+    "checkIn_other": "Valider l’entrée de {{count}} personnes",
+    "why": "Voir pourquoi"
+  }
+}

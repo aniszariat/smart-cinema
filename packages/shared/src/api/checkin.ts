@@ -1,6 +1,6 @@
 /**
- * Check-in at the door (docs/04 §11; docs/01 D-01 to D-03). Door staff and cinema managers, for
- * their own cinema only; anyone else answers FORBIDDEN.
+ * Check-in at the door (docs/04 §11; docs/01 D-01 to D-03). Door staff and cinema managers for
+ * their own cinema, super admins for every cinema (docs/01 §3); customers answer FORBIDDEN.
  *
  * A scan always answers 200 with the result the scanner shows, because every outcome is a normal
  * thing to happen at the door. A ticket is valid once (BR-10), from 60 minutes before the start to
@@ -8,7 +8,7 @@
  * ticket can't both be valid. One QR code covers the whole booking (T-04).
  *
  * Lookup finds a booking of the staff member's cinema by reference, for a ticket that won't scan;
- * another cinema's booking or an unknown reference answers NOT_FOUND.
+ * another cinema's booking (for a manager or door staff) or an unknown reference answers NOT_FOUND.
  */
 import { z } from 'zod';
 

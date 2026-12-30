@@ -1,0 +1,132 @@
+{
+  "title": "Ticket check",
+  "place": "{{cinema}} · {{name}}",
+  "allCinemas": "All cinemas",
+  "backOffice": "Back office",
+  "signOut": "Sign out",
+  "gate": {
+    "signIn": "Sign in with your staff account to check tickets.",
+    "customerTitle": "This page is for cinema staff",
+    "customerBody": "You’re signed in with a customer account. Checking tickets needs a staff account.",
+    "toSite": "Go to Smart Cinema"
+  },
+  "camera": {
+    "label": "Camera view",
+    "aim": "Point the camera at the QR code on the ticket.",
+    "window": "Entry opens {{before}} minutes before a show and closes {{after}} minutes after it starts.",
+    "starting": "Starting the camera…",
+    "checking": "Checking the ticket…",
+    "retry": "Try again",
+    "error": "The ticket couldn’t be checked. Check the connection, then scan it again.",
+    "blocked": {
+      "title": "The camera is blocked",
+      "body": "Allow the camera for this site in the browser’s settings, then try again. You can also type the booking reference."
+    },
+    "missing": {
+      "title": "No camera found",
+      "body": "The browser can’t find a camera on this device. Type the booking reference instead."
+    },
+    "insecure": {
+      "title": "The camera needs a secure connection",
+      "body": "Browsers open the camera only on https:// addresses. Type the booking reference instead."
+    },
+    "failed": {
+      "title": "The camera didn’t start",
+      "body": "Close other apps that may be using it, then try again. You can also type the booking reference."
+    }
+  },
+  "typeReference": "Type a booking reference",
+  "last": {
+    "open": "Show the last result again",
+    "at": "at {{time}}",
+    "valid_one": "Last scan: valid · {{count}} person",
+    "valid_other": "Last scan: valid · {{count}} people",
+    "already_used": "Last scan: already used",
+    "cancelled": "Last scan: cancelled",
+    "wrong_cinema": "Last scan: wrong cinema",
+    "too_early": "Last scan: too early",
+    "too_late": "Last scan: too late",
+    "unknown": "Last scan: unknown ticket"
+  },
+  "result": {
+    "next": "Scan the next ticket",
+    "valid": {
+      "title": "Valid ticket",
+      "lead_one": "Let them in: {{count}} person.",
+      "lead_other": "Let them in: {{count}} people."
+    },
+    "already_used": {
+      "title": "Already used",
+      "lead": "This ticket was checked in {{when}} by {{name}}.",
+      "leadNoName": "This ticket was checked in {{when}}."
+    },
+    "cancelled": {
+      "title": "Cancelled ticket",
+      "lead": {
+        "customer": "The customer cancelled this booking and was refunded. Don’t let them in.",
+        "admin": "The cinema cancelled this booking and refunded it. Don’t let them in.",
+        "showtime_cancelled": "This showtime was cancelled and the booking refunded. Don’t let them in."
+      }
+    },
+    "wrong_cinema": {
+      "title": "Wrong cinema",
+      "lead": "This ticket is for {{cinema}}. It can’t be used here."
+    },
+    "too_early": {
+      "title": "Too early",
+      "lead": "Entry opens {{when}}, {{minutes}} minutes before the show."
+    },
+    "too_late": {
+      "title": "Too late",
+      "lead": "Entry closed {{when}}, {{minutes}} minutes after the start."
+    },
+    "unknown": {
+      "title": "Unknown ticket",
+      "lead": "This code isn’t a Smart Cinema ticket. Ask for the booking reference and type it in."
+    }
+  },
+  "row": {
+    "film": "Film",
+    "screen": "Screen",
+    "time": "Time",
+    "seats": "Seats",
+    "people": "People",
+    "reference": "Reference",
+    "cinema": "Cinema",
+    "checkedIn": "Checked in",
+    "cancelled": "Cancelled"
+  },
+  "couple_one": "{{seats}} · couple seat",
+  "couple_other": "{{seats}} · couple seats",
+  "when": {
+    "today": "today at {{time}}",
+    "tomorrow": "tomorrow at {{time}}",
+    "yesterday": "yesterday at {{time}}",
+    "day": "on {{date}} at {{time}}"
+  },
+  "day": {
+    "today": "Today {{time}}",
+    "tomorrow": "Tomorrow {{time}}",
+    "yesterday": "Yesterday {{time}}"
+  },
+  "lookup": {
+    "title": "Type a booking reference",
+    "back": "Back to the camera",
+    "label": "Booking reference, printed under the QR code",
+    "find": "Find booking",
+    "format": "A reference looks like SC-7K4Q2M: SC, a dash and 6 letters or numbers.",
+    "notFound": "No booking {{reference}} at {{cinema}}. Check the letters, or ask which cinema the ticket is for.",
+    "notFoundAll": "No booking {{reference}}. Check the letters.",
+    "error": "This didn’t load. Check the connection, then try again.",
+    "status": "Status",
+    "ready": "Not checked in yet",
+    "used": "Checked in {{when}} by {{name}}",
+    "usedNoName": "Checked in {{when}}",
+    "cancelled": "Cancelled and refunded",
+    "early": "Entry opens {{when}}",
+    "late": "Entry closed {{when}}",
+    "checkIn_one": "Check in {{count}} person",
+    "checkIn_other": "Check in {{count}} people",
+    "why": "See why"
+  }
+}

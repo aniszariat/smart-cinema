@@ -43,6 +43,10 @@
   --color-inverse-success: #1e7f4f;
   --color-inverse-warning: #9a5b00;
   --color-inverse-danger: #b42318;
+  /* The scanner's full-screen results, the same in both themes (white text on them). */
+  --color-scan-valid: #1e7f4f;
+  --color-scan-used: #9a5b00;
+  --color-scan-refused: #b42318;
 
   --color-seat-available: #ac9da3;
   --color-seat-selected: #c8202e;
@@ -92,6 +96,7 @@
   --animate-panel-in: panel-in 320ms var(--ease-standard);
   --animate-seat-ring: seat-ring 1.2s var(--ease-standard) forwards;
   --animate-typing: typing 1.1s ease-in-out infinite;
+  --animate-scan-sweep: scan-sweep 2.4s ease-in-out infinite;
 
   @keyframes pulse-once {
     50% {
@@ -136,6 +141,12 @@
     }
     40% {
       opacity: 1;
+    }
+  }
+  /* The scanner's line, down the viewfinder and back. With reduced motion it stays at the top. */
+  @keyframes scan-sweep {
+    50% {
+      transform: translateY(14.25rem);
     }
   }
   /* Side panels come in from the inline end: the right, or the left in Arabic. */

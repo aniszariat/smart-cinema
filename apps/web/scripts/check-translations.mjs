@@ -1,7 +1,7 @@
 // Checks the translation files against each other (docs/06 §7): the same keys, every plural form
 // each language needs (Intl.PluralRules: six in Arabic), the same {{placeholders}}, no empty text.
-// Each set is checked on its own: the site's files, and the back office's (`locales/admin`), which
-// load with the back office. Run with `npm run check:i18n`; exits with code 1 and a list of problems
+// Each set is checked on its own: the site's files, the back office's (`locales/admin`) and the
+// scanner's (`locales/scanner`), each loaded with its own code. Run with `npm run check:i18n`; exits with code 1 and a list of problems
 // when something is off.
 import { readFileSync } from 'node:fs';
 
@@ -26,6 +26,7 @@ function placeholders(text) {
 const SETS = [
   { name: 'site', folder: '../src/i18n/locales/' },
   { name: 'back office', folder: '../src/i18n/locales/admin/' },
+  { name: 'scanner', folder: '../src/i18n/locales/scanner/' },
 ];
 
 const problems = [];

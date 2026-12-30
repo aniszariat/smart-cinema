@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.13 (2026-12-30: bookings, staff, the screening-feedback inbox and the audit log) · 1.12 (2026-12-30: the showtime planner and the showtime page) · 1.11 (2026-12-30: the films pages and the TMDB import) · 1.10 (2026-12-30: the cinema pages and how the seat layout editor works) · 1.9 (2026-12-30: what the dashboard compares and the reports page's filters and exports) · 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.14 (2026-12-30: the ticket scanner) · 1.13 (2026-12-30: bookings, staff, the screening-feedback inbox and the audit log) · 1.12 (2026-12-30: the showtime planner and the showtime page) · 1.11 (2026-12-30: the films pages and the TMDB import) · 1.10 (2026-12-30: the cinema pages and how the seat layout editor works) · 1.9 (2026-12-30: what the dashboard compares and the reports page's filters and exports) · 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -47,6 +47,7 @@ All colours are CSS variables, switched by `data-theme="dark"` (default) or `dat
 | `--color-danger` | `#FF7A7A` | `#B42318` | Errors; always shown with an icon and text, so it's never confused with the brand red |
 | `--color-focus` | `#F26B74` | `#B01E2B` | Focus ring |
 | `--color-inverse-success`, `-warning`, `-danger` | `#1E7F4F`, `#9A5B00`, `#B42318` | `#4CC38A`, `#F5A524`, `#FF7A7A` | Icons on toasts, which use the text colour as their background |
+| `--color-scan-valid`, `-used`, `-refused` | `#1E7F4F`, `#9A5B00`, `#B42318` | the same | The scanner's full-screen results, with white text, in both themes |
 
 **Why two reds:** white text on the bright crimson `#E23A46` isn't quite readable enough for small text, so filled buttons use the deeper `#C8202E` (contrast above 5:1). Red text on dark backgrounds uses the lighter `#F26B74` for the same reason.
 
@@ -104,6 +105,7 @@ All three are free, open-licence fonts. They're **self-hosted** through `@fontso
   - other people's seat changes fade in
   - sheets slide up on phones
   - the countdown turns to the warning colour at 2:00
+  - the scanner's line sweeps down the viewfinder and back (2.4 s); with reduced motion it stays at the top
 - With `prefers-reduced-motion`, there's no scaling or sliding, only instant changes or simple fades.
 
 ## 7. Languages and right-to-left
@@ -118,7 +120,7 @@ All three are free, open-licence fonts. They're **self-hosted** through `@fontso
 - **Long words:** German text runs about 30% longer, so buttons and chips size to their content and wrap cleanly.
 - **Plurals:** i18next plural rules handle each language, including Arabic's six plural forms.
 - **Checks:** a script checks that all 4 translation files have the same keys.
-- **Back office:** its strings live in their own set (`locales/admin/{fr,ar,en,de}.json`, the i18next namespace `admin`), loaded with the back office so customers never download them; the check script checks both sets.
+- **Back office:** its strings live in their own set (`locales/admin/{fr,ar,en,de}.json`, the i18next namespace `admin`), loaded with the back office so customers never download them. The scanner's strings have their own small set too (`locales/scanner`, namespace `scanner`), so door staff phones download neither the back office's nor more than they need. The check script checks the three sets.
 
 ## 8. Components
 
@@ -183,6 +185,13 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - red with a cross for every other problem
 - Each result has a clear title, short details, and a vibration.
 - A field to type a booking reference by hand.
+- **As built (F3-08, the approved D3 screens):** `/:lang/staff/scan`, phone first; on a computer the camera fills the width and the controls stay in a centred column. Door staff, managers and super admins use it.
+  - **Header:** the logo, "Ticket check", the cinema and the person's name ("All cinemas" for a super admin, who can check tickets at every cinema), the language menu, "Back office" for managers and super admins, and "Sign out". The header and the bottom panel follow the theme; the camera area is always dark.
+  - **Camera:** the back camera fills the area, darkened around a 260 px viewfinder with a sweeping line; under it, on a dark backing, "Point the camera at the QR code on the ticket." and the entry window. "Checking the ticket…" shows in the viewfinder only if the answer takes more than a moment. When the camera can't open, the reason takes its place: blocked by the browser's permission, no camera, an http:// address (browsers open the camera only on https and localhost) or another app holding it, with "Try again" where it can help, and always the reference field below. The camera turns off on the result and lookup screens and while the page is hidden.
+  - **One answer per ticket:** while a code is being checked, the camera keeps reading but sends nothing; after "Scan the next ticket", the ticket just answered is ignored for 3 seconds, as it is often still in front of the camera. A failed request shows "The ticket couldn't be checked…" and the same ticket is tried again after 2.5 seconds.
+  - **Results:** the title, one sentence and the rows of the approved screens. Valid: "Let them in: 2 people." with the film, screen, time, seats (a line per seat type, couple seats named), people and check-in time. Already used: when ("today at 19:04") and by whom. Cancelled: who cancelled (the customer, the cinema, or the showtime was cancelled). Too early and too late: when entry opens or closed, with the 60 and 30 minutes. Wrong cinema: the ticket's cinema. Unknown: ask for the reference. Times say "Today", "Tomorrow" or "Yesterday", else the date. Vibration: one short buzz for valid, two for already used, two long ones for the rest. "Scan the next ticket" has the focus.
+  - **Last scan:** the camera screen keeps the last answer ("Last scan: valid · 2 people", then film · screen · time · seats · at 19:12); tapping it shows that result again, without vibrating. A lookup's "See why" doesn't replace it.
+  - **Lookup:** the reference field takes capitals and digits as typed, with or without "SC-" (typing the dash takes another keyboard on a phone), and opens with the keyboard. A wrong format or a reference that isn't a booking of the person's cinema says so under the field. A booking found shows its screen, time, seats, people and status, then "Check in 2 people" in green, or "See why" in the colour of the result it leads to, which opens that result screen.
 
 ### Back office (computers first, still usable on tablets)
 
