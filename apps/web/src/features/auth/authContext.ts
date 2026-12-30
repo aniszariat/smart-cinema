@@ -24,3 +24,6 @@ export function useAuth(): Auth {
 
 /** Query keys of the signed-in customer's data start with this; signing out forgets them. */
 export const CUSTOMER_QUERY = 'customer';
+
+/** Query keys of the back office and the scanner start with this; signing out forgets them too. */
+export const ADMIN_QUERY = 'admin';

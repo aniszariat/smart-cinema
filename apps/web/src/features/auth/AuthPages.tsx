@@ -100,10 +100,13 @@ function StatusCard({
 export function SignInPage({
   mode = 'signIn',
   gate,
+  staff = false,
 }: {
   mode?: 'signIn' | 'register';
   /** Shown in place of a page that needs an account: why, and no redirect afterwards. */
   gate?: string;
+  /** The back office: staff accounts come by invitation, so there is no "Create an account". */
+  staff?: boolean;
 }) {
   const { t } = useTranslation();
   const lang = useLocale();
@@ -161,7 +164,7 @@ export function SignInPage({
           onForgot={(email) => {
             void navigate(`/${lang}/auth/forgot`, { state: { email } });
           }}
-          footer={footer}
+          footer={staff ? undefined : footer}
         />
       )}
     </AuthCard>

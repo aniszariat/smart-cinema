@@ -1,6 +1,6 @@
 /**
- * Test helpers: the app's routes in a memory router, talking to the guest and customer mock API
- * through MSW in Node, the same handlers the browser uses in development.
+ * Test helpers: the app's routes in a memory router, talking to the mock API (guest, customer and
+ * back office) through MSW in Node, the same handlers the browser uses in development.
  */
 import '../i18n';
 
@@ -19,8 +19,9 @@ import { MockRealtimeHub } from '../mocks/realtime/hub';
 import { MockRealtimeClient } from '../mocks/realtime/MockRealtimeClient';
 import { MockServer, type MockServerOptions } from '../mocks/server/MockServer';
 
-// Pages wait for a few requests in a row; leave room when the whole suite runs in parallel.
-configure({ asyncUtilTimeout: 4000 });
+// Pages wait for a few requests in a row; leave room when the whole suite runs in parallel,
+// possibly beside the dev server (the test timeout in vite.config.ts leaves room for this).
+configure({ asyncUtilTimeout: 8000 });
 
 // jsdom doesn't scroll or match media queries; pages call these.
 window.scrollTo = () => undefined;
@@ -49,7 +50,7 @@ export function startMockApi(options: MockServerOptions = {}) {
   const mock = new MockServer({ visitors: false, hub, ...options });
   setRealtimeClientFactory(() => new MockRealtimeClient(hub));
   const server = setupServer(
-    ...handlersFor(['guest', 'customer'], mock, { assistantDelayMs: [0, 0] }),
+    ...handlersFor(['guest', 'customer', 'admin'], mock, { assistantDelayMs: [0, 0] }),
   );
   beforeAll(() => {
     server.listen({ onUnhandledFrame: 'error' });

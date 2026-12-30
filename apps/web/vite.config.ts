@@ -31,5 +31,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    // Page tests click through several screens; alone they take 1-2 s, but with every test file
+    // running at once on a laptop they can pass 5 s, Vitest's default.
+    testTimeout: 15_000,
   },
 });

@@ -19,7 +19,13 @@ import {
   refreshSession,
   setAccessToken,
 } from '../../lib/session';
-import { AuthContext, CUSTOMER_QUERY, type Auth, type AuthStatus } from './authContext';
+import {
+  ADMIN_QUERY,
+  AuthContext,
+  CUSTOMER_QUERY,
+  type Auth,
+  type AuthStatus,
+} from './authContext';
 
 /**
  * Who is signed in (docs/02 §5). On page load a silent refresh asks the API whether the refresh
@@ -55,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setStatus('signedOut');
     queryClient.removeQueries({ queryKey: [CUSTOMER_QUERY] });
+    queryClient.removeQueries({ queryKey: [ADMIN_QUERY] });
     void queryClient.invalidateQueries();
   }, [queryClient, setUser]);
 

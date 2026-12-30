@@ -1,0 +1,55 @@
+{
+  "backOffice": "Back office",
+  "skip": "Skip to content",
+  "nav": {
+    "label": "Back office",
+    "overview": "Overview",
+    "programme": "Programme",
+    "customers": "Customers",
+    "administration": "Administration",
+    "team": "Team",
+    "dashboard": "Dashboard",
+    "reports": "Reports",
+    "showtimes": "Showtimes",
+    "films": "Films",
+    "cinemas": "Cinemas",
+    "screens": "Screens and prices",
+    "bookings": "Bookings",
+    "feedback": "Screening feedback",
+    "staff": "Staff",
+    "doorStaff": "Door staff",
+    "audit": "Audit log",
+    "scanner": "Ticket scanner",
+    "collapse": "Collapse the menu",
+    "expand": "Expand the menu",
+    "open": "Open the menu",
+    "newFeedback_one": "{{count}} new review",
+    "newFeedback_other": "{{count}} new reviews"
+  },
+  "topbar": {
+    "cinema": "Cinema",
+    "allCinemas": "All cinemas",
+    "inactive": "{{name}} (turned off)",
+    "yourCinema": "Your cinema",
+    "language": "Language"
+  },
+  "role": {
+    "super_admin": "Super admin",
+    "cinema_manager": "Cinema manager",
+    "door_staff": "Door staff"
+  },
+  "account": {
+    "menu": "Account menu, {{name}}, {{role}}",
+    "site": "Open the website",
+    "signOut": "Sign out"
+  },
+  "gate": {
+    "signIn": "Sign in with your staff account to open the back office.",
+    "customerTitle": "This page is for cinema staff",
+    "customerBody": "You're signed in as a customer. The back office opens with a staff account.",
+    "toSite": "Back to the website",
+    "forbiddenTitle": "This page isn't part of your role",
+    "forbiddenBody": "Your account can't open this page. The menu lists the pages you can use.",
+    "toDashboard": "Go to the dashboard"
+  }
+}

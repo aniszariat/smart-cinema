@@ -47,6 +47,20 @@ const PATHS = {
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   'x-circle': '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
   message: '<path d="M4 5h16v11H9l-5 4z"/>',
+  // Back office (from the approved D3 design).
+  dashboard: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
+  chart: '<path d="M4 20V11M10 20V4M16 20v-6M2 20h20"/>',
+  film: '<path d="M4 3h16v18H4zM8 3v18M16 3v18M4 8h4M4 13h4M4 18h4M16 8h4M16 13h4M16 18h4"/>',
+  building: '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',
+  screen: '<path d="M3 5h18v11H3zM8 20h8M12 16v4"/>',
+  feedback: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  users:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>',
+  qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2"/>',
+  'sidebar-collapse': '<path d="M4 4h16v16H4zM9 4v16M16 10l-2 2 2 2"/>',
+  'arrow-end': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
 } as const;
 
 /** Filled shapes: the play triangle is never mirrored (docs/06 §7). */
@@ -61,6 +75,8 @@ const MIRRORED = new Set<IconName>([
   'chevron-start',
   'chevron-end',
   'arrow-start',
+  'arrow-end',
+  'sidebar-collapse',
   'send',
   'external',
   'logout',

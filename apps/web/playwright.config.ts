@@ -21,6 +21,9 @@ export default defineConfig({
   forbidOnly: isCi,
   retries: isCi ? 2 : 0,
   reporter: isCi ? 'github' : 'list',
+  // Each test opens a fresh browser profile against the dev server, which builds the mock's demo
+  // data on first use; with every worker loading pages at once, 5 s for an element can run short.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',

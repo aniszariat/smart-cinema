@@ -1,0 +1,59 @@
+{
+  "backOffice": "لوحة الإدارة",
+  "skip": "الانتقال إلى المحتوى",
+  "nav": {
+    "label": "لوحة الإدارة",
+    "overview": "نظرة عامة",
+    "programme": "البرمجة",
+    "customers": "العملاء",
+    "administration": "الإدارة",
+    "team": "الفريق",
+    "dashboard": "لوحة التحكم",
+    "reports": "التقارير",
+    "showtimes": "العروض",
+    "films": "الأفلام",
+    "cinemas": "دور السينما",
+    "screens": "القاعات والأسعار",
+    "bookings": "الحجوزات",
+    "feedback": "آراء حول العروض",
+    "staff": "الموظفون",
+    "doorStaff": "موظفو الاستقبال",
+    "audit": "سجل التدقيق",
+    "scanner": "ماسح التذاكر",
+    "collapse": "طيّ القائمة",
+    "expand": "توسيع القائمة",
+    "open": "فتح القائمة",
+    "newFeedback_zero": "لا آراء جديدة",
+    "newFeedback_one": "رأي جديد واحد",
+    "newFeedback_two": "رأيان جديدان",
+    "newFeedback_few": "{{count}} آراء جديدة",
+    "newFeedback_many": "{{count}} رأياً جديداً",
+    "newFeedback_other": "{{count}} رأي جديد"
+  },
+  "topbar": {
+    "cinema": "السينما",
+    "allCinemas": "كل دور السينما",
+    "inactive": "{{name}} (معطّلة)",
+    "yourCinema": "سينماك",
+    "language": "اللغة"
+  },
+  "role": {
+    "super_admin": "مشرف عام",
+    "cinema_manager": "مدير السينما",
+    "door_staff": "موظف استقبال"
+  },
+  "account": {
+    "menu": "قائمة الحساب، {{name}}، {{role}}",
+    "site": "فتح الموقع",
+    "signOut": "تسجيل الخروج"
+  },
+  "gate": {
+    "signIn": "سجّل الدخول بحساب الموظف لفتح لوحة الإدارة.",
+    "customerTitle": "هذه الصفحة مخصّصة لموظفي دور السينما",
+    "customerBody": "أنت مسجّل الدخول بحساب عميل. تُفتح لوحة الإدارة بحساب موظف.",
+    "toSite": "العودة إلى الموقع",
+    "forbiddenTitle": "هذه الصفحة ليست ضمن دورك",
+    "forbiddenBody": "لا يمكن لحسابك فتح هذه الصفحة. تعرض القائمة الصفحات التي يمكنك استخدامها.",
+    "toDashboard": "الذهاب إلى لوحة التحكم"
+  }
+}

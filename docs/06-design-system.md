@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -118,6 +118,7 @@ All three are free, open-licence fonts. They're **self-hosted** through `@fontso
 - **Long words:** German text runs about 30% longer, so buttons and chips size to their content and wrap cleanly.
 - **Plurals:** i18next plural rules handle each language, including Arabic's six plural forms.
 - **Checks:** a script checks that all 4 translation files have the same keys.
+- **Back office:** its strings live in their own set (`locales/admin/{fr,ar,en,de}.json`, the i18next namespace `admin`), loaded with the back office so customers never download them; the check script checks both sets.
 
 ## 8. Components
 
@@ -186,6 +187,9 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
 ### Back office (computers first, still usable on tablets)
 
 - **Layout:** a sidebar that can collapse, and a top bar with a cinema switcher (super admin) or a fixed cinema name (manager).
+  - from 1024 px the sidebar sits beside the page and collapses to a 72 px column of icons, each named in a tooltip; the choice is remembered
+  - below 1024 px a menu button in the top bar opens the sidebar as a panel from the start side
+  - the top bar wraps onto two lines on phones; below 1280 px the language select shows a globe instead of its "Language" text, which stays its accessible name
 - **Dashboard:**
   - stat cards: revenue today and this week, tickets, average occupancy, screening feedback score
   - charts: revenue by cinema, top films, occupancy per showtime, popular formats

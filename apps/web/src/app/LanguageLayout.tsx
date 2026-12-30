@@ -4,19 +4,15 @@ import { Suspense, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'react-router';
 
-import { Spinner } from '../components/Spinner';
 import { ToastProvider } from '../components/Toast';
 import { TooltipProvider } from '../components/Tooltip';
-import { Assistant } from '../features/assistant/Assistant';
-import { AuthSheetProvider } from '../features/auth/AuthSheetProvider';
-import { HoldProvider } from '../features/booking/HoldProvider';
-import { Footer } from './Footer';
-import { Header } from './Header';
 import { detectLanguage } from './language';
+import { PageLoading } from './PageLoading';
 
 /**
- * Wraps every page under `/:lang`. A path without a valid language (for example `/films`) is
- * redirected to the same path under the detected language (`/fr/films`).
+ * Wraps every page under `/:lang`: the customer site, the back office and the ticket scanner. A
+ * path without a valid language (for example `/films`) is redirected to the same path under the
+ * detected language (`/fr/films`).
  */
 export function LanguageLayout() {
   const { lang } = useParams();
@@ -27,10 +23,10 @@ export function LanguageLayout() {
     return <Navigate to={target} replace />;
   }
 
-  return <LocalizedShell lang={lang} />;
+  return <LocalizedRoot lang={lang} />;
 }
 
-function LocalizedShell({ lang }: { lang: Locale }) {
+function LocalizedRoot({ lang }: { lang: Locale }) {
   const { i18n } = useTranslation();
   const dir = isRtl(lang) ? 'rtl' : 'ltr';
 
@@ -46,43 +42,22 @@ function LocalizedShell({ lang }: { lang: Locale }) {
     <Direction.Provider dir={dir}>
       <TooltipProvider>
         <ToastProvider>
-          <HoldProvider>
-            <AuthSheetProvider>
-              <div className="flex min-h-dvh flex-col">
-                <Header />
-                <main id="main" tabIndex={-1} className="flex-1 outline-none">
-                  <Suspense fallback={<PageLoading />}>
-                    <Outlet />
-                  </Suspense>
-                </main>
-                <Footer />
-              </div>
-              <Assistant />
-              {/*
+          {/* The back office and the scanner load their own code first (docs/02 §8.2). */}
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
+          {/*
             New pages open at the top; back and forward return to where the visitor was. The first
             page of a visit has no history key of its own ("default"), so its address stands in:
             otherwise every first page would share one saved position.
           */}
-              <ScrollRestoration
-                getKey={(location) =>
-                  location.key === 'default' ? location.pathname + location.search : location.key
-                }
-              />
-            </AuthSheetProvider>
-          </HoldProvider>
+          <ScrollRestoration
+            getKey={(location) =>
+              location.key === 'default' ? location.pathname + location.search : location.key
+            }
+          />
         </ToastProvider>
       </TooltipProvider>
     </Direction.Provider>
-  );
-}
-
-/** While a page's code loads: nothing for 300 ms, then a spinner (most loads are faster). */
-function PageLoading() {
-  return (
-    <div className="grid min-h-[50vh] place-items-center text-muted">
-      <span className="animate-[fade-in_200ms_300ms_both]">
-        <Spinner size={28} />
-      </span>
-    </div>
   );
 }

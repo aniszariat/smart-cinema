@@ -1,0 +1,56 @@
+{
+  "backOffice": "Back-office",
+  "skip": "Aller au contenu",
+  "nav": {
+    "label": "Back-office",
+    "overview": "Vue d’ensemble",
+    "programme": "Programmation",
+    "customers": "Clients",
+    "administration": "Administration",
+    "team": "Équipe",
+    "dashboard": "Tableau de bord",
+    "reports": "Rapports",
+    "showtimes": "Séances",
+    "films": "Films",
+    "cinemas": "Cinémas",
+    "screens": "Salles et tarifs",
+    "bookings": "Réservations",
+    "feedback": "Avis sur les séances",
+    "staff": "Personnel",
+    "doorStaff": "Agents d’accueil",
+    "audit": "Journal d’audit",
+    "scanner": "Scanner de billets",
+    "collapse": "Réduire le menu",
+    "expand": "Déplier le menu",
+    "open": "Ouvrir le menu",
+    "newFeedback_one": "{{count}} nouvel avis",
+    "newFeedback_many": "{{count}} nouveaux avis",
+    "newFeedback_other": "{{count}} nouveaux avis"
+  },
+  "topbar": {
+    "cinema": "Cinéma",
+    "allCinemas": "Tous les cinémas",
+    "inactive": "{{name}} (désactivé)",
+    "yourCinema": "Votre cinéma",
+    "language": "Langue"
+  },
+  "role": {
+    "super_admin": "Super administrateur",
+    "cinema_manager": "Gérant de cinéma",
+    "door_staff": "Agent d’accueil"
+  },
+  "account": {
+    "menu": "Menu du compte, {{name}}, {{role}}",
+    "site": "Ouvrir le site",
+    "signOut": "Se déconnecter"
+  },
+  "gate": {
+    "signIn": "Connectez-vous avec votre compte du personnel pour ouvrir le back-office.",
+    "customerTitle": "Cette page est réservée au personnel des cinémas",
+    "customerBody": "Vous êtes connecté avec un compte client. Le back-office s’ouvre avec un compte du personnel.",
+    "toSite": "Retour au site",
+    "forbiddenTitle": "Cette page ne fait pas partie de votre rôle",
+    "forbiddenBody": "Votre compte ne peut pas ouvrir cette page. Le menu liste les pages que vous pouvez utiliser.",
+    "toDashboard": "Aller au tableau de bord"
+  }
+}

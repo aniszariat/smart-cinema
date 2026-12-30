@@ -43,3 +43,11 @@ export const TicketPage = lazy(() =>
 export const CinemaPage = lazy(() =>
   import('../features/browse/CinemaPage').then((m) => ({ default: m.CinemaPage })),
 );
+
+// The back office: its frame and its pages are their own chunks (docs/02 §8.2).
+export const AdminLayout = lazy(() =>
+  import('../features/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })),
+);
+export const AdminRoute = lazy(() =>
+  import('../features/admin/routes').then((m) => ({ default: m.AdminRoute })),
+);

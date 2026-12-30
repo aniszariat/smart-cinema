@@ -1,0 +1,55 @@
+{
+  "backOffice": "Backoffice",
+  "skip": "Zum Inhalt springen",
+  "nav": {
+    "label": "Backoffice",
+    "overview": "Überblick",
+    "programme": "Programm",
+    "customers": "Kunden",
+    "administration": "Verwaltung",
+    "team": "Team",
+    "dashboard": "Dashboard",
+    "reports": "Berichte",
+    "showtimes": "Vorstellungen",
+    "films": "Filme",
+    "cinemas": "Kinos",
+    "screens": "Säle und Preise",
+    "bookings": "Buchungen",
+    "feedback": "Feedback zu Vorstellungen",
+    "staff": "Personal",
+    "doorStaff": "Einlasspersonal",
+    "audit": "Audit-Protokoll",
+    "scanner": "Ticketscanner",
+    "collapse": "Menü einklappen",
+    "expand": "Menü ausklappen",
+    "open": "Menü öffnen",
+    "newFeedback_one": "{{count}} neue Bewertung",
+    "newFeedback_other": "{{count}} neue Bewertungen"
+  },
+  "topbar": {
+    "cinema": "Kino",
+    "allCinemas": "Alle Kinos",
+    "inactive": "{{name}} (deaktiviert)",
+    "yourCinema": "Ihr Kino",
+    "language": "Sprache"
+  },
+  "role": {
+    "super_admin": "Super-Admin",
+    "cinema_manager": "Kinoleitung",
+    "door_staff": "Einlasspersonal"
+  },
+  "account": {
+    "menu": "Kontomenü, {{name}}, {{role}}",
+    "site": "Website öffnen",
+    "signOut": "Abmelden"
+  },
+  "gate": {
+    "signIn": "Melden Sie sich mit Ihrem Personalkonto an, um das Backoffice zu öffnen.",
+    "customerTitle": "Diese Seite ist für das Kinopersonal",
+    "customerBody": "Sie sind mit einem Kundenkonto angemeldet. Das Backoffice öffnet sich mit einem Personalkonto.",
+    "toSite": "Zurück zur Website",
+    "forbiddenTitle": "Diese Seite gehört nicht zu Ihrer Rolle",
+    "forbiddenBody": "Ihr Konto kann diese Seite nicht öffnen. Das Menü zeigt die Seiten, die Sie nutzen können.",
+    "toDashboard": "Zum Dashboard"
+  }
+}
