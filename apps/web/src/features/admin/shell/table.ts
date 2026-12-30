@@ -4,7 +4,8 @@
  * screen scrolls the table, never the page. Each cell takes one alignment: `text-start` and
  * `text-end` on the same cell would clash.
  */
-export const tableScrollClass = 'overflow-x-auto';
+// Positioned, so visually hidden text in a scrolled-away column stays inside it too.
+export const tableScrollClass = 'relative overflow-x-auto';
 export const tableClass =
   'w-full border-separate border-spacing-0 text-small [&_tbody_tr:last-child>*]:border-b-0';
 

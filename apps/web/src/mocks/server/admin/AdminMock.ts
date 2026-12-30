@@ -821,7 +821,8 @@ export class AdminMock {
         );
       })
       .map(({ summary }) => summary)
-      .sort((a, b) => a.title.localeCompare(b.title));
+      // Newest release first, as the contract says; same-day releases by title.
+      .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate) || a.title.localeCompare(b.title));
     return { ...paged(items, query.page, query.pageSize), tmdbEnabled: this.host.tmdbEnabled() };
   }
 

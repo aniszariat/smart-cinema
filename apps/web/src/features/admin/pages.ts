@@ -16,3 +16,15 @@ export const CinemaPage = lazy(() =>
 export const LayoutEditorPage = lazy(() =>
   import('./cinemas/layout/LayoutEditorPage').then((m) => ({ default: m.LayoutEditorPage })),
 );
+export const FilmsPage = lazy(() =>
+  import('./films/FilmsPage').then((m) => ({ default: m.FilmsPage })),
+);
+export const FilmPage = lazy(() =>
+  import('./films/FilmEditPage').then((m) => ({ default: m.FilmPage })),
+);
+export const NewFilmPage = lazy(() =>
+  import('./films/FilmEditPage').then((m) => ({ default: m.NewFilmPage })),
+);
+export const TmdbImportPage = lazy(() =>
+  import('./films/TmdbImportPage').then((m) => ({ default: m.TmdbImportPage })),
+);

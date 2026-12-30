@@ -2,7 +2,17 @@ import type { ComponentType } from 'react';
 
 import { SectionGuard } from './AdminLayout';
 import type { AdminSection } from './navigation';
-import { CinemaPage, CinemasPage, DashboardPage, LayoutEditorPage, ReportsPage } from './pages';
+import {
+  CinemaPage,
+  CinemasPage,
+  DashboardPage,
+  FilmPage,
+  FilmsPage,
+  LayoutEditorPage,
+  NewFilmPage,
+  ReportsPage,
+  TmdbImportPage,
+} from './pages';
 import { SectionPage } from './SectionPage';
 
 /** The back office's pages, by route (docs/02 §8.1). */
@@ -34,10 +44,10 @@ const PAGES: Record<AdminPageName, { section: AdminSection; Component: Component
   reports: { section: 'reports', Component: ReportsPage },
   showtimes: { section: 'showtimes', Component: heading('nav.showtimes') },
   showtime: { section: 'showtimes', Component: heading('nav.showtimes') },
-  films: { section: 'films', Component: heading('nav.films') },
-  film: { section: 'films', Component: heading('nav.films') },
-  newFilm: { section: 'films', Component: heading('nav.films') },
-  tmdb: { section: 'films', Component: heading('nav.films') },
+  films: { section: 'films', Component: FilmsPage },
+  film: { section: 'films', Component: FilmPage },
+  newFilm: { section: 'films', Component: NewFilmPage },
+  tmdb: { section: 'films', Component: TmdbImportPage },
   cinemas: { section: 'cinemas', Component: CinemasPage },
   cinema: { section: 'screens', Component: CinemaPage },
   layout: { section: 'screens', Component: LayoutEditorPage },
