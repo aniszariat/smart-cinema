@@ -24,6 +24,9 @@ export default defineConfig({
   // Each test opens a fresh browser profile against the dev server, which builds the mock's demo
   // data on first use; with every worker loading pages at once, 5 s for an element can run short.
   expect: { timeout: 10_000 },
+  // A test is a journey of several pages, each starting the app and its mock: 30 s can run short
+  // when every worker does that at once.
+  timeout: 60_000,
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',

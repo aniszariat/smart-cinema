@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
-
 import { expect, test, type Page } from '@playwright/test';
+
+import { LANGS, messages, pattern, text } from './messages';
 
 /**
  * The customer journey against the mock API (docs/07 F2), once in each language: a guest holds two
@@ -9,34 +9,6 @@ import { expect, test, type Page } from '@playwright/test';
  * label comes from the app's own translation files, so the run also checks that each step is
  * translated. Simulated visitors are off so seats only change when the test changes them.
  */
-
-const LANGS = ['fr', 'ar', 'en', 'de'] as const;
-type Lang = (typeof LANGS)[number];
-
-interface Messages {
-  [key: string]: string | Messages;
-}
-
-function messages(lang: Lang): Messages {
-  const url = new URL(`../src/i18n/locales/${lang}.json`, import.meta.url);
-  return JSON.parse(readFileSync(url, 'utf8')) as Messages;
-}
-
-/** A translation with its {{values}} filled in. */
-function text(all: Messages, key: string, values: Record<string, string> = {}): string {
-  const found = key.split('.').reduce<string | Messages | undefined>((node, part) => {
-    return typeof node === 'object' ? node[part] : undefined;
-  }, all);
-  if (typeof found !== 'string') throw new Error(`No translation for ${key}`);
-  return found.replace(/\{\{(\w+)\}\}/g, (_, name: string) => values[name] ?? `{{${name}}}`);
-}
-
-/** A translation whose {{values}} may be anything, as a whole-text pattern. */
-function pattern(all: Messages, key: string): RegExp {
-  const parts = text(all, key).split(/\{\{\w+\}\}/);
-  const escape = (part: string) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`^${parts.map(escape).join('.+')}$`);
-}
 
 /** The code of the last message the mock API "sent" (its outbox, docs/02 §8.3). */
 async function lastCode(page: Page): Promise<string> {
