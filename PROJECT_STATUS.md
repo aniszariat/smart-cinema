@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-30):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2 and F2 (customer workflow frontend) were done on 2026-12-29, reopened on 2026-12-30 for card payment with a confirmation code by email or SMS, and are done again: the design was approved on the D2 page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk, D2-13) and built in F2 (F2-12, F2-13). Next is D3, the admin panel screen design. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-30):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2 and F2 (customer workflow frontend) were done on 2026-12-29, reopened on 2026-12-30 for card payment with a confirmation code by email or SMS, and are done again: the design was approved on the D2 page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk, D2-13) and built in F2 (F2-12, F2-13). D3, the admin panel screen design, is drawn on a private design canvas (https://claude.ai/artifact/CBwp5T2j2VUGBvX4SsHSCh) and waits for the user's approval (D3-10); F3 starts after it. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -18,7 +18,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
 | D2. Customer screen design | ✅ Done | 13 / 13 |
 | F2. Customer workflow (frontend) | ✅ Done | 13 / 13 |
-| D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
+| D3. Admin panel screen design | 🔄 In Progress | 9 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
 | B1. Database design (backend) | ⬜ Pending | 0 / 8 |
 | B2. Guest (backend) | ⬜ Pending | 0 / 10 |
@@ -122,16 +122,16 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 
 | ID | Task | Status | Last Updated | Notes |
 |---|---|---|---|---|
-| D3-01 | Back-office shell and menus by role | ⬜ Pending | — | |
-| D3-02 | Dashboard and reports | ⬜ Pending | — | |
-| D3-03 | Cinemas, screens, seat layout editor, price lists | ⬜ Pending | — | |
-| D3-04 | Films and TMDB import | ⬜ Pending | — | |
-| D3-05 | Showtime planner | ⬜ Pending | — | |
-| D3-06 | Bookings, staff, feedback inbox, audit log | ⬜ Pending | — | |
-| D3-07 | Door-staff scanner and results | ⬜ Pending | — | |
-| D3-08 | Layouts, 4 languages, dark and light | ⬜ Pending | — | |
-| D3-09 | Prototype published for review | ⬜ Pending | — | |
-| D3-10 | User approval | ⬜ Pending | — | Closes the stage |
+| D3-01 | Back-office shell and menus by role | ✅ Done | 2026-12-30 | Sidebar and top bar components: menu groups by role (super admin: overview, programme, customers, administration; manager: overview, programme, customers, team), cinema switcher for the super admin, fixed cinema name for the manager, language, theme and account controls, in 4 languages and both themes |
+| D3-02 | Dashboard and reports | ✅ Done | 2026-12-30 | Dashboard: 5 stat cards, revenue by cinema and per day, top films, popular formats, tonight's occupancy, latest feedback. Reports: date and cinema/film filters, CSV export, totals with refunds apart, revenue per cinema and per film, occupancy by cinema/film/screen/showtime, feedback reasons per screen |
+| D3-03 | Cinemas, screens, seat layout editor, price lists | ✅ Done | 2026-12-30 | Cinema list; one cinema with its details, screens and price list; the seat layout editor (standard, couple, aisle and row-label tools, customer view, live capacity, save as a new version, version list) |
+| D3-04 | Films and TMDB import | ✅ Done | 2026-12-30 | Film list with translation status; film editor with 4-language tabs (Arabic shows the English fallback), details, genres, people, poster, backdrop and a Published switch (`films.is_published`); TMDB search, preview and import (imported unpublished, age rating chosen by hand) |
+| D3-05 | Showtime planner | ✅ Done | 2026-12-30 | Day timeline per screen with cleaning time hatched; new-showtime panel with computed end, a live clash check naming the clashing show (drawn on the timeline) and repeat on chosen weekdays over a date range; one showtime with live seat states, blocking single seats and a named cancel-and-refund confirmation |
+| D3-06 | Bookings, staff, feedback inbox, audit log | ✅ Done | 2026-12-30 | Bookings search with a detail panel and cancel with refund (no 3-hour limit for staff); feedback inbox by status with filters, acknowledge/resolve and one internal note (`manager_note`); door staff list with turn off/on, pending invitations and the invitation email; audit log with filters and before/after details |
+| D3-07 | Door-staff scanner and results | ✅ Done | 2026-12-30 | Phone scanner, reference lookup and a full-colour result screen for valid (green), already used (amber) and wrong cinema, too early, too late, cancelled and unknown ticket (red), each with icon, title, details and "Scan the next ticket" |
+| D3-08 | Layouts, 4 languages, dark and light | ✅ Done | 2026-12-30 | Computer layouts that reflow down to tablet width, scanner at phone size; dashboard in Arabic right to left, bookings in German in the light theme, scan results in Arabic, French and German. Read-through check: text and frame heights estimated, every value traced to its logic, logical CSS (the planner timeline stays left to right on purpose) |
+| D3-09 | Prototype published for review | ✅ Done | 2026-12-30 | Design canvas with 31 artboards on 3 pages (back office, door staff, languages and themes), private page https://claude.ai/artifact/CBwp5T2j2VUGBvX4SsHSCh; source in `design/d3-admin/project/` |
+| D3-10 | User approval | ⬜ Pending | 2026-12-30 | Closes the stage. Waiting for the user's review of the canvas, including the D3 proposals: staff invitation links last 72 hours (doc 02), time axes stay left to right in Arabic (doc 06) |
 
 ### F3. Admin panel (frontend)
 
@@ -224,6 +224,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-30 | D3-01 to D3-09: the admin panel screens drawn on a private design canvas (https://claude.ai/artifact/CBwp5T2j2VUGBvX4SsHSCh): back office for both roles, door-staff scanner and results, and language and theme artboards; source kept in `design/d3-admin/project/`. Doc 07 v2.3 says D3 uses a design canvas instead of a review bar; proposals waiting for approval: staff invitation links last 72 hours (doc 02 v1.12) and time axes stay left to right in every language (doc 06 v1.7) | Stage D3: the user approves the admin screens before F3 is built | `design/d3-admin/**`, `design/README.md`, `docs/02-architecture.md`, `docs/06-design-system.md`, `docs/07-implementation-plan.md`, `PROJECT_STATUS.md` |
 | 2026-12-30 | F2-12 and F2-13: card payment built against the mock API: the contract's two payment steps and code endpoint, card and code rules, the profile's mobile number and code channel; the mock's challenges and messages; the card form, code step and account payment codes; tests and the Playwright journey with a code. docs/04 says a resent code also extends a short hold (BR-18 already said "when a code is sent"); README lists the test cards. F2 closed again | The approved D2 design (D2-13) | `packages/shared/src/{payment.ts,payment.test.ts,constants.ts,enums.ts,errors.ts,index.ts}`, `packages/shared/src/api/{checkouts.ts,auth.ts,account.ts,customer.test.ts}`, `apps/web/src/mocks/{controls.ts,server/MockServer.ts,server/accounts.ts,handlers/customer.ts,handlers/customer.test.ts}`, `apps/web/src/features/checkout/{PayCard.tsx,CardStep.tsx,CodeStep.tsx,card.ts,card.test.ts,payment.test.tsx}`, `apps/web/src/features/account/{AccountPage.tsx,phone.ts,account.test.tsx}`, `apps/web/src/components/Icon.tsx`, `apps/web/src/lib/api.test.ts`, `apps/web/src/i18n/locales/*.json`, `apps/web/e2e/customer.spec.ts`, `docs/04-booking-and-seat-holds.md`, `README.md`, `PROJECT_STATUS.md` |
 | 2026-12-30 | D2-13: the user approved the card payment design and its proposals; D2 closed again; the "waiting for approval" notes in docs 01, 02, 03, 04 and 06 now say approved | D2 steps | `docs/01-product-requirements.md`, `docs/02-architecture.md`, `docs/03-data-model.md`, `docs/04-booking-and-seat-holds.md`, `docs/06-design-system.md`, `design/README.md`, `PROJECT_STATUS.md` |
 | 2026-12-30 | D2-12: card payment with test cards and a confirmation code by email or SMS designed in the D2 prototype; the docs describe it as proposals (doc 01 v1.3: P-03, P-07, A-07, BR-18; doc 02 v1.11: two payment endpoints and a code endpoint, new error codes, `SMS_*` and `PAYMENT_CODE_SECRET`, `send-sms`; doc 03 v1.2: `users.phone`, `users.payment_code_channel`, `payment_challenges`, card brand and last 4 on `payments`, `checkouts.hold_extended_at`; doc 04 v1.2: §9 in two steps, edge cases, tests 14 and 15; doc 06 v1.6; doc 07 v2.2). D2 and F2 reopened (D2-13, F2-12, F2-13) | The user asked for a card form and a code sent by email or SMS following the customer's preference; they chose the account page for the number, a fake SMS sender until a provider is picked, and the prototype first | `docs/01-product-requirements.md`, `docs/02-architecture.md`, `docs/03-data-model.md`, `docs/04-booking-and-seat-holds.md`, `docs/06-design-system.md`, `docs/07-implementation-plan.md`, `design/d2-customer/{app.js,i18n-customer.js,index.html,styles.css}`, `PROJECT_STATUS.md` |
@@ -269,14 +270,16 @@ Newest first.
   - looked into the user's report that two browsers could hold the same seats: each tab runs its own mock, so holds aren't shared until the real API (B2); the user chose to leave it for B2, and the README now says so
   - designed card payment with a confirmation code in the D2 prototype (D2-12) and wrote it into docs 01, 02, 03, 04, 06 and 07; updated the private D2 page
   - the user approved it (D2-13); built it in F2 against the mock API with tests and the Playwright journey (F2-12) and verified F2 again (F2-13)
+  - started D3 at the user's request with a design canvas (D3-01 to D3-09): 31 artboards for the back office (super admin and the Pathé Azur City manager), the door-staff scanner with its seven results, and Arabic, French, German and light-theme versions; read through for text fit, frame heights, logic and logical CSS, and matched against the data model
 - **Key decisions:**
   - from the user: the mobile number and the email/SMS choice live in the account preferences (email by default); SMS uses a fake sender until a provider is chosen (`SMS_*` placeholders, Mailpit in development, the code in a "Development only" notice with the mock); the change is designed and approved before it's built
   - proposals approved with the prototype: only test card numbers accepted (in the browser and on the server); the card number and security code never stored or logged; 6-digit codes valid 5 minutes, 3 wrong tries, a new code every 30 s and 3 per card entry; a declined card is refused before any code is sent; the hold is extended to 2 minutes once if less is left when the code goes out
   - in the build: the "Development only" code is read from the mock's outbox (`scMock`), so the contract carries no code; a resent code extends a short hold too (BR-18); the demo customers keep codes by email, and SMS is tried by adding a number in the account
+  - D3: drawn on a design canvas, so languages and themes are shown as their own artboards rather than with a review bar (doc 07); screens follow the data model as it stands (one internal note per feedback, no reason on blocked seats, the film's Published switch); proposals for the user: invitation links last 72 hours, and the planner timeline and revenue-per-day chart stay left to right in Arabic
 - **Open issues:**
   - seat holds aren't shared between tabs or browsers until B2 (by design for the mock)
   - the user's own `.gitignore` change is left uncommitted; `develop_frontend_v1` isn't merged into `main`; no remote
-- **Next steps:** D3, the admin panel screen design (prototype in `design/`, then the user's approval).
+- **Next steps:** the user reviews the D3 canvas (D3-10); after approval, F3 builds the admin panel against the mock API.
 
 ### Session 7 (2026-12-29)
 

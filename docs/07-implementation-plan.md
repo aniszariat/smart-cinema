@@ -1,6 +1,6 @@
 # Smart Cinema: Implementation plan
 
-Status: agreed during planning · Version 2.2 (2026-12-30): card payment with a confirmation code added to D2, F2 and B3 (2.1: a screen-design stage, approved by the user, comes before each frontend phase)
+Status: agreed during planning · Version 2.3 (2026-12-30): D3 is drawn on a design canvas, with language and theme artboards instead of a review bar (2.2: card payment with a confirmation code added to D2, F2 and B3; 2.1: a screen-design stage, approved by the user, comes before each frontend phase)
 
 The build runs in two parts: **first the whole frontend, then the whole backend**. Each part follows the same order of workflows: guest, then customer, then admin panel. In the frontend part, each workflow's screens are **designed and approved first**, then built.
 
@@ -30,6 +30,7 @@ flowchart LR
 - **Format:** each design stage produces a clickable HTML prototype using the design system in [06](06-design-system.md): real fonts and Crimson velvet colours, phone and computer sizes.
 - **Review controls:** a prototype bar switches language (French, Arabic, English, German), theme and device size, and triggers scenarios such as "another visitor takes a seat" or "the hold expires".
 - **Where it lives:** the source is kept in `design/<stage>/` (plain HTML, CSS and JavaScript) and published as a private claude.ai page for review and comments.
+- **From D3, a design canvas:** the admin panel screens are artboards on a private claude.ai design canvas. Each screen is its own artboard, clickable in Play mode and linked to the others. Instead of a review bar, Arabic (right to left), French, German, the light theme and phone sizes have their own artboards on a "Languages and themes" page, and interactive states (a showtime clash, a cancel confirmation, each scan result) are built into the screens. The canvas source is kept in `design/d3-admin/project/`.
 - **Approval:** the user's approval closes the stage. The approved prototype is the visual reference for the next F phase, and the frontend must match it.
 - **Changes after approval** are recorded as ✏️ Modified in `PROJECT_STATUS.md`.
 - **Not production code:** the prototype is a reference only. The F phases rebuild the screens in React with the design-system components and the mock API.

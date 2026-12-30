@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Buchungen · Smart Cinema Verwaltung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#FBF8F8}
+a{color:#B01E2B}a:hover{color:#1C1417}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:20px}
+.t th,.t td{padding:10px 14px;border-bottom:1px solid #EADFE1;text-align:start;vertical-align:middle}
+.t thead th{font-size:12px;line-height:16px;font-weight:500;color:#6E5F64}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.ref{padding:0;border:0;background:none;color:#1C1417;font:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#9C8A90;text-underline-offset:3px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ref:focus-visible{outline:2px solid #B01E2B;outline-offset:2px}
+input,select{box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #9C8A90;background:#FBF8F8;color:#1C1417;font:inherit;color-scheme:light}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #FBF8F8; color: #1C1417; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #FFFFFF; border-inline-end: 1px solid #EADFE1">
+    <dc-import name="Sidebar" role="super_admin" active="bookings" lang="de" theme="light" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="super_admin" user="Sami Haddad" lang="de" theme="light" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+      <div>
+        <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Buchungen</h1>
+        <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #6E5F64">Suchen Sie eine Buchung nach Buchungsnummer, E-Mail-Adresse oder Vorstellung. Mitarbeitende können bis zum Beginn jederzeit mit Erstattung stornieren.</p>
+      </div>
+      <form role="search" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; font-size: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; flex: 2 1 280px">
+          <span style="color: #6E5F64">Suche</span>
+          <span style="position: relative; display: flex">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E5F64" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; inset-inline-start: 12px; top: 13px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3"></path></svg>
+            <input type="search" placeholder="SC-7K4Q2M, name@example.com oder ein Film" style="flex: 1 1 auto; padding-inline-start: 38px">
+          </span>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 160px"><span style="color: #6E5F64">Datum der Vorstellung</span><input type="date" value="2026-12-30"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 160px"><span style="color: #6E5F64">Status</span><select><option>Alle</option><option>Bestätigt</option><option>Eingecheckt</option><option>Storniert</option></select></label>
+      </form>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section aria-label="Ergebnisse" style="flex: 1 1 620px; min-width: 0; border-radius: 12px; background: #FFFFFF; border: 1px solid #EADFE1; overflow-x: auto">
+          <table class="t" style="min-width: 680px">
+            <thead><tr><th scope="col" style="width: 17%">Buchungsnr.</th><th scope="col" style="width: 22%">Kunde</th><th scope="col" style="width: 31%">Vorstellung</th><th scope="col" style="width: 9%; text-align: end">Personen</th><th scope="col" style="width: 9%; text-align: end">Summe</th><th scope="col" style="width: 12%">Status</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+                <tr style="background: {{ r.bg }}">
+                  <th scope="row" style="font-weight: 400"><button type="button" class="ref" onClick="{{ r.pick }}" aria-pressed="{{ r.pressed }}" dir="ltr">{{ r.ref }}</button></th>
+                  <td><div style="display: flex; flex-direction: column"><span>{{ r.name }}</span><span style="font-size: 12px; line-height: 16px; color: #6E5F64">{{ r.email }}</span></div></td>
+                  <td><div style="display: flex; flex-direction: column"><span>{{ r.film }}</span><span style="font-size: 12px; line-height: 16px; color: #6E5F64; font-variant-numeric: tabular-nums">{{ r.where }}</span></div></td>
+                  <td style="text-align: end; font-variant-numeric: tabular-nums">{{ r.people }}</td>
+                  <td style="text-align: end; font-variant-numeric: tabular-nums">{{ r.total }}</td>
+                  <td><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: {{ r.color }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.icon }}"></path></svg>{{ r.status }}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid #EADFE1; font-size: 14px; color: #6E5F64">
+            <span>Buchungen 1–8 von 1.912 am 30. Dez.</span>
+            <div style="display: flex; gap: 8px">
+              <button type="button" disabled style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #EADFE1; background: transparent; color: #6E5F64; font: inherit; cursor: not-allowed">Zurück</button>
+              <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #9C8A90; background: transparent; color: #1C1417; font: inherit; cursor: pointer">Weiter</button>
+            </div>
+          </div>
+        </section>
+
+        <aside aria-labelledby="detail-title" style="flex: 0 1 360px; min-width: 300px; box-sizing: border-box; padding: 20px 24px 24px; border-radius: 12px; background: #FFFFFF; border: 1px solid #EADFE1; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+            <div>
+              <p style="margin: 0; font-size: 12px; line-height: 16px; color: #6E5F64">Buchung</p>
+              <h2 id="detail-title" dir="ltr" style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: 0.02em">{{ sel.ref }}</h2>
+            </div>
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; border: 1px solid {{ sel.color }}; color: {{ sel.color }}; font-size: 12px; line-height: 18px; font-weight: 600">{{ sel.status }}</span>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: 104px 1fr; gap: 10px 12px; font-size: 14px; line-height: 20px">
+            <dt style="color: #6E5F64">Kunde</dt><dd style="margin: 0">{{ sel.name }}<br><span style="color: #6E5F64">{{ sel.email }}</span></dd>
+            <dt style="color: #6E5F64">Vorstellung</dt><dd style="margin: 0">{{ sel.film }}<br><span style="color: #6E5F64; font-variant-numeric: tabular-nums">{{ sel.where }}</span></dd>
+            <dt style="color: #6E5F64">Plätze</dt><dd style="margin: 0">{{ sel.seats }}</dd>
+            <dt style="color: #6E5F64">Summe</dt><dd style="margin: 0; font-weight: 600; font-variant-numeric: tabular-nums">{{ sel.total }}</dd>
+            <dt style="color: #6E5F64">Zahlung</dt><dd style="margin: 0">{{ sel.paid }}</dd>
+            <dt style="color: #6E5F64">Einlass</dt><dd style="margin: 0">{{ sel.entry }}</dd>
+          </dl>
+          <sc-if value="{{ canCancel }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ ask }}" style="min-height: 44px; border-radius: 8px; border: 1px solid #B42318; background: transparent; color: #B42318; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Mit Erstattung stornieren</button>
+          </sc-if>
+          <sc-if value="{{ confirming }}" hint-placeholder-val="{{ false }}">
+            <div role="alertdialog" aria-labelledby="c-title" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; border: 1px solid #B42318; background: rgba(180,35,24,0.06)">
+              <strong id="c-title" style="font-size: 14px; line-height: 20px">{{ sel.ref }} stornieren und {{ sel.total }} erstatten?</strong>
+              <p style="margin: 0; font-size: 14px; line-height: 20px; color: #4A3D42">Das Geld geht zurück auf {{ sel.card }}, die Plätze gehen wieder in den Verkauf und {{ sel.first }} erhält eine E-Mail. Das lässt sich nicht rückgängig machen.</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+                <button type="button" onClick="{{ keep }}" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #9C8A90; background: transparent; color: #1C1417; font: inherit; font-size: 14px; cursor: pointer">Buchung behalten</button>
+                <button type="button" onClick="{{ doCancel }}" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 0; background: #B42318; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Stornieren und erstatten</button>
+              </div>
+            </div>
+          </sc-if>
+          <p style="margin: 0; font-size: 12px; line-height: 16px; color: #6E5F64">{{ sel.note }}</p>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { selected: 0, confirming: false, cancelled: {} }; }
+  renderVals() {
+    const { selected, confirming, cancelled } = this.state;
+    const data = [
+      ['SC-7K4Q2M', 'Yasmine Trabelsi', 'yasmine.trabelsi@example.com', 'Dune: Part Two', 'Pathé Azur City · Salle 1 · 30. Dez. 18:30', 'F8, F9 · Standard', 2, 44, 'Visa mit Endziffern 4242 · bezahlt am 28. Dez. 14:05', 'confirmed'],
+      ['SC-M3D9XA', 'Karim Mansour', 'karim.mansour@example.com', 'Alles steht Kopf 2', 'Pathé Tunis City · Salle 3 · 30. Dez. 19:00', 'D5, D6, D7, D8 · Standard', 4, 68, 'Mastercard mit Endziffern 4444 · bezahlt am 30. Dez. 09:12', 'confirmed'],
+      ['SC-Q8LZ41', 'Leila Ben Salah', 'leila.bensalah@example.com', 'Oppenheimer', 'Pathé Azur City · Salle 7 · 30. Dez. 19:30', 'H3 · Pärchensitz', 2, 26, 'Visa mit Endziffern 4242 · bezahlt am 29. Dez. 21:40', 'confirmed'],
+      ['SC-2RT7HN', 'Mehdi Jaziri', 'mehdi.jaziri@example.com', 'Spider-Man: Across the Spider-Verse', 'Pathé Azur City · Salle 6 · 30. Dez. 20:00', 'C4, C5, C6 · Standard', 3, 75, 'Visa mit Endziffern 4242 · bezahlt am 30. Dez. 11:02', 'confirmed'],
+      ['SC-B6W0PE', 'Sonia Ferchichi', 'sonia.ferchichi@example.com', 'Barbie', 'Ciné Jamil · Salle 1 · 30. Dez. 20:30', 'E7, E8 · Standard', 2, 20, 'Visa mit Endziffern 4242 · erstattet am 29. Dez. 18:20', 'customer'],
+      ['SC-T1Y5GK', 'Omar Belhaj', 'omar.belhaj@example.com', 'Dune: Part Two', 'Pathé Sousse · Salle 1 · 29. Dez. 21:00', 'G10, G11 · Standard', 2, 50, 'Mastercard mit Endziffern 4444 · bezahlt am 27. Dez. 16:30', 'used'],
+      ['SC-9PVX3C', 'Nour Hammami', 'nour.hammami@example.com', 'Top Gun: Maverick', 'Le Colisée · Salle 1 · 30. Dez. 21:00', 'J1, J2, J3, J4, J5 · Standard', 5, 40, 'Visa mit Endziffern 4242 · bezahlt am 30. Dez. 12:48', 'confirmed'],
+      ['SC-K0F2JS', 'Rania Saidi', 'rania.saidi@example.com', 'Barbie', 'Pathé Azur City · Salle 8 · 30. Dez. 20:30', 'E9, E10 · Standard', 2, 28, 'Visa mit Endziffern 4242 · erstattet am 30. Dez. 10:05', 'showtime']
+    ];
+    const S = {
+      confirmed: ['Bestätigt', '#1E7F4F', 'M5 12l5 5L20 7', 'Noch nicht eingecheckt', 'Kunden können bis 3 Stunden vor Beginn stornieren, Mitarbeitende jederzeit bis zum Beginn.'],
+      used: ['Eingecheckt', '#6E5F64', 'M5 12l5 5L20 7M2 12l5 5', 'Eingecheckt am 29. Dez. 20:41 von Hela Mansouri', 'Dieses Ticket wurde benutzt und kann nicht mehr storniert werden.'],
+      customer: ['Storniert', '#B42318', 'M6 6l12 12M18 6L6 18', '—', 'Vom Kunden am 29. Dez. 18:20 storniert. Vollständig erstattet.'],
+      admin: ['Storniert', '#B42318', 'M6 6l12 12M18 6L6 18', '—', 'Gerade von Sami Haddad storniert. Vollständig erstattet, der Kunde wurde per E-Mail informiert.'],
+      showtime: ['Storniert', '#B42318', 'M6 6l12 12M18 6L6 18', '—', 'Mit der Vorstellung von Ines Gharbi am 30. Dez. 10:05 storniert. Vollständig erstattet.']
+    };
+    const rows = data.map(([ref, name, email, film, where, seats, people, total, paid, st0], i) => {
+      const st = cancelled[i] ? 'admin' : st0;
+      const [status, color, icon, entry, note] = S[st];
+      return {
+        ref, name, email, film, where, seats, people, total: total + ' TND', status, color, icon, entry, note, st,
+        paid: cancelled[i] ? paid.replace(/bezahlt .*/, 'gerade erstattet') : paid,
+        card: paid.split(' · ')[0], first: name.split(' ')[0],
+        pressed: i === selected ? 'true' : 'false', bg: i === selected ? '#F4ECEE' : 'transparent',
+        pick: () => this.setState({ selected: i, confirming: false })
+      };
+    });
+    const sel = rows[selected];
+    return {
+      rows, sel, confirming,
+      canCancel: sel.st === 'confirmed' && !confirming,
+      ask: () => this.setState({ confirming: true }),
+      keep: () => this.setState({ confirming: false }),
+      doCancel: () => this.setState({ confirming: false, cancelled: { ...cancelled, [selected]: true } })
+    };
+  }
+}
+</script>
+</body>
+</html>

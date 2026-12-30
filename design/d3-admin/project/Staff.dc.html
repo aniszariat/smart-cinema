@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Door staff · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:20px}
+.t th,.t td{padding:12px 16px;border-bottom:1px solid #3A2B31;text-align:start;vertical-align:middle}
+.t thead th{font-size:12px;line-height:16px;font-weight:500;color:#AC9DA3}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px}
+.f>span{color:#AC9DA3}
+input,select{box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #7A6670;background:#140F12;color:#F7F2F3;font:inherit;width:100%}
+.lk{padding:0;border:0;background:none;color:#F26B74;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lk:focus-visible{outline:2px solid #F26B74;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="cinema_manager" active="staff" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="cinema_manager" cinema="Pathé Azur City" user="Ines Gharbi" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+      <div>
+        <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Door staff</h1>
+        <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">People who scan tickets at Pathé Azur City. They can only check tickets for this cinema.</p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+          <section aria-labelledby="team-title" style="border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+            <h2 id="team-title" style="margin: 0; padding: 16px 16px 8px; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Team</h2>
+            <table class="t" style="min-width: 560px">
+              <thead><tr><th scope="col" style="width: 36%">Name</th><th scope="col" style="width: 22%">Status</th><th scope="col" style="width: 24%">Last check-in</th><th scope="col" style="width: 18%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Actions</span></th></tr></thead>
+              <tbody>
+                <sc-for list="{{ team }}" as="p" hint-placeholder-count="5">
+                  <tr>
+                    <th scope="row" style="font-weight: 400"><div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #3A2D32; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">{{ p.initials }}</span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{ p.name }}</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">{{ p.email }}</span></span></div></th>
+                    <td><span style="display: inline-flex; align-items: center; gap: 6px; color: {{ p.color }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.icon }}"></path></svg>{{ p.status }}</span></td>
+                    <td style="color: #AC9DA3; font-variant-numeric: tabular-nums">{{ p.last }}</td>
+                    <td style="text-align: end"><button type="button" class="lk" onClick="{{ p.act }}" aria-label="{{ p.actLabel }}">{{ p.actText }}</button></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+
+          <section aria-labelledby="pend-title" style="border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+            <h2 id="pend-title" style="margin: 0; padding: 16px 16px 8px; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Waiting for a password</h2>
+            <table class="t" style="min-width: 560px">
+              <thead><tr><th scope="col" style="width: 36%">Invited</th><th scope="col" style="width: 22%">Sent</th><th scope="col" style="width: 24%">Link</th><th scope="col" style="width: 18%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Actions</span></th></tr></thead>
+              <tbody>
+                <sc-for list="{{ pending }}" as="p" hint-placeholder-count="2">
+                  <tr>
+                    <th scope="row" style="font-weight: 400"><div style="display: flex; flex-direction: column"><span style="font-weight: 500">{{ p.name }}</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">{{ p.email }}</span></div></th>
+                    <td style="font-variant-numeric: tabular-nums">{{ p.sent }}</td>
+                    <td><span style="display: inline-flex; align-items: center; gap: 6px; color: {{ p.color }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.icon }}"></path></svg>{{ p.link }}</span></td>
+                    <td style="text-align: end"><button type="button" class="lk" onClick="{{ p.resend }}" aria-label="{{ p.resendLabel }}">Send again</button></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+          <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+            <p role="status" style="margin: -8px 0 0; display: flex; gap: 8px; align-items: center; font-size: 14px; color: #4CC38A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>{{ toast }}</p>
+          </sc-if>
+        </div>
+
+        <aside style="flex: 0 1 380px; min-width: 300px; display: flex; flex-direction: column; gap: 24px">
+          <form aria-labelledby="inv-title" onSubmit="{{ invite }}" style="box-sizing: border-box; padding: 20px 24px 24px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 14px">
+            <h2 id="inv-title" style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Invite door staff</h2>
+            <label class="f"><span>Full name</span><input value="{{ name }}" onChange="{{ setName }}" autoComplete="off"></label>
+            <label class="f"><span>Email</span><input type="email" value="{{ email }}" onChange="{{ setEmail }}" autoComplete="off" aria-invalid="{{ emailInvalid }}" style="border-color: {{ emailBorder }}">
+              <sc-if value="{{ emailError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: flex; gap: 6px; align-items: center; font-size: 12px; line-height: 16px; color: #FF7A7A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path></svg>{{ emailError }}</span></sc-if>
+            </label>
+            <div class="f"><span>Role and cinema</span><span style="color: #F7F2F3">Door staff · Pathé Azur City</span></div>
+            <button type="submit" style="min-height: 44px; border-radius: 8px; border: 0; background: #C8202E; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Send invitation</button>
+          </form>
+
+          <section aria-labelledby="mail-title" style="box-sizing: border-box; border-radius: 12px; border: 1px solid #3A2B31; overflow: hidden">
+            <h2 id="mail-title" style="margin: 0; padding: 10px 16px; background: #22191D; font-size: 12px; line-height: 16px; font-weight: 500; color: #AC9DA3">The email they receive</h2>
+            <div style="padding: 20px; background: #FBF8F8; color: #1C1417; font-size: 14px; line-height: 20px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 16px"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#C8202E"></rect><path d="M12.6 9.6v12.8c0 .9 1 1.4 1.7.9l9.7-6.4c.6-.4.6-1.4 0-1.8l-9.7-6.4c-.7-.5-1.7 0-1.7.9z" fill="#fff"></path><path d="M25.2 3.4l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#F2B84B"></path></svg>Smart Cinema</div>
+              <p style="margin: 0; font-weight: 600">You’re invited to scan tickets at Pathé Azur City</p>
+              <p style="margin: 0">Hello {{ mailName }}, Ines Gharbi added you to the door team. Choose a password to start.</p>
+              <span style="align-self: flex-start; padding: 10px 16px; border-radius: 8px; background: #C8202E; color: #fff; font-weight: 600">Set my password</span>
+              <p style="margin: 0; font-size: 12px; line-height: 16px; color: #6E5F64">The link works once and expires in 72 hours. Didn’t expect this? Ignore the email.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      name: 'Amine Khelifi', email: 'amine.khelifi@', tried: true, toast: '',
+      disabled: {}, resent: {},
+      invited: []
+    };
+  }
+  renderVals() {
+    const { name, email, tried, toast, disabled, resent, invited } = this.state;
+    const people = [
+      ['Walid Mejri', 'walid.mejri@smartcinema.tn', 'Today 19:24'],
+      ['Salma Gharsallah', 'salma.gharsallah@smartcinema.tn', 'Today 18:52'],
+      ['Youssef Ayari', 'youssef.ayari@smartcinema.tn', 'Yesterday 22:10'],
+      ['Hana Bouzid', 'hana.bouzid@smartcinema.tn', '21 Dec 20:05'],
+      ['Firas Dridi', 'firas.dridi@smartcinema.tn', '2 Nov 21:40', true]
+    ];
+    const team = people.map(([n, e, last, off0], i) => {
+      const off = disabled[i] === undefined ? !!off0 : disabled[i];
+      return {
+        name: n, email: e, last, initials: n.split(' ').map((x) => x[0]).join(''),
+        status: off ? 'Turned off' : 'Active', color: off ? '#AC9DA3' : '#4CC38A', icon: off ? 'M6 6l12 12M18 6L6 18' : 'M5 12l5 5L20 7',
+        actText: off ? 'Turn on' : 'Turn off', actLabel: (off ? 'Turn on ' : 'Turn off ') + n,
+        act: () => this.setState({ disabled: { ...disabled, [i]: !off }, toast: off ? n + ' can sign in again.' : n + ' can no longer sign in. Their past check-ins stay in the history.' })
+      };
+    });
+    const waiting = [['Rim Jebali', 'rim.jebali@smartcinema.tn', '29 Dec 10:15', false], ['Aziz Chaabane', 'aziz.chaabane@smartcinema.tn', '24 Dec 09:30', true], ...invited];
+    const pending = waiting.map(([n, e, sent, expired0], i) => {
+      const expired = expired0 && !resent[i];
+      return {
+        name: n, email: e, sent: resent[i] ? 'Just now' : sent,
+        link: expired ? 'Expired' : 'Valid for 72 hours', color: expired ? '#F5A524' : '#AC9DA3', icon: expired ? 'M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' : 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+        resendLabel: 'Send the invitation to ' + n + ' again',
+        resend: () => this.setState({ resent: { ...resent, [i]: true }, toast: 'A new link was sent to ' + e + '. The old one no longer works.' })
+      };
+    });
+    const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+    const emailError = tried && !valid ? 'Enter a full email address, like name@example.com.' : '';
+    return {
+      team, pending, toast, name, email, emailError,
+      emailInvalid: emailError ? 'true' : 'false', emailBorder: emailError ? '#FF7A7A' : '#7A6670',
+      mailName: (name || 'there').split(' ')[0],
+      setName: (e) => this.setState({ name: e.target.value }),
+      setEmail: (e) => this.setState({ email: e.target.value, tried: false }),
+      invite: (e) => {
+        e.preventDefault();
+        if (!valid || !name.trim()) { this.setState({ tried: true }); return; }
+        this.setState({ invited: [...invited, [name.trim(), email, 'Just now', false]], name: '', email: '', tried: false, toast: 'Invitation sent to ' + email + '.' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

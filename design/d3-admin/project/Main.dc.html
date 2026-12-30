@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:20px}
+.t th,.t td{padding:12px 16px;border-bottom:1px solid #3A2B31;text-align:start;vertical-align:middle}
+.t thead th{font-size:12px;line-height:16px;font-weight:500;color:#AC9DA3}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="super_admin" active="dashboard" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="super_admin" user="Sami Haddad" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Dashboard</h1>
+          <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">All cinemas · Wednesday 30 December 2026</p>
+        </div>
+        <a href="Reports.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; color: #F7F2F3; text-decoration: none; font-size: 14px; font-weight: 500">Open reports
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+      </div>
+
+      <section aria-label="Key figures" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="5">
+          <div style="flex: 1 1 200px; box-sizing: border-box; padding: 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 14px; line-height: 20px; color: #AC9DA3">{{ s.label }}</span>
+            <span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600; font-variant-numeric: tabular-nums">{{ s.value }}<span style="font-size: 16px; font-weight: 500; color: #AC9DA3"> {{ s.unit }}</span></span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: {{ s.deltaColor }}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ s.deltaIcon }}"></path></svg>
+              {{ s.delta }}
+            </span>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px">
+        <section style="flex: 1 1 420px; box-sizing: border-box; padding: 20px 24px 24px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31">
+          <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Revenue by cinema</h2>
+          <p style="margin: 2px 0 20px; font-size: 12px; line-height: 16px; color: #AC9DA3">Last 7 days · TND · confirmed bookings only</p>
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <sc-for list="{{ cinemas }}" as="r" hint-placeholder-count="6">
+              <div title="{{ r.tip }}" style="display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px">
+                <span style="flex: 0 0 140px">{{ r.name }}</span>
+                <span style="flex: 1 1 auto; height: 12px"><span style="display: block; height: 12px; width: {{ r.w }}; background: #E23A46; border-start-end-radius: 4px; border-end-end-radius: 4px"></span></span>
+                <span style="flex: 0 0 88px; text-align: end; font-variant-numeric: tabular-nums">{{ r.value }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+        <section style="flex: 1 1 420px; box-sizing: border-box; padding: 20px 24px 24px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31">
+          <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Revenue per day</h2>
+          <p style="margin: 2px 0 20px; font-size: 12px; line-height: 16px; color: #AC9DA3">Last 14 days · TND · hover a bar for the exact amount</p>
+          <div style="display: flex; gap: 8px">
+            <div aria-hidden="true" style="flex: 0 0 32px; height: 200px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; line-height: 16px; color: #AC9DA3; text-align: end; padding-bottom: 0">
+              <span style="margin-top: -8px">80k</span><span>60k</span><span>40k</span><span>20k</span><span style="margin-bottom: -8px">0</span>
+            </div>
+            <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <div style="position: relative; height: 200px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #7A6670; background-image: linear-gradient(#3A2B31 1px, transparent 1px); background-size: 100% 50px">
+                <sc-for list="{{ days }}" as="d" hint-placeholder-count="14">
+                  <span title="{{ d.tip }}" aria-label="{{ d.tip }}" role="img" style="flex: 1 1 0; height: {{ d.h }}; background: #E23A46; border-start-start-radius: 4px; border-start-end-radius: 4px"></span>
+                </sc-for>
+              </div>
+              <div aria-hidden="true" style="display: flex; gap: 6px; font-size: 12px; line-height: 16px; color: #AC9DA3; font-variant-numeric: tabular-nums">
+                <sc-for list="{{ days }}" as="d" hint-placeholder-count="14">
+                  <span style="flex: 1 1 0; text-align: center; color: {{ d.labelColor }}">{{ d.d }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px">
+        <section style="flex: 1 1 420px; box-sizing: border-box; padding: 20px 24px 24px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31">
+          <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Top films</h2>
+          <p style="margin: 2px 0 20px; font-size: 12px; line-height: 16px; color: #AC9DA3">Tickets sold · last 7 days</p>
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <sc-for list="{{ films }}" as="r" hint-placeholder-count="6">
+              <div title="{{ r.tip }}" style="display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px">
+                <span style="flex: 0 0 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.name }}</span>
+                <span style="flex: 1 1 auto; height: 12px"><span style="display: block; height: 12px; width: {{ r.w }}; background: #E23A46; border-start-end-radius: 4px; border-end-end-radius: 4px"></span></span>
+                <span style="flex: 0 0 56px; text-align: end; font-variant-numeric: tabular-nums">{{ r.value }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+        <section style="flex: 1 1 420px; box-sizing: border-box; padding: 20px 24px 24px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31">
+          <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Popular formats</h2>
+          <p style="margin: 2px 0 20px; font-size: 12px; line-height: 16px; color: #AC9DA3">Share of tickets sold · last 7 days</p>
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <sc-for list="{{ formats }}" as="r" hint-placeholder-count="4">
+              <div title="{{ r.tip }}" style="display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px">
+                <span style="flex: 0 0 56px; font-weight: 600">{{ r.name }}</span>
+                <span style="flex: 1 1 auto; height: 12px; background: #2C2126; border-radius: 4px"><span style="display: block; height: 12px; width: {{ r.w }}; background: #E23A46; border-radius: 4px"></span></span>
+                <span style="flex: 0 0 120px; text-align: end; font-variant-numeric: tabular-nums">{{ r.value }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section style="flex: 2 1 560px; min-width: 0; box-sizing: border-box; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31">
+          <div style="padding: 20px 24px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+            <div>
+              <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Occupancy of tonight’s showtimes</h2>
+              <p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">People booked ÷ seats · next shows in every cinema</p>
+            </div>
+            <a href="Showtimes.dc.html" style="font-size: 14px; font-weight: 500">Open the planner</a>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="t" style="min-width: 640px">
+              <thead><tr>
+                <th scope="col" style="width: 9%">Time</th>
+                <th scope="col" style="width: 27%">Film</th>
+                <th scope="col" style="width: 26%">Cinema · screen</th>
+                <th scope="col" style="width: 10%">Format</th>
+                <th scope="col" style="width: 28%">Booked</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="font-variant-numeric: tabular-nums; font-weight: 600">18:30</td><td>Dune: Part Two</td><td style="color: #AC9DA3">Pathé Azur City · Salle 1</td><td>IMAX</td><td><div style="display: flex; align-items: center; gap: 10px"><span style="flex: 0 0 64px; height: 8px; border-radius: 4px; background: #2C2126"><span style="display: block; width: 92%; height: 8px; border-radius: 4px; background: #F5A524"></span></span><span style="font-variant-numeric: tabular-nums">286 / 312</span><span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid #F5A524; color: #F5A524; font-size: 12px; line-height: 16px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>Almost full</span></div></td></tr>
+                <tr><td style="font-variant-numeric: tabular-nums; font-weight: 600">19:00</td><td>Inside Out 2</td><td style="color: #AC9DA3">Pathé Tunis City · Salle 3</td><td>3D</td><td><div style="display: flex; align-items: center; gap: 10px"><span style="flex: 0 0 64px; height: 8px; border-radius: 4px; background: #2C2126"><span style="display: block; width: 73%; height: 8px; border-radius: 4px; background: #E23A46"></span></span><span style="font-variant-numeric: tabular-nums">131 / 180</span></div></td></tr>
+                <tr><td style="font-variant-numeric: tabular-nums; font-weight: 600">19:15</td><td>Oppenheimer</td><td style="color: #AC9DA3">Pathé Sousse · Salle 2</td><td>2D</td><td><div style="display: flex; align-items: center; gap: 10px"><span style="flex: 0 0 64px; height: 8px; border-radius: 4px; background: #2C2126"><span style="display: block; width: 40%; height: 8px; border-radius: 4px; background: #E23A46"></span></span><span style="font-variant-numeric: tabular-nums">64 / 160</span></div></td></tr>
+                <tr><td style="font-variant-numeric: tabular-nums; font-weight: 600">20:00</td><td>Spider-Man: Across the Spider-Verse</td><td style="color: #AC9DA3">Pathé Azur City · Salle 6</td><td>4DX</td><td><div style="display: flex; align-items: center; gap: 10px"><span style="flex: 0 0 64px; height: 8px; border-radius: 4px; background: #2C2126"><span style="display: block; width: 82%; height: 8px; border-radius: 4px; background: #E23A46"></span></span><span style="font-variant-numeric: tabular-nums">79 / 96</span></div></td></tr>
+                <tr><td style="font-variant-numeric: tabular-nums; font-weight: 600">20:30</td><td>Barbie</td><td style="color: #AC9DA3">Ciné Jamil · Salle 1</td><td>2D</td><td><div style="display: flex; align-items: center; gap: 10px"><span style="flex: 0 0 64px; height: 8px; border-radius: 4px; background: #2C2126"><span style="display: block; width: 19%; height: 8px; border-radius: 4px; background: #E23A46"></span></span><span style="font-variant-numeric: tabular-nums">27 / 140</span></div></td></tr>
+                <tr><td style="font-variant-numeric: tabular-nums; font-weight: 600">21:00</td><td>Top Gun: Maverick</td><td style="color: #AC9DA3">Le Colisée · Salle 1</td><td>2D</td><td><div style="display: flex; align-items: center; gap: 10px"><span style="flex: 0 0 64px; height: 8px; border-radius: 4px; background: #2C2126"><span style="display: block; width: 47%; height: 8px; border-radius: 4px; background: #E23A46"></span></span><span style="font-variant-numeric: tabular-nums">112 / 240</span></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section style="flex: 1 1 320px; box-sizing: border-box; padding: 20px 24px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Latest screening feedback</h2>
+          </div>
+          <sc-for list="{{ feedback }}" as="f" hint-placeholder-count="3">
+            <article style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; border-bottom: 1px solid #3A2B31">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; line-height: 16px">
+                <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="#F2B84B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg>{{ f.score }}</span>
+                <span style="padding: 2px 8px; border-radius: 999px; border: 1px solid #7A6670">{{ f.reason }}</span>
+                <span style="color: #AC9DA3">{{ f.where }}</span>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 20px">{{ f.text }}</p>
+              <span style="font-size: 12px; line-height: 16px; color: #AC9DA3">{{ f.when }}</span>
+            </article>
+          </sc-for>
+          <a href="Feedback.dc.html" style="font-size: 14px; font-weight: 500">Open the inbox · 12 new</a>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const up = 'M12 19V5M6 11l6-6 6 6';
+    const down = 'M12 5v14M6 13l6 6 6-6';
+    const stats = [
+      { label: 'Revenue today', value: '61,480', unit: 'TND', delta: '71% more than Wed 23 Dec', deltaIcon: up, deltaColor: '#4CC38A' },
+      { label: 'Revenue, last 7 days', value: '366,900', unit: 'TND', delta: '31% more than the 7 days before', deltaIcon: up, deltaColor: '#4CC38A' },
+      { label: 'Tickets today', value: '3,842', unit: '', delta: '64% more than Wed 23 Dec', deltaIcon: up, deltaColor: '#4CC38A' },
+      { label: 'Average occupancy today', value: '41', unit: '%', delta: '9 points more than Wed 23 Dec', deltaIcon: up, deltaColor: '#4CC38A' },
+      { label: 'Screening feedback', value: '4.2', unit: '/ 5', delta: '0.1 less than the 7 days before', deltaIcon: down, deltaColor: '#AC9DA3' }
+    ];
+    const bars = (rows, max, unit) => rows.map(([name, v]) => ({ name, value: v.toLocaleString('en-US') + (unit ? ' ' + unit : ''), w: (v / max * 100).toFixed(1) + '%', tip: name + ': ' + v.toLocaleString('en-US') + (unit ? ' ' + unit : '') }));
+    const cinemas = bars([['Pathé Azur City', 139100], ['Pathé Tunis City', 112800], ['Pathé Sousse', 83680], ['Ciné Jamil', 17540], ['Le Colisée', 7530], ['Ciné Madart', 6250]], 139100, '');
+    const films = bars([['Dune: Part Two', 4812], ['Inside Out 2', 3964], ['Oppenheimer', 2705], ['Spider-Man: Across the Spider-Verse', 2410], ['Barbie', 1968], ['Top Gun: Maverick', 1522]], 4812, '');
+    const formats = [['2D', 52, 11910], ['3D', 24, 5497], ['IMAX', 15, 3436], ['4DX', 9, 2061]].map(([name, share, n]) => ({ name, w: share + '%', value: share + '% · ' + n.toLocaleString('en-US'), tip: name + ': ' + n.toLocaleString('en-US') + ' tickets, ' + share + '%' }));
+    const week = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'];
+    const amounts = [31240, 44760, 58120, 52590, 27880, 29410, 36020, 41720, 55310, 66180, 60840, 38470, 42900, 61480];
+    const days = amounts.map((v, i) => ({
+      d: i === 13 ? 'Today' : String(17 + i),
+      h: (v / 80000 * 100).toFixed(1) + '%',
+      tip: week[i % 7] + ' ' + (17 + i) + ' Dec: ' + v.toLocaleString('en-US') + ' TND',
+      labelColor: i === 13 ? '#F7F2F3' : '#AC9DA3'
+    }));
+    const feedback = [
+      { score: '2', reason: 'Sound', where: 'Pathé Sousse · Salle 4 · 17:45', text: 'The sound cut out twice during the last twenty minutes.', when: '1 hour ago · new' },
+      { score: '3', reason: 'Temperature', where: 'Pathé Azur City · Salle 2 · 14:00', text: 'The room was very cold, the air conditioning was far too strong.', when: '3 hours ago · new' },
+      { score: '5', reason: 'No problem', where: 'Ciné Jamil · Salle 2 · 21:15', text: 'Great picture and very comfortable seats.', when: 'Yesterday · acknowledged' }
+    ];
+    return { stats, cinemas, films, formats, days, feedback };
+  }
+}
+</script>
+</body>
+</html>

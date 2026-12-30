@@ -6,6 +6,7 @@ Clickable prototypes of each workflow's screens, built with the design system in
 |---|---|---|
 | `d1-guest/` | D1 · Guest screens | ✅ Approved 2026-12-27 |
 | `d2-customer/` | D2 · Customer screens (built on D1) | ✅ Approved 2026-12-29; card payment with a confirmation code added and approved 2026-12-30 · private page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk |
+| `d3-admin/` | D3 · Admin panel screens: back office and door staff, on a design canvas | 🔄 Waiting for approval (2026-12-30) · private page: https://claude.ai/artifact/CBwp5T2j2VUGBvX4SsHSCh |
 
 ## View locally
 
@@ -14,6 +15,14 @@ node design/serve.js
 ```
 
 Then open http://localhost:5180/d2-customer/ (or /d1-guest/). No install needed.
+
+`d3-admin/` is a design canvas: open it on its private page. The folder keeps its source (`project/canvas.json` and one `.dc.html` file per artboard), which needs the canvas viewer to run.
+
+## What's in the D3 canvas
+
+- **Back office** page: every super admin and cinema manager screen, one artboard each, plus the sidebar and top bar components. Press Play on an artboard to click through; the sidebar links every screen.
+- **Door staff** page: the phone scanner, the reference lookup and a full-colour result screen for each of the seven scan results.
+- **Languages and themes** page: the dashboard in Arabic (right to left), bookings in German in the light theme, and scan results in Arabic, French and German.
 
 ## What's in a prototype
 

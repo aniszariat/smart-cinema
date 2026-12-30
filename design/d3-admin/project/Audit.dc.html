@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit log · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:20px}
+.t th,.t td{padding:10px 14px;border-bottom:1px solid #3A2B31;text-align:start;vertical-align:top}
+.t thead th{font-size:12px;line-height:16px;font-weight:500;color:#AC9DA3}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;flex:1 1 160px}
+.f>span{color:#AC9DA3}
+select,input{box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #7A6670;background:#140F12;color:#F7F2F3;font:inherit;width:100%;color-scheme:dark}
+.x{width:32px;height:32px;border-radius:6px;border:0;background:transparent;color:#F7F2F3;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.x:hover{background:#2C2126}
+.x:focus-visible{outline:2px solid #F26B74;outline-offset:1px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="super_admin" active="audit" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="super_admin" user="Sami Haddad" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+      <div>
+        <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Audit log</h1>
+        <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">Every change made in the back office: who, what and when. Entries can’t be edited or deleted.</p>
+      </div>
+      <form style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+        <label class="f"><span>Person</span><select><option>Everyone</option><option>Sami Haddad</option><option>Ines Gharbi</option><option>Mourad Ben Ali</option></select></label>
+        <label class="f"><span>Cinema</span><select><option>All cinemas</option><option>Pathé Azur City</option><option>Pathé Tunis City</option></select></label>
+        <label class="f"><span>Type</span><select><option>All types</option><option>Showtime</option><option>Booking</option><option>Film</option><option>Price list</option><option>Seat layout</option><option>Staff</option><option>Cinema</option></select></label>
+        <label class="f"><span>From</span><input type="date" value="2026-12-28"></label>
+        <label class="f"><span>To</span><input type="date" value="2026-12-30"></label>
+      </form>
+
+      <section aria-label="Entries" style="border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+        <table class="t" style="min-width: 760px">
+          <thead><tr><th scope="col" style="width: 5%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Details</span></th><th scope="col" style="width: 14%">When</th><th scope="col" style="width: 20%">Who</th><th scope="col" style="width: 41%">What</th><th scope="col" style="width: 20%">Cinema</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+              <tr style="background: {{ r.bg }}">
+                <td style="padding-block: 4px; vertical-align: middle"><button type="button" class="x" onClick="{{ r.toggle }}" aria-expanded="{{ r.expanded }}" aria-label="{{ r.toggleLabel }}" title="{{ r.toggleLabel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{ r.rot }})"><path d="M9 6l6 6-6 6"></path></svg></button></td>
+                <td style="font-variant-numeric: tabular-nums; white-space: nowrap">{{ r.when }}</td>
+                <td><div style="display: flex; flex-direction: column"><span>{{ r.who }}</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">{{ r.role }}</span></div></td>
+                <td><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; line-height: 16px; color: #AC9DA3; text-transform: uppercase; letter-spacing: 0.04em">{{ r.type }}</span><span>{{ r.what }}</span></div>
+                  <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                    <table style="margin-top: 10px; width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px">
+                      <thead><tr><th scope="col" style="padding: 4px 8px; text-align: start; font-weight: 500; color: #AC9DA3; width: 30%">Field</th><th scope="col" style="padding: 4px 8px; text-align: start; font-weight: 500; color: #AC9DA3; width: 35%">Before</th><th scope="col" style="padding: 4px 8px; text-align: start; font-weight: 500; color: #AC9DA3; width: 35%">After</th></tr></thead>
+                      <tbody>
+                        <sc-for list="{{ r.diff }}" as="d" hint-placeholder-count="2">
+                          <tr><th scope="row" style="padding: 4px 8px; text-align: start; font-weight: 400; color: #AC9DA3; border-top: 1px solid #3A2B31">{{ d.field }}</th><td style="padding: 4px 8px; border-top: 1px solid #3A2B31; color: #FF7A7A; text-decoration: line-through; font-variant-numeric: tabular-nums">{{ d.before }}</td><td style="padding: 4px 8px; border-top: 1px solid #3A2B31; color: #4CC38A; font-variant-numeric: tabular-nums">{{ d.after }}</td></tr>
+                        </sc-for>
+                      </tbody>
+                    </table>
+                  </sc-if>
+                </td>
+                <td style="color: #AC9DA3">{{ r.cinema }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; font-size: 14px; color: #AC9DA3">
+          <span>Entries 1–10 of 342</span>
+          <div style="display: flex; gap: 8px">
+            <button type="button" disabled style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #3A2B31; background: transparent; color: #AC9DA3; font: inherit; cursor: not-allowed">Previous</button>
+            <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; cursor: pointer">Next</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: { 1: true } }; }
+  renderVals() {
+    const { open } = this.state;
+    const M = ['Ines Gharbi', 'Cinema manager'], S = ['Sami Haddad', 'Super admin'], B = ['Mourad Ben Ali', 'Cinema manager'];
+    const data = [
+      ['Today 10:05', M, 'Showtime', 'Cancelled Barbie, Salle 8, 30 Dec 20:30 · 31 bookings refunded', 'Pathé Azur City', [['Status', 'On sale', 'Cancelled'], ['Bookings refunded', '—', '31 (868 TND)']]],
+      ['Today 09:48', B, 'Price list', 'Changed the 3D prices', 'Pathé Tunis City', [['3D · Standard', '17 TND', '18 TND'], ['3D · Couple', '32 TND', '34 TND']]],
+      ['Today 09:31', S, 'Booking', 'Cancelled SC-H4N8RW with a refund of 44 TND', 'Pathé Tunis City', [['Status', 'Confirmed', 'Cancelled'], ['Refund', '—', '44 TND to Visa ending 4242']]],
+      ['Today 09:12', S, 'Film', 'Imported The Batman from TMDB', '—', [['Published', '—', 'No'], ['Age rating', '—', '12+']]],
+      ['Yesterday 17:02', B, 'Showtime', 'Created 7 showtimes of Dune: Part Two, Salle 1, 30 Dec to 5 Jan at 21:00', 'Pathé Tunis City', [['Showtimes', '—', '7, every day 21:00–00:01']]],
+      ['Yesterday 11:45', S, 'Film', 'Edited the German synopsis of Knives Out', '—', [['Synopsis (DE)', 'Empty', 'Ein Krimiautor wird tot aufgefunden …']]],
+      ['Yesterday 10:15', M, 'Staff', 'Invited Rim Jebali as door staff', 'Pathé Azur City', [['Account', '—', 'rim.jebali@smartcinema.tn · door staff']]],
+      ['28 Dec 18:40', M, 'Seat layout', 'Saved Salle 7 as version 4', 'Pathé Azur City', [['Version', '3', '4'], ['Capacity', '116 people', '120 people'], ['Couple seats', '4', '6']]],
+      ['28 Dec 16:30', S, 'Cinema', 'Changed Le Colisée’s cleaning time', 'Le Colisée', [['Cleaning', '15 min', '20 min']]],
+      ['28 Dec 10:02', M, 'Staff', 'Turned off Firas Dridi', 'Pathé Azur City', [['Status', 'Active', 'Turned off']]]
+    ];
+    const rows = data.map(([when, [who, role], type, what, cinema, diff], i) => ({
+      when, who, role, type, what, cinema, open: !!open[i],
+      diff: diff.map(([field, before, after]) => ({ field, before, after })),
+      expanded: open[i] ? 'true' : 'false', rot: open[i] ? '90deg' : '0deg', bg: open[i] ? '#2C2126' : 'transparent',
+      toggleLabel: (open[i] ? 'Hide' : 'Show') + ' the changes: ' + what,
+      toggle: () => this.setState({ open: { ...open, [i]: !open[i] } })
+    }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Back-office top bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header dir="{{ dir }}" style="box-sizing: border-box; min-height: 72px; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-bottom: 1px solid {{ c.border }}; font-family: {{ font }}; font-size: 14px; line-height: 20px; color: {{ c.text }}">
+  <sc-if value="{{ isSuper }}" hint-placeholder-val="{{ true }}">
+    <label style="display: flex; align-items: center; gap: 10px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ c.muted }}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"></path></svg>
+      <span style="color: {{ c.muted }}">{{ t.cinema }}</span>
+      <select style="min-height: 44px; min-width: 200px; padding: 0 12px; border-radius: 8px; border: 1px solid {{ c.borderStrong }}; background: {{ c.field }}; color: {{ c.text }}; font: inherit; font-weight: 500">
+        <option>{{ t.all }}</option>
+        <option>Pathé Azur City</option>
+        <option>Pathé Tunis City</option>
+        <option>Pathé Sousse</option>
+        <option>Le Colisée</option>
+        <option>Ciné Jamil</option>
+        <option>Ciné Madart</option>
+      </select>
+    </label>
+  </sc-if>
+  <sc-if value="{{ isManager }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ c.muted }}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"></path></svg>
+      <span style="display: flex; flex-direction: column">
+        <span style="font-size: 12px; line-height: 16px; color: {{ c.muted }}">{{ t.yours }}</span>
+        <span style="font-weight: 600">{{ cinema }}</span>
+      </span>
+    </div>
+  </sc-if>
+  <div style="flex: 1 1 0; min-width: 0"></div>
+  <label style="display: flex; align-items: center; gap: 8px">
+    <span style="color: {{ c.muted }}">{{ t.lang }}</span>
+    <select defaultValue="{{ lang }}" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{ c.borderStrong }}; background: {{ c.field }}; color: {{ c.text }}; font: inherit">
+      <option value="fr">Français</option>
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </label>
+  <button type="button" aria-label="{{ themeLabel }}" title="{{ themeLabel }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid {{ c.borderStrong }}; background: transparent; color: {{ c.text }}; cursor: pointer">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ themeIcon }}"></path></svg>
+  </button>
+  <button type="button" aria-label="{{ accountLabel }}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding-block: 0; padding-inline: 4px 12px; border-radius: 999px; border: 1px solid {{ c.border }}; background: transparent; color: {{ c.text }}; font: inherit; cursor: pointer">
+    <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{ c.avatar }}; color: #fff; font-size: 13px; font-weight: 600" dir="ltr">{{ initials }}</span>
+    <span style="display: flex; flex-direction: column; text-align: start">
+      <span style="font-weight: 600">{{ user }}</span>
+      <span style="font-size: 12px; line-height: 16px; color: {{ c.muted }}">{{ roleLabel }}</span>
+    </span>
+  </button>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["super_admin","cinema_manager"],"default":"super_admin"},"cinema":{"editor":"text","default":"Pathé Azur City"},"user":{"editor":"text","default":"Sami Haddad"},"lang":{"editor":"enum","options":["en","fr","ar","de"],"default":"en"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1192,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const role = this.props.role ?? 'super_admin';
+    const lang = this.props.lang ?? 'en';
+    const theme = this.props.theme ?? 'dark';
+    const user = this.props.user ?? (role === 'cinema_manager' ? 'Ines Gharbi' : 'Sami Haddad');
+    const T = {
+      en: { cinema: 'Cinema', all: 'All cinemas', yours: 'Your cinema', lang: 'Language', toLight: 'Switch to the light theme', toDark: 'Switch to the dark theme', super: 'Super admin', manager: 'Cinema manager', account: 'Account menu' },
+      fr: { cinema: 'Cinéma', all: 'Tous les cinémas', yours: 'Votre cinéma', lang: 'Langue', toLight: 'Passer au thème clair', toDark: 'Passer au thème sombre', super: 'Super administrateur', manager: 'Gérant de cinéma', account: 'Menu du compte' },
+      ar: { cinema: 'السينما', all: 'كل دور السينما', yours: 'سينماك', lang: 'اللغة', toLight: 'التبديل إلى المظهر الفاتح', toDark: 'التبديل إلى المظهر الداكن', super: 'مشرف عام', manager: 'مدير السينما', account: 'قائمة الحساب' },
+      de: { cinema: 'Kino', all: 'Alle Kinos', yours: 'Ihr Kino', lang: 'Sprache', toLight: 'Zum hellen Design wechseln', toDark: 'Zum dunklen Design wechseln', super: 'Super-Admin', manager: 'Kinoleitung', account: 'Kontomenü' }
+    };
+    const t = T[lang] ?? T.en;
+    const C = {
+      dark: { text: '#F7F2F3', muted: '#AC9DA3', border: '#3A2B31', borderStrong: '#7A6670', field: '#22191D', avatar: '#C8202E' },
+      light: { text: '#1C1417', muted: '#6E5F64', border: '#EADFE1', borderStrong: '#9C8A90', field: '#FFFFFF', avatar: '#C8202E' }
+    };
+    const c = C[theme] ?? C.dark;
+    const sun = 'M12 3v2M12 19v2M5 5l1.5 1.5M17.5 17.5L19 19M3 12h2M19 12h2M5 19l1.5-1.5M17.5 6.5L19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z';
+    const moon = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
+    const initials = user.split(' ').map((p) => p[0]).join('').slice(0, 2);
+    const roleLabel = role === 'cinema_manager' ? t.manager : t.super;
+    return {
+      t, c, user, initials, roleLabel,
+      cinema: this.props.cinema ?? 'Pathé Azur City',
+      isSuper: role !== 'cinema_manager',
+      isManager: role === 'cinema_manager',
+      lang,
+      themeLabel: theme === 'dark' ? t.toLight : t.toDark,
+      themeIcon: theme === 'dark' ? sun : moon,
+      accountLabel: t.account + ', ' + user + ', ' + roleLabel,
+      dir: lang === 'ar' ? 'rtl' : 'ltr',
+      font: lang === 'ar' ? "'IBM Plex Sans Arabic', sans-serif" : "'IBM Plex Sans', sans-serif"
+    };
+  }
+}
+</script>
+</body>
+</html>

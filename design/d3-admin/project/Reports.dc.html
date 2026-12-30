@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reports · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:20px}
+.t th,.t td{padding:12px 16px;border-bottom:1px solid #3A2B31;text-align:start;vertical-align:middle}
+.t thead th{font-size:12px;line-height:16px;font-weight:500;color:#AC9DA3}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tfoot td,.t tfoot th{border-top:1px solid #7A6670;border-bottom:0;font-weight:600}
+input,select{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #7A6670;background:#140F12;color:#F7F2F3;font:inherit;color-scheme:dark}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="super_admin" active="reports" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="super_admin" user="Sami Haddad" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Reports</h1>
+          <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">Revenue counts confirmed bookings only. Refunded bookings are left out.</p>
+        </div>
+        <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #C8202E; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"></path></svg>Export CSV
+        </button>
+      </div>
+
+      <form aria-label="Report filters" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; font-size: 14px; line-height: 20px">
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="color: #AC9DA3">From</span><input type="date" value="2026-12-01"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="color: #AC9DA3">To</span><input type="date" value="2026-12-30"></label>
+        <div role="group" aria-label="Quick ranges" style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; cursor: pointer">Last 7 days</button>
+          <button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #F7F2F3; background: #F7F2F3; color: #140F12; font: inherit; font-weight: 600; cursor: pointer">This month</button>
+          <button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; cursor: pointer">Last month</button>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 180px"><span style="color: #AC9DA3">Cinema</span><select><option>All cinemas</option><option>Pathé Azur City</option><option>Pathé Tunis City</option><option>Pathé Sousse</option><option>Le Colisée</option><option>Ciné Jamil</option><option>Ciné Madart</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 180px"><span style="color: #AC9DA3">Film</span><select><option>All films</option><option>Dune: Part Two</option><option>Inside Out 2</option><option>Oppenheimer</option></select></label>
+      </form>
+
+      <section aria-label="Totals for the period" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div style="flex: 1 1 200px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31"><div style="font-size: 14px; color: #AC9DA3">Revenue</div><div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">1,284,150 <span style="font-size: 16px; color: #AC9DA3">TND</span></div></div>
+        <div style="flex: 1 1 200px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31"><div style="font-size: 14px; color: #AC9DA3">Tickets sold</div><div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">84,810</div></div>
+        <div style="flex: 1 1 200px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31"><div style="font-size: 14px; color: #AC9DA3">Average occupancy</div><div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">37 <span style="font-size: 16px; color: #AC9DA3">%</span></div></div>
+        <div style="flex: 1 1 200px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31"><div style="font-size: 14px; color: #AC9DA3">Refunded, not counted</div><div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">412 <span style="font-size: 16px; color: #AC9DA3">bookings · 6,874 TND</span></div></div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section style="flex: 1 1 460px; min-width: 0; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+          <h2 style="margin: 0; padding: 20px 16px 8px; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Revenue per cinema</h2>
+          <table class="t">
+            <thead><tr><th scope="col" style="width: 40%">Cinema</th><th scope="col" style="width: 18%; text-align: end">Tickets</th><th scope="col" style="width: 24%; text-align: end">Revenue (TND)</th><th scope="col" style="width: 18%; text-align: end">Share</th></tr></thead>
+            <tbody style="font-variant-numeric: tabular-nums">
+              <tr><th scope="row" style="font-weight: 500">Pathé Azur City</th><td style="text-align: end">30,420</td><td style="text-align: end">486,850</td><td style="text-align: end">37.9%</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Pathé Tunis City</th><td style="text-align: end">24,680</td><td style="text-align: end">394,800</td><td style="text-align: end">30.7%</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Pathé Sousse</th><td style="text-align: end">18,300</td><td style="text-align: end">292,880</td><td style="text-align: end">22.8%</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Ciné Jamil</th><td style="text-align: end">5,580</td><td style="text-align: end">61,390</td><td style="text-align: end">4.8%</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Le Colisée</th><td style="text-align: end">3,190</td><td style="text-align: end">26,355</td><td style="text-align: end">2.1%</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Ciné Madart</th><td style="text-align: end">2,640</td><td style="text-align: end">21,875</td><td style="text-align: end">1.7%</td></tr>
+            </tbody>
+            <tfoot style="font-variant-numeric: tabular-nums"><tr><th scope="row">All cinemas</th><td style="text-align: end">84,810</td><td style="text-align: end">1,284,150</td><td style="text-align: end">100%</td></tr></tfoot>
+          </table>
+        </section>
+        <section style="flex: 1 1 460px; min-width: 0; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+          <h2 style="margin: 0; padding: 20px 16px 8px; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Revenue per film</h2>
+          <table class="t">
+            <thead><tr><th scope="col" style="width: 52%">Film</th><th scope="col" style="width: 22%; text-align: end">Tickets</th><th scope="col" style="width: 26%; text-align: end">Revenue (TND)</th></tr></thead>
+            <tbody style="font-variant-numeric: tabular-nums">
+              <tr><th scope="row" style="font-weight: 500">Dune: Part Two</th><td style="text-align: end">18,240</td><td style="text-align: end">301,460</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Inside Out 2</th><td style="text-align: end">15,110</td><td style="text-align: end">211,540</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Spider-Man: Across the Spider-Verse</th><td style="text-align: end">9,120</td><td style="text-align: end">162,030</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Oppenheimer</th><td style="text-align: end">10,380</td><td style="text-align: end">158,710</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Barbie</th><td style="text-align: end">7,460</td><td style="text-align: end">108,170</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Top Gun: Maverick</th><td style="text-align: end">5,890</td><td style="text-align: end">88,350</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Interstellar</th><td style="text-align: end">4,120</td><td style="text-align: end">67,980</td></tr>
+              <tr><th scope="row" style="font-weight: 500">Coco</th><td style="text-align: end">3,550</td><td style="text-align: end">46,150</td></tr>
+              <tr><th scope="row" style="font-weight: 500; color: #AC9DA3">9 other films</th><td style="text-align: end">10,940</td><td style="text-align: end">139,760</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <section style="border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+        <div style="padding: 20px 16px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+          <div>
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Occupancy</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">People booked ÷ seats, averaged over the period's showtimes</p>
+          </div>
+          <div role="tablist" aria-label="Group occupancy by" style="display: flex; padding: 4px; gap: 4px; border-radius: 10px; background: #140F12; border: 1px solid #3A2B31">
+            <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
+              <button type="button" role="tab" aria-selected="{{ tab.selected }}" onClick="{{ tab.pick }}" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: {{ tab.bg }}; color: {{ tab.fg }}; font: inherit; font-size: 14px; font-weight: {{ tab.weight }}; cursor: pointer">{{ tab.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <table class="t" style="min-width: 640px">
+          <thead><tr><th scope="col" style="width: 38%">{{ occ.head }}</th><th scope="col" style="width: 14%; text-align: end">Showtimes</th><th scope="col" style="width: 22%">Average occupancy</th><th scope="col" style="width: 26%">Fullest showtime</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ occ.rows }}" as="r" hint-placeholder-count="6">
+              <tr><th scope="row" style="font-weight: 500">{{ r.name }}</th><td style="text-align: end; font-variant-numeric: tabular-nums">{{ r.shows }}</td><td><div style="display: flex; align-items: center; gap: 10px"><span style="flex: 0 0 96px; height: 8px; border-radius: 4px; background: #2C2126"><span style="display: block; height: 8px; width: {{ r.pct }}; border-radius: 4px; background: #E23A46"></span></span><span style="font-variant-numeric: tabular-nums">{{ r.pct }}</span></div></td><td style="color: #AC9DA3">{{ r.best }}</td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </section>
+
+      <section style="border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+        <div style="padding: 20px 16px 12px">
+          <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Screening feedback by screen</h2>
+          <p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">Average score and complaints by reason. Counts of 8 or more are highlighted.</p>
+        </div>
+        <table class="t" style="min-width: 980px; font-variant-numeric: tabular-nums">
+          <thead><tr><th scope="col" style="width: 22%">Screen</th><th scope="col" style="width: 8%; text-align: end">Reviews</th><th scope="col" style="width: 8%; text-align: end">Average</th><th scope="col" style="width: 7%; text-align: end">Sound</th><th scope="col" style="width: 7%; text-align: end">Picture</th><th scope="col" style="width: 7%; text-align: end">Noise</th><th scope="col" style="width: 9%; text-align: end">Cleanliness</th><th scope="col" style="width: 7%; text-align: end">Seats</th><th scope="col" style="width: 10%; text-align: end">Temperature</th><th scope="col" style="width: 7%; text-align: end">Staff</th><th scope="col" style="width: 8%; text-align: end">Other</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" style="font-weight: 500">Pathé Sousse · Salle 4</th><td style="text-align: end">64</td><td style="text-align: end">3.4</td><td style="text-align: end; font-weight: 600; background: rgba(226,58,70,0.28)">14</td><td style="text-align: end">2</td><td style="text-align: end">3</td><td style="text-align: end">1</td><td style="text-align: end">2</td><td style="text-align: end">1</td><td style="text-align: end">0</td><td style="text-align: end">1</td></tr>
+            <tr><th scope="row" style="font-weight: 500">Pathé Azur City · Salle 2</th><td style="text-align: end">88</td><td style="text-align: end">3.9</td><td style="text-align: end">2</td><td style="text-align: end">1</td><td style="text-align: end">4</td><td style="text-align: end">2</td><td style="text-align: end">1</td><td style="text-align: end; font-weight: 600; background: rgba(226,58,70,0.28)">9</td><td style="text-align: end">0</td><td style="text-align: end">1</td></tr>
+            <tr><th scope="row" style="font-weight: 500">Pathé Tunis City · Salle 5</th><td style="text-align: end">71</td><td style="text-align: end">4.0</td><td style="text-align: end">3</td><td style="text-align: end">4</td><td style="text-align: end">2</td><td style="text-align: end">3</td><td style="text-align: end">1</td><td style="text-align: end">1</td><td style="text-align: end">1</td><td style="text-align: end">2</td></tr>
+            <tr><th scope="row" style="font-weight: 500">Le Colisée · Salle 1</th><td style="text-align: end">45</td><td style="text-align: end">3.8</td><td style="text-align: end">1</td><td style="text-align: end">1</td><td style="text-align: end">2</td><td style="text-align: end">4</td><td style="text-align: end">5</td><td style="text-align: end">0</td><td style="text-align: end">0</td><td style="text-align: end">1</td></tr>
+            <tr><th scope="row" style="font-weight: 500">Pathé Azur City · Salle 1</th><td style="text-align: end">132</td><td style="text-align: end">4.5</td><td style="text-align: end">1</td><td style="text-align: end">0</td><td style="text-align: end">3</td><td style="text-align: end">1</td><td style="text-align: end">2</td><td style="text-align: end">0</td><td style="text-align: end">1</td><td style="text-align: end">0</td></tr>
+            <tr><th scope="row" style="font-weight: 500">Ciné Jamil · Salle 2</th><td style="text-align: end">39</td><td style="text-align: end">4.6</td><td style="text-align: end">0</td><td style="text-align: end">0</td><td style="text-align: end">1</td><td style="text-align: end">0</td><td style="text-align: end">1</td><td style="text-align: end">0</td><td style="text-align: end">0</td><td style="text-align: end">0</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'cinema' }; }
+  renderVals() {
+    const tab = this.state.tab;
+    const data = {
+      cinema: { head: 'Cinema', rows: [
+        ['Pathé Azur City', '1,072', '41%', 'Dune: Part Two · 26 Dec 20:30 · 100%'],
+        ['Pathé Tunis City', '938', '38%', 'Inside Out 2 · 27 Dec 15:00 · 97%'],
+        ['Pathé Sousse', '806', '35%', 'Dune: Part Two · 26 Dec 21:00 · 94%'],
+        ['Le Colisée', '132', '34%', 'Top Gun: Maverick · 25 Dec 21:00 · 88%'],
+        ['Ciné Jamil', '268', '29%', 'Coco · 27 Dec 14:30 · 91%'],
+        ['Ciné Madart', '128', '27%', 'La La Land · 24 Dec 20:30 · 83%']] },
+      film: { head: 'Film', rows: [
+        ['Dune: Part Two', '642', '46%', 'Pathé Azur City · 26 Dec 20:30 · 100%'],
+        ['Inside Out 2', '588', '43%', 'Pathé Tunis City · 27 Dec 15:00 · 97%'],
+        ['Spider-Man: Across the Spider-Verse', '410', '39%', 'Pathé Azur City · 26 Dec 18:00 · 96%'],
+        ['Oppenheimer', '496', '33%', 'Pathé Sousse · 25 Dec 20:00 · 81%'],
+        ['Top Gun: Maverick', '322', '31%', 'Le Colisée · 25 Dec 21:00 · 88%'],
+        ['Barbie', '390', '28%', 'Pathé Tunis City · 26 Dec 17:30 · 79%']] },
+      screen: { head: 'Screen', rows: [
+        ['Pathé Azur City · Salle 1 (IMAX)', '134', '58%', 'Dune: Part Two · 26 Dec 20:30 · 100%'],
+        ['Pathé Tunis City · Salle 1 (IMAX)', '132', '52%', 'Dune: Part Two · 27 Dec 20:00 · 99%'],
+        ['Pathé Azur City · Salle 6 (4DX)', '138', '49%', 'Spider-Man · 26 Dec 18:00 · 96%'],
+        ['Pathé Sousse · Salle 1 (4DX)', '130', '44%', 'Dune: Part Two · 26 Dec 21:00 · 94%'],
+        ['Pathé Azur City · Salle 2', '136', '37%', 'Inside Out 2 · 27 Dec 14:00 · 90%'],
+        ['Pathé Sousse · Salle 4', '128', '31%', 'Oppenheimer · 25 Dec 20:00 · 81%']] },
+      showtime: { head: 'Showtime', rows: [
+        ['Dune: Part Two · Pathé Azur City · Salle 1 · 26 Dec 20:30', '1', '100%', '312 of 312 seats'],
+        ['Dune: Part Two · Pathé Tunis City · Salle 1 · 27 Dec 20:00', '1', '99%', '277 of 280 seats'],
+        ['Inside Out 2 · Pathé Tunis City · Salle 3 · 27 Dec 15:00', '1', '97%', '175 of 180 seats'],
+        ['Spider-Man · Pathé Azur City · Salle 6 · 26 Dec 18:00', '1', '96%', '92 of 96 seats'],
+        ['Dune: Part Two · Pathé Sousse · Salle 1 · 26 Dec 21:00', '1', '94%', '113 of 120 seats'],
+        ['Coco · Ciné Jamil · Salle 1 · 27 Dec 14:30', '1', '91%', '127 of 140 seats']] }
+    };
+    const labels = [['cinema', 'By cinema'], ['film', 'By film'], ['screen', 'By screen'], ['showtime', 'By showtime']];
+    const tabs = labels.map(([key, label]) => ({
+      label, selected: key === tab ? 'true' : 'false',
+      bg: key === tab ? '#2C2126' : 'transparent', fg: key === tab ? '#F7F2F3' : '#AC9DA3', weight: key === tab ? 600 : 500,
+      pick: () => this.setState({ tab: key })
+    }));
+    const d = data[tab];
+    const occ = { head: d.head, rows: d.rows.map(([name, shows, pct, best]) => ({ name, shows, pct, best })) };
+    return { tabs, occ };
+  }
+}
+</script>
+</body>
+</html>

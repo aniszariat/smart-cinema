@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showtime planner · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px}
+.f>span{color:#AC9DA3}
+input,select{box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #7A6670;background:#140F12;color:#F7F2F3;font:inherit;width:100%;color-scheme:dark}
+.blk:hover{filter:brightness(1.15)}
+.blk:focus-visible{outline:2px solid #F26B74;outline-offset:1px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="cinema_manager" active="showtimes" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="cinema_manager" cinema="Pathé Azur City" user="Ines Gharbi" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Showtimes</h1>
+          <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">Each show ends after the film plus 15 minutes of pre-show. The next show on a screen starts after 15 minutes of cleaning.</p>
+        </div>
+        <button type="button" onClick="{{ openPanel }}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #C8202E; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New showtime</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px">
+        <button type="button" aria-label="Previous day" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        <label style="display: flex; align-items: center; gap: 8px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Day</span><input type="date" value="2026-12-30" style="width: 180px"></label>
+        <button type="button" aria-label="Next day" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+        <span style="margin-inline-start: 8px; font-weight: 600">Wednesday 30 December · today</span>
+        <span style="color: #AC9DA3">· 32 showtimes on 8 screens, 1 cancelled</span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section aria-label="Day timeline" style="flex: 1 1 560px; min-width: 0; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; padding: 12px 0 16px">
+          <div dir="ltr" style="overflow-x: auto; padding: 0 16px">
+            <div style="position: relative; width: 936px">
+              <div aria-hidden="true" style="display: flex; height: 28px; margin-inline-start: 96px; font-size: 12px; line-height: 16px; color: #AC9DA3; font-variant-numeric: tabular-nums">
+                <sc-for list="{{ hours }}" as="h" hint-placeholder-count="15"><span style="flex: 0 0 56px; border-inline-start: 1px solid #3A2B31; padding-inline-start: 4px">{{ h }}</span></sc-for>
+              </div>
+              <sc-for list="{{ screens }}" as="s" hint-placeholder-count="8">
+                <div style="display: flex; height: 64px; border-top: 1px solid #3A2B31">
+                  <div style="flex: 0 0 96px; display: flex; flex-direction: column; justify-content: center; font-size: 14px; line-height: 18px">
+                    <span style="font-weight: 600">{{ s.name }}</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">{{ s.formats }}</span>
+                  </div>
+                  <div style="position: relative; flex: 0 0 840px; background-image: linear-gradient(90deg, #3A2B31 1px, transparent 1px); background-size: 56px 100%">
+                    <sc-for list="{{ s.shows }}" as="b" hint-placeholder-count="4">
+                      <a href="Showtime.dc.html" class="blk" title="{{ b.tip }}" aria-label="{{ b.tip }}" style="position: absolute; top: 8px; bottom: 8px; left: {{ b.left }}; width: {{ b.width }}; box-sizing: border-box; padding: 4px 8px; border-radius: 6px; border: 1px solid {{ b.border }}; background: {{ b.bg }}; color: #F7F2F3; text-decoration: {{ b.strike }}; overflow: hidden; display: flex; flex-direction: column; justify-content: center">
+                        <span style="font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ b.title }}</span>
+                        <span style="font-size: 11px; line-height: 14px; color: #D9CDD1; white-space: nowrap; font-variant-numeric: tabular-nums">{{ b.range }}</span>
+                      </a>
+                      <span aria-hidden="true" style="position: absolute; top: 8px; bottom: 8px; left: {{ b.cleanLeft }}; width: {{ b.cleanWidth }}; border-radius: 3px; background: repeating-linear-gradient(45deg, #7A6670 0 2px, transparent 2px 6px); opacity: {{ b.cleanOpacity }}"></span>
+                    </sc-for>
+                    <sc-if value="{{ s.ghost }}" hint-placeholder-val="{{ false }}">
+                      <span role="img" aria-label="{{ ghost.tip }}" title="{{ ghost.tip }}" style="position: absolute; top: 4px; bottom: 4px; left: {{ ghost.left }}; width: {{ ghost.width }}; box-sizing: border-box; border-radius: 6px; border: 2px dashed {{ ghost.color }}; background: {{ ghost.fill }}; display: flex; align-items: flex-start; padding: 2px 6px; font-size: 11px; line-height: 14px; font-weight: 600; color: {{ ghost.color }}">{{ ghost.label }}</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
+              <div aria-hidden="true" style="position: absolute; top: 24px; bottom: 0; left: {{ nowLeft }}; width: 2px; background: #E23A46"><span style="position: absolute; top: -2px; left: -18px; padding: 0 4px; border-radius: 4px; background: #E23A46; color: #fff; font-size: 10px; line-height: 14px; font-weight: 600">16:20</span></div>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 20px; padding: 16px 16px 0; font-size: 12px; line-height: 16px; color: #AC9DA3">
+            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 24px; height: 14px; border-radius: 3px; background: #4A2129; border: 1px solid #8C3440"></span>Showtime · click to open</span>
+            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 24px; height: 14px; border-radius: 3px; background: repeating-linear-gradient(45deg, #7A6670 0 2px, transparent 2px 6px)"></span>Cleaning</span>
+            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 24px; height: 14px; border-radius: 3px; border: 1px dashed #7A6670"></span>Cancelled</span>
+            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 2px; height: 14px; background: #E23A46"></span>Now</span>
+          </div>
+        </section>
+
+        <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ true }}">
+          <aside aria-labelledby="new-title" style="flex: 0 1 380px; min-width: 300px; box-sizing: border-box; padding: 20px 24px 24px; border-radius: 16px; background: #2C2126; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <h2 id="new-title" style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 24px; line-height: 32px; font-weight: 500">New showtime</h2>
+              <button type="button" onClick="{{ closePanel }}" aria-label="Close" title="Close" style="width: 40px; height: 40px; border-radius: 8px; border: 0; background: transparent; color: #F7F2F3; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+            <label class="f"><span>Film</span><select><option>Oppenheimer · 180 min</option><option>Dune: Part Two · 166 min</option><option>Inside Out 2 · 96 min</option></select></label>
+            <div style="display: flex; gap: 12px">
+              <label class="f" style="flex: 1 1 0"><span>Screen</span><select><option>Salle 3</option><option>Salle 4</option><option>Salle 8</option></select></label>
+              <label class="f" style="flex: 1 1 0"><span>Format</span><select><option>2D</option><option>3D</option></select></label>
+            </div>
+            <label class="f"><span>Language version</span><select><option>VOSTFR · original, French subtitles</option><option>VF · French dubbed</option></select></label>
+            <div style="display: flex; gap: 12px">
+              <label class="f" style="flex: 1 1 0"><span>Date</span><input type="date" value="2026-12-30"></label>
+              <label class="f" style="flex: 1 1 0"><span>Start</span><input type="time" value="{{ start }}" onChange="{{ setStart }}" aria-invalid="{{ invalid }}" aria-describedby="clash" style="border-color: {{ timeBorder }}"></label>
+            </div>
+            <p style="margin: -6px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3; font-variant-numeric: tabular-nums">Ends {{ end }} · film 180 min + pre-show 15 min</p>
+            <sc-if value="{{ hasClash }}" hint-placeholder-val="{{ true }}">
+              <div id="clash" role="alert" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 8px; border: 1px solid #FF7A7A; background: rgba(255,122,122,0.08); font-size: 14px; line-height: 20px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF7A7A" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 18px; margin-top: 1px"><path d="M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path></svg>
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <strong style="font-weight: 600">Salle 3 isn’t free from {{ start }} to {{ end }}.</strong>
+                  <sc-for list="{{ clashes }}" as="c" hint-placeholder-count="2"><span>Clashes with {{ c.text }}</span></sc-for>
+                  <span style="color: #AC9DA3">Pick another start time or screen.</span>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}">
+              <p id="clash" role="status" style="margin: 0; display: flex; gap: 8px; align-items: center; font-size: 14px; color: #4CC38A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Salle 3 is free, cleaning included.</p>
+            </sc-if>
+            <fieldset style="margin: 0; padding: 14px; border-radius: 8px; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 12px">
+              <legend style="padding: 0 6px; font-size: 14px; font-weight: 600">Repeat</legend>
+              <div role="group" aria-label="Days" style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><button type="button" aria-pressed="{{ d.pressed }}" onClick="{{ d.toggle }}" style="min-width: 44px; min-height: 36px; border-radius: 999px; border: 1px solid {{ d.border }}; background: {{ d.bg }}; color: {{ d.fg }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ d.label }}</button></sc-for>
+              </div>
+              <label class="f"><span>Until</span><input type="date" value="2027-01-05"></label>
+              <p style="margin: 0; font-size: 12px; line-height: 16px; color: #AC9DA3">{{ repeatText }}</p>
+            </fieldset>
+            <div style="display: flex; gap: 8px; justify-content: flex-end">
+              <button type="button" onClick="{{ closePanel }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: transparent; color: #F7F2F3; font: inherit; font-weight: 500; cursor: pointer">Cancel</button>
+              <button type="button" disabled="{{ createDisabled }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: {{ createBg }}; color: {{ createFg }}; font: inherit; font-weight: 600; cursor: {{ createCursor }}">{{ createLabel }}</button>
+            </div>
+          </aside>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { panelOpen: true, start: '21:00', days: [true, true, true, true, true, true, true] }; }
+  renderVals() {
+    const PX = 56, FROM = 10 * 60, CLEAN = 15, PRE = 15;
+    const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m + (h < 6 ? 1440 : 0); };
+    const fmt = (m) => { const x = ((m % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+    const pos = (m) => ((m - FROM) / 60 * PX).toFixed(1) + 'px';
+    const RT = { 'Dune: Part Two': 166, 'Interstellar': 169, 'Inside Out 2': 96, 'Barbie': 114, 'Oppenheimer': 180, 'Spider-Man: Across the Spider-Verse': 140, 'Coco': 105, 'Top Gun: Maverick': 131, 'La La Land': 128, 'Whiplash': 106, 'The Social Network': 120 };
+    const plan = [
+      ['Salle 1', 'IMAX', [['Dune: Part Two', '11:00'], ['Dune: Part Two', '14:30'], ['Dune: Part Two', '18:30'], ['Interstellar', '21:50']]],
+      ['Salle 2', '2D · 3D', [['Inside Out 2', '11:00'], ['Inside Out 2', '13:30'], ['Barbie', '16:00'], ['Oppenheimer', '18:45']]],
+      ['Salle 3', '2D · 3D', [['Spider-Man: Across the Spider-Verse', '12:00'], ['Coco', '15:00'], ['Top Gun: Maverick', '17:30'], ['La La Land', '20:30']]],
+      ['Salle 4', '2D', [['Oppenheimer', '11:30'], ['Barbie', '15:15'], ['Inside Out 2', '17:45'], ['Dune: Part Two', '20:00']]],
+      ['Salle 5', '2D', [['Coco', '10:30'], ['Barbie', '13:00'], ['Interstellar', '15:30'], ['Top Gun: Maverick', '19:00'], ['Barbie', '21:45']]],
+      ['Salle 6', '4DX', [['Spider-Man: Across the Spider-Verse', '11:00'], ['Top Gun: Maverick', '14:00'], ['Spider-Man: Across the Spider-Verse', '17:00'], ['Spider-Man: Across the Spider-Verse', '20:00']]],
+      ['Salle 7', '2D · 3D', [['Dune: Part Two', '13:45'], ['Inside Out 2', '17:15'], ['Oppenheimer', '19:30']]],
+      ['Salle 8', '2D', [['La La Land', '12:30'], ['Whiplash', '15:15'], ['The Social Network', '17:45'], ['Barbie', '20:30', true]]]
+    ];
+    const start = this.state.start || '21:00';
+    const s0 = toMin(start), e0 = s0 + 180 + PRE;
+    const clashes = [];
+    const screens = plan.map(([name, formats, shows]) => ({
+      name, formats, ghost: name === 'Salle 3' && this.state.panelOpen,
+      shows: shows.map(([title, t, cancelled]) => {
+        const s = toMin(t), e = s + RT[title] + PRE;
+        if (name === 'Salle 3' && !cancelled && s0 < e + CLEAN && s < e0 + CLEAN) clashes.push({ text: title + ', ' + t + '–' + fmt(e) + (s0 < e + CLEAN && s0 >= e ? ' (cleaning until ' + fmt(e + CLEAN) + ')' : '') });
+        return {
+          title, range: t + '–' + fmt(e) + (cancelled ? ' · cancelled' : ''),
+          tip: title + ', ' + name + ', ' + t + ' to ' + fmt(e) + (cancelled ? ', cancelled' : ''),
+          left: pos(s), width: ((e - s) / 60 * PX).toFixed(1) + 'px',
+          cleanLeft: pos(e), cleanWidth: (CLEAN / 60 * PX).toFixed(1) + 'px', cleanOpacity: cancelled ? 0 : 1,
+          bg: cancelled ? 'transparent' : '#4A2129', border: cancelled ? '#7A6670' : '#8C3440', strike: cancelled ? 'line-through' : 'none'
+        };
+      })
+    }));
+    const hasClash = clashes.length > 0;
+    const hours = []; for (let h = 10; h < 25; h++) hours.push(String(h % 24).padStart(2, '0') + ':00');
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const days = names.map((label, i) => ({
+      label, pressed: this.state.days[i] ? 'true' : 'false',
+      bg: this.state.days[i] ? '#F7F2F3' : 'transparent', fg: this.state.days[i] ? '#140F12' : '#F7F2F3', border: this.state.days[i] ? '#F7F2F3' : '#7A6670',
+      toggle: () => { const d = this.state.days.slice(); d[i] = !d[i]; this.setState({ days: d }); }
+    }));
+    const n = [2, 3, 4, 5, 6, 0, 1].filter((i) => this.state.days[i]).length;
+    const count = n;
+    return {
+      hours, screens, start, end: fmt(e0), clashes, hasClash, isFree: !hasClash,
+      panelOpen: this.state.panelOpen,
+      ghost: {
+        left: pos(s0), width: ((e0 - s0) / 60 * PX).toFixed(1) + 'px',
+        color: hasClash ? '#FF7A7A' : '#4CC38A', fill: hasClash ? 'rgba(255,122,122,0.10)' : 'rgba(76,195,138,0.10)',
+        label: hasClash ? '✕ New · clash' : 'New',
+        tip: 'New showtime, Oppenheimer, ' + start + ' to ' + fmt(e0) + (hasClash ? ', clashes' : ', free')
+      },
+      nowLeft: (96 + (16 * 60 + 20 - FROM) / 60 * PX) + 'px',
+      invalid: hasClash ? 'true' : 'false', timeBorder: hasClash ? '#FF7A7A' : '#7A6670',
+      days, repeatText: n === 0 ? 'Pick at least one day.' : 'Creates ' + count + ' showtimes from 30 Dec to 5 Jan. Each day is checked for clashes; days that clash are listed before anything is saved.',
+      createDisabled: hasClash || n === 0 ? true : undefined,
+      createBg: hasClash || n === 0 ? '#3A2B31' : '#C8202E', createFg: hasClash || n === 0 ? '#AC9DA3' : '#fff', createCursor: hasClash || n === 0 ? 'not-allowed' : 'pointer',
+      createLabel: n > 1 ? 'Create ' + count + ' showtimes' : 'Create showtime',
+      openPanel: () => this.setState({ panelOpen: true }),
+      closePanel: () => this.setState({ panelOpen: false }),
+      setStart: (e) => this.setState({ start: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

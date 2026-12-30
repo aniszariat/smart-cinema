@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Look up a booking · Smart Cinema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #F26B74;outline-offset:2px}
+</style>
+</helmet>
+<main style="box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 12px 8px; border-bottom: 1px solid #3A2B31">
+    <a href="Scanner.dc.html" aria-label="Back to the camera" title="Back to the camera" style="width: 44px; height: 44px; border-radius: 8px; color: #F7F2F3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <div style="display: flex; flex-direction: column">
+      <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 24px; font-weight: 600">Type a booking reference</h1>
+      <span style="font-size: 12px; line-height: 16px; color: #AC9DA3">Pathé Azur City</span>
+    </div>
+  </header>
+  <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 20px; padding: 24px 16px">
+    <form onSubmit="{{ find }}" style="display: flex; flex-direction: column; gap: 12px">
+      <label for="ref" style="font-size: 14px; line-height: 20px; color: #AC9DA3">Booking reference, printed under the QR code</label>
+      <input id="ref" value="{{ ref }}" onChange="{{ setRef }}" autoComplete="off" autoCapitalize="characters" spellCheck="false" maxLength="9" dir="ltr" aria-invalid="{{ invalid }}" aria-describedby="ref-msg" style="box-sizing: border-box; width: 100%; min-height: 60px; padding: 0 16px; border-radius: 12px; border: 1px solid {{ border }}; background: #0B0809; color: #F7F2F3; font: inherit; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: 0.08em">
+      <sc-if value="{{ msg }}" hint-placeholder-val="{{ false }}">
+        <p id="ref-msg" role="alert" style="margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; color: #FF7A7A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 16px; margin-top: 2px"><path d="M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path></svg>{{ msg }}</p>
+      </sc-if>
+      <button type="submit" style="min-height: 52px; border-radius: 12px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Find booking</button>
+    </form>
+
+    <sc-if value="{{ found }}" hint-placeholder-val="{{ true }}">
+      <section aria-labelledby="bk-title" style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+          <h2 id="bk-title" style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">{{ b.film }}</h2>
+          <span style="font-size: 14px; color: #AC9DA3; white-space: nowrap" dir="ltr">{{ b.ref }}</span>
+        </div>
+        <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 16px; line-height: 24px">
+          <dt style="color: #AC9DA3">Screen</dt><dd style="margin: 0; font-weight: 600">{{ b.screen }}</dd>
+          <dt style="color: #AC9DA3">Time</dt><dd style="margin: 0; font-weight: 600; font-variant-numeric: tabular-nums">{{ b.time }}</dd>
+          <dt style="color: #AC9DA3">Seats</dt><dd style="margin: 0; font-weight: 600">{{ b.seats }}</dd>
+          <dt style="color: #AC9DA3">People</dt><dd style="margin: 0; font-weight: 600">{{ b.people }}</dd>
+          <dt style="color: #AC9DA3">Status</dt><dd style="margin: 0; display: flex; align-items: center; gap: 6px; color: {{ b.color }}; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg>{{ b.status }}</dd>
+        </dl>
+        <a href="{{ b.href }}" style="display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 12px; background: {{ b.btnBg }}; color: #fff; text-decoration: none; font-size: 17px; font-weight: 600">{{ b.action }}</a>
+      </section>
+    </sc-if>
+    <p style="margin: auto 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">Prototype: try SC-Q8LZ41 (valid), SC-4WQ7NB (already used) or SC-K0F2JS (cancelled).</p>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ref: 'SC-Q8LZ41', shown: 'SC-Q8LZ41', tried: false }; }
+  renderVals() {
+    const { ref, shown, tried } = this.state;
+    const B = {
+      'SC-Q8LZ41': { film: 'Oppenheimer', screen: 'Salle 7', time: 'Today 19:30', seats: 'H3 · couple seat', people: '2', status: 'Not checked in', color: '#4CC38A', icon: 'M5 12l5 5L20 7', action: 'Check in 2 people', href: 'Scan-valid.dc.html', btnBg: '#1E7F4F' },
+      'SC-4WQ7NB': { film: 'Oppenheimer', screen: 'Salle 7', time: 'Today 19:30', seats: 'E4, E5', people: '2', status: 'Checked in 19:04 by Salma Gharsallah', color: '#F5A524', icon: 'M12 8v5M12 16h.01', action: 'See why', href: 'Scan-used.dc.html', btnBg: '#9A5B00' },
+      'SC-K0F2JS': { film: 'Barbie', screen: 'Salle 8', time: 'Today 20:30', seats: 'E9, E10', people: '2', status: 'Cancelled and refunded', color: '#FF7A7A', icon: 'M6 6l12 12M18 6L6 18', action: 'See why', href: 'Scan-cancelled.dc.html', btnBg: '#B42318' }
+    };
+    const clean = (v) => v.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    const okFormat = /^SC-[A-Z0-9]{6}$/.test(ref);
+    const b = B[shown];
+    let msg = '';
+    if (tried && !okFormat) msg = 'A reference looks like SC-7K4Q2M: SC, a dash and 6 letters or numbers.';
+    else if (tried && !B[ref]) msg = 'No booking ' + ref + ' at Pathé Azur City. Check the letters, or ask which cinema the ticket is for.';
+    return {
+      ref, msg, found: !!b && !msg, b: b ? { ...b, ref: shown } : {},
+      invalid: msg ? 'true' : 'false', border: msg ? '#FF7A7A' : '#7A6670',
+      setRef: (e) => this.setState({ ref: clean(e.target.value), tried: false }),
+      find: (e) => { e.preventDefault(); const r = ref; this.setState({ tried: true, shown: B[r] ? r : '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

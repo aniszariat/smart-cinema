@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.7 (2026-12-30: time axes stay left to right in every language, proposed in D3, waiting for approval) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -112,6 +112,7 @@ All three are free, open-licence fonts. They're **self-hosted** through `@fontso
 - **Logical CSS only:** `margin-inline-start` rather than `margin-left`; Tailwind's `ms-*`, `pe-*`, `start-*`, `end-*` utilities.
 - **Icons:** arrows and chevrons are mirrored in Arabic. The play icon, logos, QR codes and media controls are never mirrored.
 - **The seat map always stays left-to-right** (`dir="ltr"` on the map), because it shows the real room as seen from the screen. Row labels and legends around it follow the language.
+- **Time axes stay left-to-right too:** the showtime planner's day timeline and the revenue-per-day chart run from left to right in every language; their labels follow the language (proposed in D3, waiting for approval).
 - **Dates and times:** `Intl.DateTimeFormat` in the Africa/Tunis time zone, 24-hour clock, Latin digits in every language (`numberingSystem: 'latn'` for Arabic).
 - **Prices:** one helper, `formatPrice`, used everywhere (TND, no decimals, Latin digits).
 - **Long words:** German text runs about 30% longer, so buttons and chips size to their content and wrap cleanly.

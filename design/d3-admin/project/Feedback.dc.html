@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screening feedback · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;flex:1 1 150px}
+.f>span{color:#AC9DA3}
+select,input,textarea{box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #7A6670;background:#140F12;color:#F7F2F3;font:inherit;width:100%;color-scheme:dark}
+textarea{padding:10px 12px;min-height:88px;resize:vertical;line-height:20px}
+.it{display:flex;flex-direction:column;gap:6px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid #3A2B31;background:transparent;color:#F7F2F3;font:inherit;text-align:start;cursor:pointer}
+.it:hover{background:#2C2126}
+.it:focus-visible{outline:2px solid #F26B74;outline-offset:-2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="super_admin" active="feedback" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="super_admin" user="Sami Haddad" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+      <div>
+        <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Screening feedback</h1>
+        <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">What customers said about the screening itself: sound, picture, comfort. Film ratings are not here.</p>
+      </div>
+      <form style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+        <label class="f"><span>Cinema</span><select><option>All cinemas</option><option>Pathé Azur City</option><option>Pathé Tunis City</option><option>Pathé Sousse</option></select></label>
+        <label class="f"><span>Screen</span><select><option>All screens</option></select></label>
+        <label class="f"><span>Reason</span><select><option>All reasons</option><option>Sound</option><option>Picture</option><option>Background noise</option><option>Cleanliness</option><option>Seat comfort</option><option>Temperature</option><option>Staff</option><option>Other</option></select></label>
+        <label class="f"><span>From</span><input type="date" value="2026-12-23"></label>
+        <label class="f"><span>To</span><input type="date" value="2026-12-30"></label>
+      </form>
+      <div role="tablist" aria-label="Status" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #3A2B31">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid {{ t.line }}; margin-bottom: -1px; background: transparent; color: {{ t.fg }}; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">{{ t.label }} <span style="font-variant-numeric: tabular-nums; color: #AC9DA3">{{ t.count }}</span></button>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section aria-label="Feedback list" style="flex: 1 1 360px; min-width: 0; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow: hidden">
+          <sc-for list="{{ items }}" as="i" hint-placeholder-count="7">
+            <button type="button" class="it" onClick="{{ i.pick }}" aria-current="{{ i.current }}" style="background: {{ i.bg }}; box-shadow: inset 3px 0 0 {{ i.bar }}">
+              <span style="display: flex; justify-content: space-between; gap: 12px; width: 100%; font-size: 14px; line-height: 20px">
+                <span style="display: inline-flex; align-items: center; gap: 8px"><span role="img" aria-label="{{ i.scoreText }}" style="color: #F2B84B; letter-spacing: 1px">{{ i.stars }}</span><span style="font-weight: 600">{{ i.where }}</span></span>
+                <span style="color: #AC9DA3; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums">{{ i.when }}</span>
+              </span>
+              <span style="font-size: 14px; line-height: 20px; color: #D9CDD1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical">{{ i.comment }}</span>
+              <span style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+                <sc-for list="{{ i.reasons }}" as="r" hint-placeholder-count="2"><span style="padding: 0 8px; border-radius: 999px; background: #3A2D32; font-size: 12px; line-height: 20px">{{ r }}</span></sc-for>
+                <span style="margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: {{ i.statusColor }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ i.statusIcon }}"></path></svg>{{ i.status }}</span>
+              </span>
+            </button>
+          </sc-for>
+          <sc-if value="{{ more }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; font-size: 14px; color: #AC9DA3"><span>{{ moreText }}</span><button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; cursor: pointer">Load more</button></div>
+          </sc-if>
+          <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; padding: 40px 24px; text-align: center; font-size: 14px; line-height: 20px; color: #AC9DA3">Nothing here for these filters.</p>
+          </sc-if>
+        </section>
+
+        <article aria-labelledby="fb-title" style="flex: 1.3 1 420px; min-width: 0; box-sizing: border-box; padding: 24px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
+            <div>
+              <h2 id="fb-title" style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 24px; line-height: 32px; font-weight: 500">{{ sel.where }}</h2>
+              <p style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3; font-variant-numeric: tabular-nums">{{ sel.show }}</p>
+            </div>
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; border: 1px solid {{ sel.statusColor }}; color: {{ sel.statusColor }}; font-size: 12px; line-height: 18px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ sel.statusIcon }}"></path></svg>{{ sel.status }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span role="img" aria-label="{{ sel.scoreText }}" style="color: #F2B84B; font-size: 22px; letter-spacing: 2px">{{ sel.stars }}</span>
+            <span style="font-size: 14px; color: #AC9DA3">{{ sel.scoreText }}</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ sel.reasons }}" as="r" hint-placeholder-count="2"><span style="padding: 2px 10px; border-radius: 999px; border: 1px solid #7A6670; font-size: 13px; line-height: 18px">{{ r }}</span></sc-for>
+          </div>
+          <blockquote style="margin: 0; padding: 14px 16px; border-radius: 8px; background: #140F12; border-inline-start: 3px solid #7A6670; font-size: 16px; line-height: 24px">{{ sel.comment }}</blockquote>
+          <p style="margin: -6px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">{{ sel.who }} · booking <a href="Bookings.dc.html" dir="ltr">{{ sel.ref }}</a> · sent {{ sel.when }}</p>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; border-top: 1px solid #3A2B31">
+            <sc-if value="{{ canAck }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ ack }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Mark as acknowledged</button></sc-if>
+            <sc-if value="{{ canResolve }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ resolve }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #C8202E; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Mark as resolved</button></sc-if>
+            <sc-if value="{{ canReopen }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ reopen }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Reopen</button></sc-if>
+          </div>
+
+          <section aria-labelledby="notes-title" style="display: flex; flex-direction: column; gap: 10px">
+            <h3 id="notes-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600"><label for="note">Internal note</label> <span style="font-weight: 400; font-size: 12px; color: #AC9DA3">· staff only, never shown to the customer</span></h3>
+            <textarea id="note" value="{{ draft }}" onChange="{{ setDraft }}" placeholder="What was done, who was told" maxLength="1000"></textarea>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px">
+              <span style="font-size: 12px; line-height: 16px; color: #AC9DA3">{{ noteBy }}</span>
+              <button type="button" onClick="{{ saveNote }}" disabled="{{ saveDisabled }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: {{ saveFg }}; font: inherit; font-size: 14px; font-weight: 500; cursor: {{ saveCursor }}">Save note</button>
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'new', selected: 0, draft: null,
+      status: { 0: 'new', 1: 'new', 2: 'new', 3: 'new', 4: 'acknowledged', 5: 'new', 6: 'resolved' },
+      notes: { 4: { by: 'Ines Gharbi · 29 Dec 11:20', text: 'Technician booked for Salle 4 speakers on 31 Dec morning.' }, 6: { by: 'Mourad Ben Ali · 27 Dec 16:05', text: 'Heating fixed in Salle 2. Thanked the customer by phone.' } }
+    };
+  }
+  renderVals() {
+    const { tab, selected, status, notes, draft } = this.state;
+    const data = [
+      [2, 'Pathé Azur City · Salle 1', 'Dune: Part Two · 29 Dec 21:30 · IMAX', ['Sound', 'Background noise'], 'The sound cut out twice during the last half hour, and people near the exit kept talking.', 'Yasmine T.', 'SC-7K4Q2M', '30 Dec 00:41'],
+      [3, 'Pathé Tunis City · Salle 3', 'Inside Out 2 · 29 Dec 19:00 · 3D', ['Picture'], 'The 3D picture was dark and a bit blurry on the left side.', 'Karim M.', 'SC-M3D9XA', '29 Dec 22:10'],
+      [1, 'Pathé Sousse · Salle 2', 'Barbie · 29 Dec 16:00 · 2D', ['Cleanliness', 'Seat comfort'], 'Popcorn everywhere on the seats from the previous show and my seat was broken.', 'Sonia F.', 'SC-B6W0PE', '29 Dec 18:30'],
+      [3, 'Ciné Jamil · Salle 1', 'Top Gun: Maverick · 28 Dec 21:00 · 2D', ['Temperature'], 'Far too cold, we kept our coats on.', 'Omar B.', 'SC-T1Y5GK', '29 Dec 09:02'],
+      [2, 'Pathé Azur City · Salle 4', 'Oppenheimer · 28 Dec 18:30 · 2D', ['Sound'], 'Crackling from the right speakers for the whole film.', 'Mehdi J.', 'SC-2RT7HN', '28 Dec 22:45'],
+      [5, 'Pathé Azur City · Salle 6', 'Spider-Man: Across the Spider-Verse · 28 Dec 20:00 · 4DX', [], 'Amazing 4DX session and very friendly staff at the door.', 'Nour H.', 'SC-9PVX3C', '28 Dec 22:31'],
+      [2, 'Pathé Tunis City · Salle 2', 'Coco · 26 Dec 15:00 · 2D', ['Temperature', 'Staff'], 'No heating, and nobody at the counter knew what to do about it.', 'Rania S.', 'SC-K0F2JS', '26 Dec 17:40']
+    ];
+    const ST = {
+      new: ['New', '#F5A524', 'M12 7v6M12 16h.01'],
+      acknowledged: ['Acknowledged', '#AC9DA3', 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+      resolved: ['Resolved', '#4CC38A', 'M5 12l5 5L20 7']
+    };
+    const all = data.map(([score, where, show, reasons, comment, who, ref, when], i) => {
+      const st = status[i];
+      return {
+        i, score, where, show, reasons, comment, who, ref, when, st,
+        stars: '★'.repeat(score) + '☆'.repeat(5 - score), scoreText: score + ' out of 5',
+        status: ST[st][0], statusColor: ST[st][1], statusIcon: ST[st][2],
+        current: i === selected ? 'true' : 'false', bg: i === selected ? '#2C2126' : 'transparent', bar: i === selected ? '#E23A46' : 'transparent',
+        pick: () => this.setState({ selected: i, draft: null })
+      };
+    });
+    // the seven items are the latest; older feedback adds to the totals
+    const older = { new: 7, acknowledged: 8, resolved: 147 };
+    const count = (s) => (s === 'all' ? 162 : older[s]) + all.filter((x) => s === 'all' || x.st === s).length;
+    const tabs = [['new', 'New'], ['acknowledged', 'Acknowledged'], ['resolved', 'Resolved'], ['all', 'All']].map(([k, label]) => ({
+      label, count: count(k), selected: tab === k ? 'true' : 'false', line: tab === k ? '#E23A46' : 'transparent', fg: tab === k ? '#F7F2F3' : '#AC9DA3',
+      pick: () => { const first = all.find((x) => k === 'all' || x.st === k); this.setState({ tab: k, selected: first ? first.i : selected, draft: null }); }
+    }));
+    const items = all.filter((x) => tab === 'all' || x.st === tab);
+    const sel = all[selected];
+    const setStatus = (s) => this.setState({ status: { ...status, [selected]: s } });
+    return {
+      tabs, items, empty: items.length === 0, sel,
+      draft: draft ?? (notes[selected] ? notes[selected].text : ''),
+      noteBy: notes[selected] ? 'Last saved by ' + notes[selected].by : 'No note yet',
+      saveDisabled: draft === null || draft.trim() === (notes[selected] ? notes[selected].text : '') ? true : undefined,
+      saveFg: draft === null || draft.trim() === (notes[selected] ? notes[selected].text : '') ? '#AC9DA3' : '#F7F2F3',
+      saveCursor: draft === null || draft.trim() === (notes[selected] ? notes[selected].text : '') ? 'not-allowed' : 'pointer',
+      more: items.length > 0, moreText: 'Showing the latest ' + items.length + ' of ' + count(tab).toLocaleString('en-US'),
+      canAck: sel.st === 'new', canResolve: sel.st !== 'resolved', canReopen: sel.st === 'resolved',
+      ack: () => setStatus('acknowledged'), resolve: () => setStatus('resolved'), reopen: () => setStatus('acknowledged'),
+      setDraft: (e) => this.setState({ draft: e.target.value }),
+      saveNote: () => { if (draft === null) return; this.setState({ draft: null, notes: { ...notes, [selected]: { by: 'Sami Haddad · just now', text: draft.trim() } } }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

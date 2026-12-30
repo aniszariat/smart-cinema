@@ -1,0 +1,452 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-30T09:00:00Z"
+  },
+  "title": "Smart Cinema D3 · Admin panel screens",
+  "launch": {
+    "view": "canvas",
+    "page": "backoffice"
+  },
+  "pages": [
+    {
+      "id": "backoffice",
+      "name": "Back office"
+    },
+    {
+      "id": "doorstaff",
+      "name": "Door staff"
+    },
+    {
+      "id": "languages",
+      "name": "Languages and themes"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1560,
+      "title": "Dashboard · super admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Reports.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1640,
+      "title": "Reports · super admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Cinemas.dc.html": {
+      "x": 0,
+      "y": 1940,
+      "w": 1440,
+      "h": 900,
+      "title": "Cinemas · super admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Cinema.dc.html": {
+      "x": 1520,
+      "y": 1940,
+      "w": 1440,
+      "h": 1600,
+      "title": "One cinema: details, screens, price list",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Layout-editor.dc.html": {
+      "x": 3040,
+      "y": 1940,
+      "w": 1440,
+      "h": 1180,
+      "title": "Seat layout editor · manager",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Films.dc.html": {
+      "x": 0,
+      "y": 3940,
+      "w": 1440,
+      "h": 1180,
+      "title": "Films · super admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Film-edit.dc.html": {
+      "x": 1520,
+      "y": 3940,
+      "w": 1440,
+      "h": 1600,
+      "title": "Edit a film",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Tmdb-import.dc.html": {
+      "x": 3040,
+      "y": 3940,
+      "w": 1440,
+      "h": 1120,
+      "title": "Import from TMDB",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Showtimes.dc.html": {
+      "x": 0,
+      "y": 5940,
+      "w": 1440,
+      "h": 1280,
+      "title": "Showtime planner · manager",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Showtime.dc.html": {
+      "x": 1520,
+      "y": 5940,
+      "w": 1440,
+      "h": 1100,
+      "title": "One showtime: blocked seats, cancel",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Bookings.dc.html": {
+      "x": 0,
+      "y": 7440,
+      "w": 1440,
+      "h": 1040,
+      "title": "Bookings · super admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Feedback.dc.html": {
+      "x": 1520,
+      "y": 7440,
+      "w": 1440,
+      "h": 1180,
+      "title": "Screening feedback inbox",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Staff.dc.html": {
+      "x": 3040,
+      "y": 7440,
+      "w": 1440,
+      "h": 960,
+      "title": "Door staff · manager",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Audit.dc.html": {
+      "x": 4560,
+      "y": 7440,
+      "w": 1440,
+      "h": 1160,
+      "title": "Audit log · super admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "backoffice"
+    },
+    "Sidebar.dc.html": {
+      "x": 0,
+      "y": 8880,
+      "w": 248,
+      "h": 960,
+      "title": "Sidebar (component)",
+      "page": "backoffice"
+    },
+    "Topbar.dc.html": {
+      "x": 328,
+      "y": 8880,
+      "w": 1192,
+      "h": 72,
+      "title": "Top bar (component)",
+      "page": "backoffice"
+    },
+    "Scanner.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Scanner",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "Lookup.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Look up a reference",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "Scan-valid.dc.html": {
+      "x": 0,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Valid",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "Scan-used.dc.html": {
+      "x": 470,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Already used",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "Scan-wrong-cinema.dc.html": {
+      "x": 940,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Wrong cinema",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "Scan-too-early.dc.html": {
+      "x": 1410,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Too early",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "Scan-too-late.dc.html": {
+      "x": 1880,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Too late",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "Scan-cancelled.dc.html": {
+      "x": 2350,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Cancelled",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "Scan-unknown.dc.html": {
+      "x": 2820,
+      "y": 1244,
+      "w": 390,
+      "h": 844,
+      "title": "Unknown ticket",
+      "is_interactive": true,
+      "page": "doorstaff"
+    },
+    "ScanResult.dc.html": {
+      "x": 0,
+      "y": 2488,
+      "w": 390,
+      "h": 844,
+      "title": "Scan result (component)",
+      "page": "doorstaff"
+    },
+    "Dashboard-ar.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1560,
+      "title": "Dashboard · Arabic, right to left",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "languages"
+    },
+    "Bookings-de.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1040,
+      "title": "Bookings · German, light theme",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "languages"
+    },
+    "Scan-valid-ar.dc.html": {
+      "x": 0,
+      "y": 1960,
+      "w": 390,
+      "h": 844,
+      "title": "Valid · Arabic",
+      "is_interactive": true,
+      "page": "languages"
+    },
+    "Scan-used-fr.dc.html": {
+      "x": 470,
+      "y": 1960,
+      "w": 390,
+      "h": 844,
+      "title": "Already used · French",
+      "is_interactive": true,
+      "page": "languages"
+    },
+    "Scan-wrong-cinema-de.dc.html": {
+      "x": 940,
+      "y": 1960,
+      "w": 390,
+      "h": 844,
+      "title": "Wrong cinema · German",
+      "is_interactive": true,
+      "page": "languages"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Reports.dc.html",
+    "Cinemas.dc.html",
+    "Cinema.dc.html",
+    "Layout-editor.dc.html",
+    "Films.dc.html",
+    "Film-edit.dc.html",
+    "Tmdb-import.dc.html",
+    "Showtimes.dc.html",
+    "Showtime.dc.html",
+    "Bookings.dc.html",
+    "Feedback.dc.html",
+    "Staff.dc.html",
+    "Audit.dc.html",
+    "Sidebar.dc.html",
+    "Topbar.dc.html",
+    "Scanner.dc.html",
+    "Lookup.dc.html",
+    "Scan-valid.dc.html",
+    "Scan-used.dc.html",
+    "Scan-wrong-cinema.dc.html",
+    "Scan-too-early.dc.html",
+    "Scan-too-late.dc.html",
+    "Scan-cancelled.dc.html",
+    "Scan-unknown.dc.html",
+    "ScanResult.dc.html",
+    "Dashboard-ar.dc.html",
+    "Bookings-de.dc.html",
+    "Scan-valid-ar.dc.html",
+    "Scan-used-fr.dc.html",
+    "Scan-wrong-cinema-de.dc.html"
+  ],
+  "notes": {
+    "about": {
+      "x": -600,
+      "y": 0,
+      "w": 480,
+      "size": "m",
+      "fill": "gray",
+      "text": "Smart Cinema · D3 admin panel screens, for review.\n\nPress Play on any screen to click through: the sidebar links every screen, and \"Ticket scanner\" opens the Door staff page. There, tap the camera frame or the prototype links to see each scan result.\n\nThings to try: change the start time in the new-showtime panel (21:00 clashes, 23:10 is free), block seats or cancel a showtime, cancel a booking with a refund, resolve a feedback item, paint seats in the layout editor.\n\nTwo roles are shown. Super admin screens use the cinema switcher (\"All cinemas\"). The showtime planner, seat layout editor and door staff screens are seen by the Pathé Azur City manager, whose menu is shorter and whose cinema name is fixed.\n\nAll figures, names and bookings are invented demo data. Dark theme and English here; Arabic (right to left), German and the light theme are on the Languages and themes page."
+    },
+    "row1": {
+      "x": 0,
+      "y": -280,
+      "text": "Shell, dashboard and reports",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "backoffice"
+    },
+    "row2": {
+      "x": 0,
+      "y": 1660,
+      "text": "Cinemas, screens, seat layouts and prices",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "backoffice"
+    },
+    "row3": {
+      "x": 0,
+      "y": 3660,
+      "text": "Films and the TMDB import",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "backoffice"
+    },
+    "row4": {
+      "x": 0,
+      "y": 5660,
+      "text": "Showtime planner",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "backoffice"
+    },
+    "row5": {
+      "x": 0,
+      "y": 7160,
+      "text": "Bookings, feedback, staff and audit log",
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "backoffice"
+    },
+    "row6": {
+      "x": 0,
+      "y": 8600,
+      "text": "Shared components",
+      "kind": "title1",
+      "maxW": 1520,
+      "page": "backoffice"
+    },
+    "ds1": {
+      "x": 0,
+      "y": -280,
+      "text": "Door-staff scanner (phones)",
+      "kind": "title1",
+      "maxW": 860,
+      "page": "doorstaff"
+    },
+    "ds2": {
+      "x": 0,
+      "y": 964,
+      "text": "A large result screen for every scan result",
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "doorstaff"
+    },
+    "ds3": {
+      "x": 0,
+      "y": 2208,
+      "text": "Component",
+      "kind": "title1",
+      "maxW": 860,
+      "page": "doorstaff"
+    },
+    "lg1": {
+      "x": 0,
+      "y": -280,
+      "text": "Arabic (right to left) and German in the light theme",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "languages"
+    },
+    "lg2": {
+      "x": 0,
+      "y": 1680,
+      "text": "Scan results in Arabic, French and German",
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "languages"
+    }
+  },
+  "designSystems": []
+}
