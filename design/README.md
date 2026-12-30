@@ -6,7 +6,7 @@ Clickable prototypes of each workflow's screens, built with the design system in
 |---|---|---|
 | `d1-guest/` | D1 · Guest screens | ✅ Approved 2026-12-27 |
 | `d2-customer/` | D2 · Customer screens (built on D1) | ✅ Approved 2026-12-29; card payment with a confirmation code added and approved 2026-12-30 · private page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk |
-| `d3-admin/` | D3 · Admin panel screens: back office and door staff, on a design canvas | 🔄 Waiting for approval (2026-12-30) · private page: https://claude.ai/artifact/CBwp5T2j2VUGBvX4SsHSCh |
+| `d3-admin/` | D3 · Admin panel screens: back office and door staff, on a design canvas | ✅ Approved 2026-12-30 · private page: https://claude.ai/artifact/CBwp5T2j2VUGBvX4SsHSCh |
 
 ## View locally
 
