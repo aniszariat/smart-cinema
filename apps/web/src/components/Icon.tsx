@@ -61,6 +61,8 @@ const PATHS = {
   'sidebar-collapse': '<path d="M4 4h16v16H4zM9 4v16M16 10l-2 2 2 2"/>',
   'arrow-end': '<path d="M5 12h14M13 6l6 6-6 6"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  'trend-up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  'trend-down': '<path d="M12 5v14M6 13l6 6 6-6"/>',
 } as const;
 
 /** Filled shapes: the play triangle is never mirrored (docs/06 §7). */

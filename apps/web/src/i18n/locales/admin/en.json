@@ -51,5 +51,146 @@
     "forbiddenTitle": "This page isn't part of your role",
     "forbiddenBody": "Your account can't open this page. The menu lists the pages you can use.",
     "toDashboard": "Go to the dashboard"
+  },
+  "unit": {
+    "tnd": "TND"
+  },
+  "feedbackStatus": {
+    "new": "new",
+    "acknowledged": "acknowledged",
+    "resolved": "resolved"
+  },
+  "chart": {
+    "dayValue": "{{day}}: {{value}}",
+    "today": "Today"
+  },
+  "table": {
+    "time": "Time",
+    "film": "Film",
+    "cinemaScreen": "Cinema · screen",
+    "format": "Format",
+    "booked": "Booked",
+    "bookedOf": "{{booked}} / {{capacity}}"
+  },
+  "delta": {
+    "percent": "{{value}}",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "amount": "{{value}}",
+    "vsDay": {
+      "more": "{{value}} more than {{day}}",
+      "less": "{{value}} less than {{day}}",
+      "same": "About the same as {{day}}",
+      "none": "Nothing to compare with on {{day}}"
+    },
+    "vsWeek": {
+      "more": "{{value}} more than the 7 days before",
+      "less": "{{value}} less than the 7 days before",
+      "same": "About the same as the 7 days before",
+      "none": "Nothing to compare with in the 7 days before"
+    }
+  },
+  "dashboard": {
+    "lead": "{{scope}} · {{date}}",
+    "openReports": "Open reports",
+    "keyFigures": "Key figures",
+    "revenueToday": "Revenue today",
+    "revenueWeek": "Revenue, last 7 days",
+    "ticketsToday": "Tickets today",
+    "occupancyToday": "Average occupancy today",
+    "feedbackScore": "Screening feedback",
+    "outOf5": "/ 5",
+    "noData": "None yet",
+    "byCinema": "Revenue by cinema",
+    "byCinemaNote": "Last 7 days · {{unit}} · confirmed bookings only",
+    "perDay": "Revenue per day",
+    "perDayNote": "Last 14 days · {{unit}} · point at a bar, or focus the chart and use the arrow keys, for the exact amount",
+    "topFilms": "Top films",
+    "topFilmsNote": "Tickets sold · last 7 days",
+    "formats": "Popular formats",
+    "formatsNote": "Share of tickets sold · last 7 days",
+    "noSales": "No confirmed bookings in these days.",
+    "tonight": "Occupancy of tonight’s showtimes",
+    "tonightNoteAll": "People booked ÷ seats · next shows in every cinema",
+    "tonightNoteOne": "People booked ÷ seats · next shows",
+    "openPlanner": "Open the planner",
+    "noMoreShows": "No more showtimes today.",
+    "latestFeedback": "Latest screening feedback",
+    "noFeedback": "No screening feedback yet.",
+    "noProblem": "No problem",
+    "noComment": "No comment",
+    "openInboxPlain": "Open the inbox",
+    "openInbox_one": "Open the inbox · {{count}} new",
+    "openInbox_other": "Open the inbox · {{count}} new"
+  },
+  "reports": {
+    "lead": "Revenue counts confirmed bookings only. Refunded bookings are left out.",
+    "export": "Export CSV",
+    "csv": {
+      "revenue": "Revenue",
+      "occupancy": "Occupancy",
+      "popular": "Popular films and formats",
+      "feedback": "Screening feedback"
+    },
+    "exportFailed": "The file couldn’t be made. Try again.",
+    "filters": "Report filters",
+    "from": "From",
+    "to": "To",
+    "quickRanges": "Quick ranges",
+    "last7": "Last 7 days",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "film": "Film",
+    "allFilms": "All films",
+    "error": {
+      "missing": "Pick a date.",
+      "order": "The end is before the start. Pick a later date.",
+      "tooLong": "Pick a period of a year at most."
+    },
+    "totals": "Totals for the period",
+    "total": {
+      "revenue": "Revenue",
+      "tickets": "Tickets sold",
+      "occupancy": "Average occupancy",
+      "refunded": "Refunded, not counted"
+    },
+    "refundedDetail_one": "booking · {{amount}}",
+    "refundedDetail_other": "bookings · {{amount}}",
+    "perCinema": "Revenue per cinema",
+    "perFilm": "Revenue per film",
+    "otherFilms_one": "{{count}} other film",
+    "otherFilms_other": "{{count}} other films",
+    "occupancy": "Occupancy",
+    "occupancyNote": "People booked ÷ seats, averaged over the period’s showtimes",
+    "groupBy": "Group occupancy by",
+    "by": {
+      "cinema": "By cinema",
+      "film": "By film",
+      "screen": "By screen",
+      "showtime": "By showtime"
+    },
+    "col": {
+      "cinema": "Cinema",
+      "film": "Film",
+      "screen": "Screen",
+      "showtime": "Showtime",
+      "tickets": "Tickets",
+      "revenue": "Revenue (TND)",
+      "share": "Share",
+      "showtimes": "Showtimes",
+      "average": "Average occupancy",
+      "fullest": "Fullest showtime",
+      "seats": "Seats booked",
+      "reviews": "Reviews",
+      "score": "Average"
+    },
+    "seatsOf": "{{booked}} of {{capacity}} seats",
+    "feedback": "Screening feedback by screen",
+    "feedbackNote": "Average score and complaints by reason. Counts of {{n}} or more are highlighted.",
+    "empty": {
+      "revenue": "No confirmed bookings in this period.",
+      "occupancy": "No showtimes in this period.",
+      "feedback": "No screening feedback in this period."
+    }
   }
 }

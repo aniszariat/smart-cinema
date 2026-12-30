@@ -55,5 +55,162 @@
     "forbiddenTitle": "هذه الصفحة ليست ضمن دورك",
     "forbiddenBody": "لا يمكن لحسابك فتح هذه الصفحة. تعرض القائمة الصفحات التي يمكنك استخدامها.",
     "toDashboard": "الذهاب إلى لوحة التحكم"
+  },
+  "unit": {
+    "tnd": "د.ت"
+  },
+  "feedbackStatus": {
+    "new": "جديد",
+    "acknowledged": "تم الاطلاع",
+    "resolved": "تمت المعالجة"
+  },
+  "chart": {
+    "dayValue": "{{day}}: {{value}}",
+    "today": "اليوم"
+  },
+  "table": {
+    "time": "الوقت",
+    "film": "الفيلم",
+    "cinemaScreen": "السينما · القاعة",
+    "format": "الصيغة",
+    "booked": "المحجوز",
+    "bookedOf": "{{booked}} / {{capacity}}"
+  },
+  "delta": {
+    "percent": "بنسبة {{value}}",
+    "points_zero": "بـ {{count}} نقطة",
+    "points_one": "بنقطة واحدة",
+    "points_two": "بنقطتين",
+    "points_few": "بـ {{count}} نقاط",
+    "points_many": "بـ {{count}} نقطة",
+    "points_other": "بـ {{count}} نقطة",
+    "amount": "بـ {{value}}",
+    "vsDay": {
+      "more": "أكثر {{value}} من {{day}}",
+      "less": "أقل {{value}} من {{day}}",
+      "same": "تقريبًا مثل {{day}}",
+      "none": "لا شيء للمقارنة يوم {{day}}"
+    },
+    "vsWeek": {
+      "more": "أكثر {{value}} من الأيام السبعة السابقة",
+      "less": "أقل {{value}} من الأيام السبعة السابقة",
+      "same": "تقريبًا مثل الأيام السبعة السابقة",
+      "none": "لا شيء للمقارنة في الأيام السبعة السابقة"
+    }
+  },
+  "dashboard": {
+    "lead": "{{scope}} · {{date}}",
+    "openReports": "فتح التقارير",
+    "keyFigures": "الأرقام الرئيسية",
+    "revenueToday": "إيرادات اليوم",
+    "revenueWeek": "الإيرادات، آخر 7 أيام",
+    "ticketsToday": "تذاكر اليوم",
+    "occupancyToday": "متوسط الإشغال اليوم",
+    "feedbackScore": "تقييم العروض",
+    "outOf5": "/ 5",
+    "noData": "لا شيء بعد",
+    "byCinema": "الإيرادات حسب السينما",
+    "byCinemaNote": "آخر 7 أيام · {{unit}} · الحجوزات المؤكدة فقط",
+    "perDay": "الإيرادات اليومية",
+    "perDayNote": "آخر 14 يومًا · {{unit}} · أشر إلى عمود، أو ركّز على الرسم واستعمل مفاتيح الأسهم، لترى المبلغ بدقة",
+    "topFilms": "الأفلام الأكثر مبيعًا",
+    "topFilmsNote": "التذاكر المباعة · آخر 7 أيام",
+    "formats": "الصيغ الأكثر طلبًا",
+    "formatsNote": "حصة التذاكر المباعة · آخر 7 أيام",
+    "noSales": "لا حجوزات مؤكدة في هذه الأيام.",
+    "tonight": "نسبة إشغال عروض الليلة",
+    "tonightNoteAll": "الأشخاص المحجوزون ÷ المقاعد · العروض القادمة في كل سينما",
+    "tonightNoteOne": "الأشخاص المحجوزون ÷ المقاعد · العروض القادمة",
+    "openPlanner": "فتح جدول العروض",
+    "noMoreShows": "لا عروض أخرى اليوم.",
+    "latestFeedback": "آخر الآراء حول العروض",
+    "noFeedback": "لا آراء بعد.",
+    "noProblem": "بلا مشكلة",
+    "noComment": "بلا تعليق",
+    "openInboxPlain": "فتح صندوق الآراء",
+    "openInbox_zero": "فتح صندوق الآراء · لا جديد",
+    "openInbox_one": "فتح صندوق الآراء · رأي جديد واحد",
+    "openInbox_two": "فتح صندوق الآراء · رأيان جديدان",
+    "openInbox_few": "فتح صندوق الآراء · {{count}} آراء جديدة",
+    "openInbox_many": "فتح صندوق الآراء · {{count}} رأيًا جديدًا",
+    "openInbox_other": "فتح صندوق الآراء · {{count}} رأي جديد"
+  },
+  "reports": {
+    "lead": "تُحتسب الإيرادات من الحجوزات المؤكدة فقط. الحجوزات المستردة غير محتسبة.",
+    "export": "تصدير CSV",
+    "csv": {
+      "revenue": "الإيرادات",
+      "occupancy": "الإشغال",
+      "popular": "الأفلام والصيغ الأكثر طلبًا",
+      "feedback": "الآراء حول العروض"
+    },
+    "exportFailed": "تعذّر إنشاء الملف. حاول مرة أخرى.",
+    "filters": "عوامل تصفية التقرير",
+    "from": "من",
+    "to": "إلى",
+    "quickRanges": "فترات سريعة",
+    "last7": "آخر 7 أيام",
+    "thisMonth": "هذا الشهر",
+    "lastMonth": "الشهر الماضي",
+    "film": "الفيلم",
+    "allFilms": "كل الأفلام",
+    "error": {
+      "missing": "اختر تاريخًا.",
+      "order": "تاريخ النهاية قبل البداية. اختر تاريخًا لاحقًا.",
+      "tooLong": "اختر فترة لا تتجاوز سنة."
+    },
+    "totals": "مجاميع الفترة",
+    "total": {
+      "revenue": "الإيرادات",
+      "tickets": "التذاكر المباعة",
+      "occupancy": "متوسط الإشغال",
+      "refunded": "مسترد، غير محتسب"
+    },
+    "refundedDetail_zero": "حجز · {{amount}}",
+    "refundedDetail_one": "حجز · {{amount}}",
+    "refundedDetail_two": "حجزان · {{amount}}",
+    "refundedDetail_few": "حجوزات · {{amount}}",
+    "refundedDetail_many": "حجزًا · {{amount}}",
+    "refundedDetail_other": "حجز · {{amount}}",
+    "perCinema": "الإيرادات حسب السينما",
+    "perFilm": "الإيرادات حسب الفيلم",
+    "otherFilms_zero": "لا أفلام أخرى",
+    "otherFilms_one": "فيلم آخر",
+    "otherFilms_two": "فيلمان آخران",
+    "otherFilms_few": "{{count}} أفلام أخرى",
+    "otherFilms_many": "{{count}} فيلمًا آخر",
+    "otherFilms_other": "{{count}} فيلم آخر",
+    "occupancy": "الإشغال",
+    "occupancyNote": "الأشخاص المحجوزون ÷ المقاعد، في المتوسط على عروض الفترة",
+    "groupBy": "تجميع الإشغال",
+    "by": {
+      "cinema": "حسب السينما",
+      "film": "حسب الفيلم",
+      "screen": "حسب القاعة",
+      "showtime": "حسب العرض"
+    },
+    "col": {
+      "cinema": "السينما",
+      "film": "الفيلم",
+      "screen": "القاعة",
+      "showtime": "العرض",
+      "tickets": "التذاكر",
+      "revenue": "الإيرادات (د.ت)",
+      "share": "الحصة",
+      "showtimes": "العروض",
+      "average": "متوسط الإشغال",
+      "fullest": "العرض الأكثر امتلاءً",
+      "seats": "المقاعد المحجوزة",
+      "reviews": "الآراء",
+      "score": "المتوسط"
+    },
+    "seatsOf": "{{booked}} من {{capacity}} مقعدًا",
+    "feedback": "الآراء حول العروض حسب القاعة",
+    "feedbackNote": "متوسط التقييم والشكاوى حسب السبب. الأعداد من {{n}} فأكثر مُبرزة.",
+    "empty": {
+      "revenue": "لا حجوزات مؤكدة في هذه الفترة.",
+      "occupancy": "لا عروض في هذه الفترة.",
+      "feedback": "لا آراء في هذه الفترة."
+    }
   }
 }

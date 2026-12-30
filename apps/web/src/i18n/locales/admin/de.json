@@ -51,5 +51,146 @@
     "forbiddenTitle": "Diese Seite gehört nicht zu Ihrer Rolle",
     "forbiddenBody": "Ihr Konto kann diese Seite nicht öffnen. Das Menü zeigt die Seiten, die Sie nutzen können.",
     "toDashboard": "Zum Dashboard"
+  },
+  "unit": {
+    "tnd": "TND"
+  },
+  "feedbackStatus": {
+    "new": "neu",
+    "acknowledged": "gesehen",
+    "resolved": "erledigt"
+  },
+  "chart": {
+    "dayValue": "{{day}}: {{value}}",
+    "today": "Heute"
+  },
+  "table": {
+    "time": "Uhrzeit",
+    "film": "Film",
+    "cinemaScreen": "Kino · Saal",
+    "format": "Format",
+    "booked": "Gebucht",
+    "bookedOf": "{{booked}} / {{capacity}}"
+  },
+  "delta": {
+    "percent": "{{value}}",
+    "points_one": "{{count}} Punkt",
+    "points_other": "{{count}} Punkte",
+    "amount": "{{value}}",
+    "vsDay": {
+      "more": "{{value}} mehr als am {{day}}",
+      "less": "{{value}} weniger als am {{day}}",
+      "same": "Etwa so viel wie am {{day}}",
+      "none": "Am {{day}} nichts zum Vergleichen"
+    },
+    "vsWeek": {
+      "more": "{{value}} mehr als in den 7 Tagen davor",
+      "less": "{{value}} weniger als in den 7 Tagen davor",
+      "same": "Etwa so viel wie in den 7 Tagen davor",
+      "none": "In den 7 Tagen davor nichts zum Vergleichen"
+    }
+  },
+  "dashboard": {
+    "lead": "{{scope}} · {{date}}",
+    "openReports": "Berichte öffnen",
+    "keyFigures": "Kennzahlen",
+    "revenueToday": "Umsatz heute",
+    "revenueWeek": "Umsatz, letzte 7 Tage",
+    "ticketsToday": "Tickets heute",
+    "occupancyToday": "Durchschnittliche Auslastung heute",
+    "feedbackScore": "Vorstellungsbewertungen",
+    "outOf5": "/ 5",
+    "noData": "Noch keine",
+    "byCinema": "Umsatz nach Kino",
+    "byCinemaNote": "Letzte 7 Tage · {{unit}} · nur bestätigte Buchungen",
+    "perDay": "Umsatz pro Tag",
+    "perDayNote": "Letzte 14 Tage · {{unit}} · zeigen Sie auf einen Balken oder fokussieren Sie das Diagramm und nutzen Sie die Pfeiltasten, um den genauen Betrag zu sehen",
+    "topFilms": "Top-Filme",
+    "topFilmsNote": "Verkaufte Tickets · letzte 7 Tage",
+    "formats": "Beliebte Formate",
+    "formatsNote": "Anteil der verkauften Tickets · letzte 7 Tage",
+    "noSales": "An diesen Tagen keine bestätigten Buchungen.",
+    "tonight": "Auslastung der Vorstellungen heute Abend",
+    "tonightNoteAll": "Gebuchte Personen ÷ Plätze · nächste Vorstellungen in jedem Kino",
+    "tonightNoteOne": "Gebuchte Personen ÷ Plätze · nächste Vorstellungen",
+    "openPlanner": "Planer öffnen",
+    "noMoreShows": "Heute keine Vorstellungen mehr.",
+    "latestFeedback": "Neueste Vorstellungsbewertungen",
+    "noFeedback": "Noch keine Bewertungen.",
+    "noProblem": "Kein Problem",
+    "noComment": "Kein Kommentar",
+    "openInboxPlain": "Posteingang öffnen",
+    "openInbox_one": "Posteingang öffnen · {{count}} neu",
+    "openInbox_other": "Posteingang öffnen · {{count}} neu"
+  },
+  "reports": {
+    "lead": "Der Umsatz zählt nur bestätigte Buchungen. Erstattete Buchungen sind nicht enthalten.",
+    "export": "Als CSV exportieren",
+    "csv": {
+      "revenue": "Umsatz",
+      "occupancy": "Auslastung",
+      "popular": "Beliebte Filme und Formate",
+      "feedback": "Vorstellungsbewertungen"
+    },
+    "exportFailed": "Die Datei konnte nicht erstellt werden. Versuchen Sie es noch einmal.",
+    "filters": "Berichtsfilter",
+    "from": "Von",
+    "to": "Bis",
+    "quickRanges": "Schnellauswahl",
+    "last7": "Letzte 7 Tage",
+    "thisMonth": "Dieser Monat",
+    "lastMonth": "Letzter Monat",
+    "film": "Film",
+    "allFilms": "Alle Filme",
+    "error": {
+      "missing": "Wählen Sie ein Datum.",
+      "order": "Das Ende liegt vor dem Beginn. Wählen Sie ein späteres Datum.",
+      "tooLong": "Wählen Sie höchstens ein Jahr."
+    },
+    "totals": "Summen des Zeitraums",
+    "total": {
+      "revenue": "Umsatz",
+      "tickets": "Verkaufte Tickets",
+      "occupancy": "Durchschnittliche Auslastung",
+      "refunded": "Erstattet, nicht gezählt"
+    },
+    "refundedDetail_one": "Buchung · {{amount}}",
+    "refundedDetail_other": "Buchungen · {{amount}}",
+    "perCinema": "Umsatz pro Kino",
+    "perFilm": "Umsatz pro Film",
+    "otherFilms_one": "{{count}} weiterer Film",
+    "otherFilms_other": "{{count}} weitere Filme",
+    "occupancy": "Auslastung",
+    "occupancyNote": "Gebuchte Personen ÷ Plätze, gemittelt über die Vorstellungen des Zeitraums",
+    "groupBy": "Auslastung gruppieren",
+    "by": {
+      "cinema": "Nach Kino",
+      "film": "Nach Film",
+      "screen": "Nach Saal",
+      "showtime": "Nach Vorstellung"
+    },
+    "col": {
+      "cinema": "Kino",
+      "film": "Film",
+      "screen": "Saal",
+      "showtime": "Vorstellung",
+      "tickets": "Tickets",
+      "revenue": "Umsatz (TND)",
+      "share": "Anteil",
+      "showtimes": "Vorstellungen",
+      "average": "Durchschnittliche Auslastung",
+      "fullest": "Vollste Vorstellung",
+      "seats": "Gebuchte Plätze",
+      "reviews": "Bewertungen",
+      "score": "Durchschnitt"
+    },
+    "seatsOf": "{{booked}} von {{capacity}} Plätzen",
+    "feedback": "Vorstellungsbewertungen pro Saal",
+    "feedbackNote": "Durchschnittsnote und Beschwerden nach Grund. Werte ab {{n}} sind hervorgehoben.",
+    "empty": {
+      "revenue": "Keine bestätigten Buchungen in diesem Zeitraum.",
+      "occupancy": "Keine Vorstellungen in diesem Zeitraum.",
+      "feedback": "Keine Bewertungen in diesem Zeitraum."
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { dateAtNoon, TIME_ZONE, type Locale } from '@smart-cinema/shared';
+import { dateAtNoon, TIME_ZONE, tunisToday, type Locale } from '@smart-cinema/shared';
 
 import i18n from '../i18n';
 
@@ -67,6 +67,26 @@ export function formatWeekday(date: string, today: string, locale: Locale): stri
 export function formatDayOption(date: string, today: string, locale: Locale): string {
   const short = formatDay(date, locale, { day: 'numeric', month: 'short' });
   return `${formatWeekday(date, today, locale)} ${short}`;
+}
+
+/**
+ * How long ago something happened: "now", "5 minutes ago", "1 hour ago", then "yesterday" or
+ * "3 days ago" by calendar day in Africa/Tunis, and the day itself after a week.
+ */
+export function formatTimeAgo(iso: string, now: Date, locale: Locale): string {
+  const then = new Date(iso);
+  const words = new Intl.RelativeTimeFormat(`${INTL_LOCALE[locale]}-u-nu-latn`, {
+    numeric: 'auto',
+  });
+  const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000);
+  if (minutes < 1) return words.format(0, 'second');
+  if (minutes < 60) return words.format(-minutes, 'minute');
+  const days = Math.round(
+    (dateAtNoon(tunisToday(now)).getTime() - dateAtNoon(tunisToday(then)).getTime()) / 86_400_000,
+  );
+  if (days === 0) return words.format(-Math.floor(minutes / 60), 'hour');
+  if (days < 7) return words.format(-days, 'day');
+  return formatDay(tunisToday(then), locale, { day: 'numeric', month: 'short' });
 }
 
 /** A film's length: "2 h 46 min". */

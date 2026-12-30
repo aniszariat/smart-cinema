@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.9 (2026-12-30: what the dashboard compares and the reports page's filters and exports) · 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -190,9 +190,11 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - from 1024 px the sidebar sits beside the page and collapses to a 72 px column of icons, each named in a tooltip; the choice is remembered
   - below 1024 px a menu button in the top bar opens the sidebar as a panel from the start side
   - the top bar wraps onto two lines on phones; below 1280 px the language select shows a globe instead of its "Language" text, which stays its accessible name
-- **Dashboard:**
-  - stat cards: revenue today and this week, tickets, average occupancy, screening feedback score
-  - charts: revenue by cinema, top films, occupancy per showtime, popular formats
+- **Dashboard:** for the cinema chosen in the top bar (a manager's own)
+  - stat cards: revenue today and over the last 7 days, tickets today, average occupancy today, screening feedback score over the last 7 days. Each compares with the same weekday a week earlier, or with the 7 days before: a rise is green with an up arrow, a fall muted with a down arrow, and with nothing earlier to compare the card says so
+  - charts: revenue by cinema over 7 days (shown only with every cinema), revenue per day over 14 days (each day's amount on hover, with the arrow keys, and as text for screen readers), top films and popular formats over 7 days
+  - tonight's next showtimes, each with how full it is ("Almost full" as customers see it), and the 3 latest screening reviews with a link to the inbox
+- **Reports:** period (typed, or last 7 days, this month, last month), cinema (super admins; the same choice as the top bar's) and film filters; the period and film stay in the address. Totals (revenue, tickets with the share of each format, average occupancy, refunds left out), revenue per cinema and per film (the top 8, then the rest added up), occupancy grouped by cinema, film, screen or showtime, and feedback per screen with complaint counts of 8 or more highlighted. "Export CSV" offers each report as a file named after it and its period (`revenue-2026-12-01-2026-12-30.csv`)
 - **Lists:** data tables with filters, search and CSV export.
 - **Seat layout editor:**
   - a grid canvas with tools: standard seat, couple seat, eraser, row label

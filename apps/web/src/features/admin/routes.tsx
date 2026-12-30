@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 
 import { SectionGuard } from './AdminLayout';
 import type { AdminSection } from './navigation';
+import { DashboardPage, ReportsPage } from './pages';
 import { SectionPage } from './SectionPage';
 
 /** The back office's pages, by route (docs/02 §8.1). */
@@ -29,8 +30,8 @@ const heading = (title: string): ComponentType =>
   };
 
 const PAGES: Record<AdminPageName, { section: AdminSection; Component: ComponentType }> = {
-  dashboard: { section: 'dashboard', Component: heading('nav.dashboard') },
-  reports: { section: 'reports', Component: heading('nav.reports') },
+  dashboard: { section: 'dashboard', Component: DashboardPage },
+  reports: { section: 'reports', Component: ReportsPage },
   showtimes: { section: 'showtimes', Component: heading('nav.showtimes') },
   showtime: { section: 'showtimes', Component: heading('nav.showtimes') },
   films: { section: 'films', Component: heading('nav.films') },

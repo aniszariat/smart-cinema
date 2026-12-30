@@ -52,5 +52,150 @@
     "forbiddenTitle": "Cette page ne fait pas partie de votre rôle",
     "forbiddenBody": "Votre compte ne peut pas ouvrir cette page. Le menu liste les pages que vous pouvez utiliser.",
     "toDashboard": "Aller au tableau de bord"
+  },
+  "unit": {
+    "tnd": "DT"
+  },
+  "feedbackStatus": {
+    "new": "nouveau",
+    "acknowledged": "pris en compte",
+    "resolved": "résolu"
+  },
+  "chart": {
+    "dayValue": "{{day}} : {{value}}",
+    "today": "Auj."
+  },
+  "table": {
+    "time": "Heure",
+    "film": "Film",
+    "cinemaScreen": "Cinéma · salle",
+    "format": "Format",
+    "booked": "Réservé",
+    "bookedOf": "{{booked}} / {{capacity}}"
+  },
+  "delta": {
+    "percent": "{{value}}",
+    "points_one": "{{count}} point",
+    "points_many": "{{count}} points",
+    "points_other": "{{count}} points",
+    "amount": "{{value}}",
+    "vsDay": {
+      "more": "{{value}} de plus que le {{day}}",
+      "less": "{{value}} de moins que le {{day}}",
+      "same": "Comme le {{day}}, à peu de chose près",
+      "none": "Rien à comparer le {{day}}"
+    },
+    "vsWeek": {
+      "more": "{{value}} de plus que les 7 jours précédents",
+      "less": "{{value}} de moins que les 7 jours précédents",
+      "same": "Comme les 7 jours précédents, à peu de chose près",
+      "none": "Rien à comparer sur les 7 jours précédents"
+    }
+  },
+  "dashboard": {
+    "lead": "{{scope}} · {{date}}",
+    "openReports": "Ouvrir les rapports",
+    "keyFigures": "Chiffres clés",
+    "revenueToday": "Recettes du jour",
+    "revenueWeek": "Recettes, 7 derniers jours",
+    "ticketsToday": "Billets du jour",
+    "occupancyToday": "Taux de remplissage moyen du jour",
+    "feedbackScore": "Avis sur les séances",
+    "outOf5": "/ 5",
+    "noData": "Pas encore",
+    "byCinema": "Recettes par cinéma",
+    "byCinemaNote": "7 derniers jours · {{unit}} · réservations confirmées uniquement",
+    "perDay": "Recettes par jour",
+    "perDayNote": "14 derniers jours · {{unit}} · pointez une barre, ou placez le focus sur le graphique et utilisez les flèches, pour le montant exact",
+    "topFilms": "Films les plus vus",
+    "topFilmsNote": "Billets vendus · 7 derniers jours",
+    "formats": "Formats les plus demandés",
+    "formatsNote": "Part des billets vendus · 7 derniers jours",
+    "noSales": "Aucune réservation confirmée sur ces jours.",
+    "tonight": "Remplissage des séances de ce soir",
+    "tonightNoteAll": "Personnes réservées ÷ places · prochaines séances dans chaque cinéma",
+    "tonightNoteOne": "Personnes réservées ÷ places · prochaines séances",
+    "openPlanner": "Ouvrir le planning",
+    "noMoreShows": "Plus de séance aujourd’hui.",
+    "latestFeedback": "Derniers avis sur les séances",
+    "noFeedback": "Aucun avis pour le moment.",
+    "noProblem": "Aucun problème",
+    "noComment": "Sans commentaire",
+    "openInboxPlain": "Ouvrir la boîte de réception",
+    "openInbox_one": "Ouvrir la boîte de réception · {{count}} nouveau",
+    "openInbox_many": "Ouvrir la boîte de réception · {{count}} nouveaux",
+    "openInbox_other": "Ouvrir la boîte de réception · {{count}} nouveaux"
+  },
+  "reports": {
+    "lead": "Les recettes ne comptent que les réservations confirmées. Les réservations remboursées sont exclues.",
+    "export": "Exporter en CSV",
+    "csv": {
+      "revenue": "Recettes",
+      "occupancy": "Remplissage",
+      "popular": "Films et formats les plus demandés",
+      "feedback": "Avis sur les séances"
+    },
+    "exportFailed": "Le fichier n’a pas pu être créé. Réessayez.",
+    "filters": "Filtres du rapport",
+    "from": "Du",
+    "to": "Au",
+    "quickRanges": "Périodes rapides",
+    "last7": "7 derniers jours",
+    "thisMonth": "Ce mois-ci",
+    "lastMonth": "Le mois dernier",
+    "film": "Film",
+    "allFilms": "Tous les films",
+    "error": {
+      "missing": "Choisissez une date.",
+      "order": "La fin est avant le début. Choisissez une date plus tardive.",
+      "tooLong": "Choisissez une période d’un an au plus."
+    },
+    "totals": "Totaux de la période",
+    "total": {
+      "revenue": "Recettes",
+      "tickets": "Billets vendus",
+      "occupancy": "Remplissage moyen",
+      "refunded": "Remboursé, non compté"
+    },
+    "refundedDetail_one": "réservation · {{amount}}",
+    "refundedDetail_many": "réservations · {{amount}}",
+    "refundedDetail_other": "réservations · {{amount}}",
+    "perCinema": "Recettes par cinéma",
+    "perFilm": "Recettes par film",
+    "otherFilms_one": "{{count}} autre film",
+    "otherFilms_many": "{{count}} autres films",
+    "otherFilms_other": "{{count}} autres films",
+    "occupancy": "Remplissage",
+    "occupancyNote": "Personnes réservées ÷ places, en moyenne sur les séances de la période",
+    "groupBy": "Regrouper le remplissage",
+    "by": {
+      "cinema": "Par cinéma",
+      "film": "Par film",
+      "screen": "Par salle",
+      "showtime": "Par séance"
+    },
+    "col": {
+      "cinema": "Cinéma",
+      "film": "Film",
+      "screen": "Salle",
+      "showtime": "Séance",
+      "tickets": "Billets",
+      "revenue": "Recettes (DT)",
+      "share": "Part",
+      "showtimes": "Séances",
+      "average": "Remplissage moyen",
+      "fullest": "Séance la plus pleine",
+      "seats": "Places réservées",
+      "reviews": "Avis",
+      "score": "Moyenne"
+    },
+    "seatsOf": "{{booked}} places sur {{capacity}}",
+    "feedback": "Avis sur les séances par salle",
+    "feedbackNote": "Note moyenne et réclamations par motif. Les nombres à partir de {{n}} sont mis en évidence.",
+    "empty": {
+      "revenue": "Aucune réservation confirmée sur cette période.",
+      "occupancy": "Aucune séance sur cette période.",
+      "feedback": "Aucun avis sur cette période."
+    }
   }
 }
