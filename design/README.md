@@ -5,7 +5,7 @@ Clickable prototypes of each workflow's screens, built with the design system in
 | Folder | Stage | Status |
 |---|---|---|
 | `d1-guest/` | D1 · Guest screens | ✅ Approved 2026-12-27 |
-| `d2-customer/` | D2 · Customer screens (built on D1) | ✅ Approved 2026-12-29; card payment with a confirmation code added 2026-12-30, waiting for approval · private page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk |
+| `d2-customer/` | D2 · Customer screens (built on D1) | ✅ Approved 2026-12-29; card payment with a confirmation code added and approved 2026-12-30 · private page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk |
 
 ## View locally
 

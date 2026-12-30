@@ -6,7 +6,7 @@ The single source of truth for project progress. The steps come from [docs/07-im
 
 A step is ✅ Done only when it's implemented **and** verified (its tests or checks pass). ✏️ Modified marks a done step that was changed later; the note says what changed.
 
-**Current state (2026-12-30):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2 and F2 were done on 2026-12-29 and are reopened for one change the user asked for: card payment with a confirmation code by email or SMS. Its design is on the D2 page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk), waiting for the user's approval (D2-13); F2 builds it after that (F2-12, F2-13), then D3 (admin panel screen design) starts. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
+**Current state (2026-12-30):** planning, the D1 design stage, phase 0 and phase F1 (guest workflow frontend) are done. D2 and F2 were done on 2026-12-29 and are reopened for one change the user asked for: card payment with a confirmation code by email or SMS. Its design on the D2 page (https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk) was approved on 2026-12-30 (D2-13); F2 is building it (F2-12, F2-13), then D3 (admin panel screen design) starts. `main` holds the docs and the approved D1 design; `develop_frontend_v1` holds the frontend and the D2 prototype, is not merged into `main`, and there is no remote yet.
 
 ## Phase overview
 
@@ -16,7 +16,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D1. Guest screen design | ✅ Done | 11 / 11 |
 | 0. Foundations | ✅ Done | 9 / 9 |
 | F1. Guest workflow (frontend) | ✅ Done | 9 / 9 |
-| D2. Customer screen design | 🔄 In Progress | 12 / 13 |
+| D2. Customer screen design | ✅ Done | 13 / 13 |
 | F2. Customer workflow (frontend) | 🔄 In Progress | 11 / 13 |
 | D3. Admin panel screen design | ⬜ Pending | 0 / 10 |
 | F3. Admin panel (frontend) | ⬜ Pending | 0 / 10 |
@@ -98,7 +98,7 @@ A step is ✅ Done only when it's implemented **and** verified (its tests or che
 | D2-10 | Prototype published for review | ✅ Done | 2026-12-29 | Private claude.ai page: https://claude.ai/artifact/9BQ7jZSuPyqdzMER93HqQk (updated the same day with the sign-in note) |
 | D2-11 | User approval | ✅ Done | 2026-12-29 | Approved by the user after one change (the "Prototype" note on the sign-in forms), together with the 11 proposals, now recorded in docs 01, 02, 05 and 06; closes the stage |
 | D2-12 | Card payment with a confirmation code (change asked for on 2026-12-30) | ✅ Done | 2026-12-30 | The checkout's payment card becomes a card form (number, expiry, security code; test cards only, "Use the test card", the declined test card under "Development only") and then a code step (6 digits by email or SMS, wrong-code count, new code after 30 s, "Send it by email instead", "Change card", the one 2-minute hold extension). Account › Preferences gains "Send payment codes by email or SMS" and an optional +216 mobile number. Review bar: "Checkout: card form" for both channels, "Checkout: confirmation code step", "Account: payment codes", scenario "Next code: expired". Docs 01 (P-03, P-07, A-07, BR-18), 02, 03, 04 §9, 06 and 07 updated as proposals. The D2 page was updated |
-| D2-13 | User approval of the card payment | ⬜ Pending | — | Closes the stage again |
+| D2-13 | User approval of the card payment | ✅ Done | 2026-12-30 | Approved by the user with its proposals (test cards only, BR-18 code rules, decline before any code, the one 2-minute hold extension, the form on the checkout page); closes the stage again |
 
 ### F2. Customer workflow (frontend)
 
@@ -224,6 +224,7 @@ Newest first.
 
 | Date | What changed | Why | Files |
 |---|---|---|---|
+| 2026-12-30 | D2-13: the user approved the card payment design and its proposals; D2 closed again; the "waiting for approval" notes in docs 01, 02, 03, 04 and 06 now say approved | D2 steps | `docs/01-product-requirements.md`, `docs/02-architecture.md`, `docs/03-data-model.md`, `docs/04-booking-and-seat-holds.md`, `docs/06-design-system.md`, `design/README.md`, `PROJECT_STATUS.md` |
 | 2026-12-30 | D2-12: card payment with test cards and a confirmation code by email or SMS designed in the D2 prototype; the docs describe it as proposals (doc 01 v1.3: P-03, P-07, A-07, BR-18; doc 02 v1.11: two payment endpoints and a code endpoint, new error codes, `SMS_*` and `PAYMENT_CODE_SECRET`, `send-sms`; doc 03 v1.2: `users.phone`, `users.payment_code_channel`, `payment_challenges`, card brand and last 4 on `payments`, `checkouts.hold_extended_at`; doc 04 v1.2: §9 in two steps, edge cases, tests 14 and 15; doc 06 v1.6; doc 07 v2.2). D2 and F2 reopened (D2-13, F2-12, F2-13) | The user asked for a card form and a code sent by email or SMS following the customer's preference; they chose the account page for the number, a fake SMS sender until a provider is picked, and the prototype first | `docs/01-product-requirements.md`, `docs/02-architecture.md`, `docs/03-data-model.md`, `docs/04-booking-and-seat-holds.md`, `docs/06-design-system.md`, `docs/07-implementation-plan.md`, `design/d2-customer/{app.js,i18n-customer.js,index.html,styles.css}`, `PROJECT_STATUS.md` |
 | 2026-12-30 | README: two tabs or two browsers don't see each other's seat holds in the mock; shared live holds come with the real API in B2 | The user held the same seats from two browsers; the mock keeps holds per tab by design (docs/07 B2 "done when"), so the user chose to leave it for B2 | `README.md` |
 | 2026-12-29 | F2-10 and F2-11: the Playwright customer journey in the four languages; F2 closed. Two fixes found on the way: the assistant conversation now restarts on sign-in and sign-out (docs/05 §B1 asked for it, the frontend didn't do it yet), and the mock's "Find 3 seats" now tries each showtime it just suggested instead of only the first (late in the evening the first was nearly full and the reply said nothing was found) | F2 steps; docs/05 §B1 | `apps/web/e2e/customer.spec.ts`, `apps/web/src/features/assistant/{chat.ts,useAssistantChat.ts,assistant.test.tsx}`, `apps/web/src/mocks/server/assistant.ts`, `PROJECT_STATUS.md` |

@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; designed in D2, waiting for the user's approval) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 

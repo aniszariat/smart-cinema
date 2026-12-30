@@ -1,6 +1,6 @@
 # Smart Cinema: Product requirements
 
-Status: agreed during planning (2026-12-25) · Version 1.3 (2026-12-30): card payment with test cards and a confirmation code by email or SMS (designed in D2, waiting for the user's approval) (1.2: deleting an account needs the password and waits until no booking is upcoming; 1.1: the register form asks to accept the terms of use)
+Status: agreed during planning (2026-12-25) · Version 1.3 (2026-12-30): card payment with test cards and a confirmation code by email or SMS (approved with the D2 prototype on 2026-12-30) (1.2: deleting an account needs the password and waits until no booking is upcoming; 1.1: the register form asks to accept the terms of use)
 
 Rules marked with `*` are defaults proposed while writing these docs. They were not discussed explicitly and can be changed freely.
 

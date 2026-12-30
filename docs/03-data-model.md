@@ -1,6 +1,6 @@
 # Smart Cinema: Data model
 
-Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-30): mobile number and payment-code channel on `users`, `payment_challenges`, card brand and last 4 digits on `payments`, the one hold extension at payment (designed in D2, waiting for the user's approval) (1.1: `cities` table and `films.year` added with the F1 catalogue contract)
+Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-30): mobile number and payment-code channel on `users`, `payment_challenges`, card brand and last 4 digits on `payments`, the one hold extension at payment (approved with the D2 prototype on 2026-12-30) (1.1: `cities` table and `films.year` added with the F1 catalogue contract)
 
 PostgreSQL, managed with Drizzle migrations. Names use `snake_case`. Every table has a `uuid` primary key (`gen_random_uuid()`) unless noted, plus `created_at` / `updated_at` (`timestamptz`, default `now()`) where useful.
 

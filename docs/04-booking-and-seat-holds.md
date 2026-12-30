@@ -1,6 +1,6 @@
 # Smart Cinema: Booking and seat holds
 
-Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-30): payment in two steps, the card then a confirmation code, with one hold extension (designed in D2, waiting for the user's approval) (1.1: when the page releases a hold; how "Best available" moves one)
+Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-30): payment in two steps, the card then a confirmation code, with one hold extension (approved with the D2 prototype on 2026-12-30) (1.1: when the page releases a hold; how "Best available" moves one)
 
 This is the most critical part of the system. It explains how a seat is held, paid for, cancelled and checked in without ever being given to two people.
 
