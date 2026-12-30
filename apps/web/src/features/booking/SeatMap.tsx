@@ -1,4 +1,4 @@
-import type { Seat, SeatMapStatus, ShowtimeDetail } from '@smart-cinema/shared';
+import type { Price, Seat, SeatMapStatus } from '@smart-cinema/shared';
 import { useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -39,7 +39,8 @@ export function SeatIcon({ status }: { status: SeatMapStatus }) {
 
 interface SeatMapProps {
   grid: SeatGrid;
-  showtime: ShowtimeDetail;
+  /** The showtime's prices, read out with each seat; none in the back office's preview. */
+  prices?: readonly Pick<Price, 'seatType' | 'priceTnd'>[];
   /** Seat size in px; the rest of the map scales with it. */
   seatSize: number;
   statusOf: (seat: Seat) => SeatMapStatus;
@@ -54,12 +55,12 @@ interface SeatMapProps {
  * aisles as narrower empty columns. One seat at a time takes keyboard focus; the arrow keys move it
  * (docs/06 §10).
  */
-export function SeatMap({ grid, showtime, seatSize, statusOf, onToggle, lost, ref }: SeatMapProps) {
+export function SeatMap({ grid, prices, seatSize, statusOf, onToggle, lost, ref }: SeatMapProps) {
   const { t } = useTranslation();
   const lang = useLocale();
   const [focusId, setFocusId] = useState<string | null>(null);
 
-  const prices = new Map(showtime.prices.map((price) => [price.seatType, price.priceTnd]));
+  const priceOf = new Map(prices?.map((price) => [price.seatType, price.priceTnd]));
   const focused =
     (focusId !== null ? grid.byId.get(focusId) : undefined) ??
     startingSeat(
@@ -68,14 +69,16 @@ export function SeatMap({ grid, showtime, seatSize, statusOf, onToggle, lost, re
       (seat) => statusOf(seat) === 'available',
     );
 
-  const label = (seat: Seat, status: SeatMapStatus) =>
-    t('seats.seatLabel', {
+  const label = (seat: Seat, status: SeatMapStatus) => {
+    const price = priceOf.get(seat.type);
+    return t(price === undefined ? 'seats.seatLabelNoPrice' : 'seats.seatLabel', {
       row: seat.row,
       number: seat.number,
       type: t(`seats.type.${seat.type}`),
-      price: formatPrice(prices.get(seat.type) ?? 0, lang),
+      price: price === undefined ? '' : formatPrice(price, lang),
       status: t(`seats.status.${status}`),
     });
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!focused || !isArrowKey(event.key)) return;

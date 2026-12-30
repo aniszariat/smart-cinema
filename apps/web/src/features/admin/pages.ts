@@ -7,3 +7,12 @@ export const DashboardPage = lazy(() =>
 export const ReportsPage = lazy(() =>
   import('./reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
 );
+export const CinemasPage = lazy(() =>
+  import('./cinemas/CinemasPage').then((m) => ({ default: m.CinemasPage })),
+);
+export const CinemaPage = lazy(() =>
+  import('./cinemas/CinemaPage').then((m) => ({ default: m.CinemaPage })),
+);
+export const LayoutEditorPage = lazy(() =>
+  import('./cinemas/layout/LayoutEditorPage').then((m) => ({ default: m.LayoutEditorPage })),
+);

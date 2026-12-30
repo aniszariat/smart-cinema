@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 
 import { SectionGuard } from './AdminLayout';
 import type { AdminSection } from './navigation';
-import { DashboardPage, ReportsPage } from './pages';
+import { CinemaPage, CinemasPage, DashboardPage, LayoutEditorPage, ReportsPage } from './pages';
 import { SectionPage } from './SectionPage';
 
 /** The back office's pages, by route (docs/02 §8.1). */
@@ -38,9 +38,9 @@ const PAGES: Record<AdminPageName, { section: AdminSection; Component: Component
   film: { section: 'films', Component: heading('nav.films') },
   newFilm: { section: 'films', Component: heading('nav.films') },
   tmdb: { section: 'films', Component: heading('nav.films') },
-  cinemas: { section: 'cinemas', Component: heading('nav.cinemas') },
-  cinema: { section: 'screens', Component: heading('nav.screens') },
-  layout: { section: 'screens', Component: heading('nav.screens') },
+  cinemas: { section: 'cinemas', Component: CinemasPage },
+  cinema: { section: 'screens', Component: CinemaPage },
+  layout: { section: 'screens', Component: LayoutEditorPage },
   bookings: { section: 'bookings', Component: heading('nav.bookings') },
   feedback: { section: 'feedback', Component: heading('nav.feedback') },
   staff: { section: 'staff', Component: heading('nav.staff') },

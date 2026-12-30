@@ -243,6 +243,7 @@
     "closedBody": "Choisissez une autre séance pour ce film.",
     "otherShowtimes": "Voir les autres séances",
     "seatLabel": "Rang {{row}}, place {{number}}, {{type}}, {{price}}, {{status}}",
+    "seatLabelNoPrice": "Rang {{row}}, place {{number}}, {{type}}, {{status}}",
     "type": {
       "standard": "standard",
       "couple": "siège duo"

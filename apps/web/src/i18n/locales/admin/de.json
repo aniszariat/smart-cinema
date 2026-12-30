@@ -53,7 +53,9 @@
     "toDashboard": "Zum Dashboard"
   },
   "unit": {
-    "tnd": "TND"
+    "tnd": "TND",
+    "minutes_one": "{{count}} Min.",
+    "minutes_other": "{{count}} Min."
   },
   "feedbackStatus": {
     "new": "neu",
@@ -192,5 +194,212 @@
       "occupancy": "Keine Vorstellungen in diesem Zeitraum.",
       "feedback": "Keine Bewertungen in diesem Zeitraum."
     }
+  },
+  "form": {
+    "required": "Füllen Sie dieses Feld aus.",
+    "tooLong": "Verwenden Sie höchstens {{max}} Zeichen.",
+    "cancel": "Abbrechen",
+    "saveChanges": "Änderungen speichern"
+  },
+  "breadcrumb": "Brotkrumennavigation",
+  "status": {
+    "active": "Aktiv",
+    "inactive": "Inaktiv"
+  },
+  "cinemas": {
+    "lead": "Die Kinos der Kette, ihre Säle und die Minuten rund um jede Vorstellung.",
+    "add": "Kino hinzufügen",
+    "search": "Suchen",
+    "searchPlaceholder": "Name oder Stadt",
+    "status": "Status",
+    "statusAll": "Alle",
+    "col": {
+      "cinema": "Kino",
+      "city": "Stadt",
+      "screens": "Säle",
+      "formats": "Formate",
+      "preshow": "Vorprogramm",
+      "cleaning": "Reinigung",
+      "status": "Status"
+    },
+    "count": "{{cinemas}} · {{screens}}",
+    "cinemas_one": "{{count}} Kino",
+    "cinemas_other": "{{count}} Kinos",
+    "screens_one": "{{count}} Saal",
+    "screens_other": "{{count}} Säle",
+    "none": "Kein Kino passt zu diesen Filtern.",
+    "clear": "Filter zurücksetzen",
+    "empty": "Noch keine Kinos. Fügen Sie das erste hinzu.",
+    "note": "Vorprogramm: Werbung und Trailer vor dem Film, zum Ende jeder Vorstellung hinzugerechnet. Reinigung: der Abstand, den der Planer bis zur nächsten Vorstellung im selben Saal freihält.",
+    "new": {
+      "title": "Kino hinzufügen",
+      "lead": "Kunden sehen es erst, wenn Sie es aktivieren. Fügen Sie danach Säle und Preise hinzu.",
+      "submit": "Kino hinzufügen",
+      "done": "{{name}} hinzugefügt. Fügen Sie jetzt Säle und Preise hinzu."
+    }
+  },
+  "cinema": {
+    "lead": "{{city}} · {{screens}} · Leitung: {{manager}}",
+    "leadNoManager": "{{city}} · {{screens}} · noch keine Leitung",
+    "screens_one": "{{count}} Saal",
+    "screens_other": "{{count}} Säle",
+    "notFound": "Dieses Kino ist nicht in Ihrem Backoffice",
+    "notFoundBody": "Es wurde vielleicht entfernt oder gehört zum Team eines anderen Kinos.",
+    "toCinemas": "Zu den Kinos",
+    "details": "Angaben",
+    "detailsNote": "Nur Super-Admins ändern diese Angaben. Kunden sehen Name, Adresse und Karte.",
+    "detailsNoteManager": "Ein Super-Admin ändert diese Angaben. Kunden sehen Name, Adresse und Karte.",
+    "field": {
+      "name": "Name",
+      "city": "Stadt",
+      "cityPick": "Stadt wählen",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "latitude": "Breitengrad",
+      "longitude": "Längengrad",
+      "preshow": "Minuten Vorprogramm",
+      "preshowHint": "Werbung und Trailer vor dem Film",
+      "cleaning": "Minuten Reinigung",
+      "cleaningHint": "Abstand bis zur nächsten Vorstellung",
+      "active": "Aktiv: für Kunden sichtbar und im Verkauf"
+    },
+    "error": {
+      "latitude": "Geben Sie einen Breitengrad von -90 bis 90 ein, etwa 36.8065.",
+      "longitude": "Geben Sie einen Längengrad von -180 bis 180 ein, etwa 10.1815.",
+      "preshow": "Geben Sie ganze Minuten von 0 bis 60 ein.",
+      "cleaning": "Geben Sie ganze Minuten von 0 bis 120 ein.",
+      "price": "Geben Sie ganze Dinar ein, mindestens 1."
+    },
+    "saved": "{{name}} gespeichert.",
+    "screensTitle": "Säle",
+    "screensNote": "Eine neue Saalplan-Version gilt für Vorstellungen, die nach dem Speichern angelegt werden.",
+    "addScreen": "Saal hinzufügen",
+    "col": {
+      "screen": "Saal",
+      "formats": "Formate",
+      "capacity": "Kapazität",
+      "layout": "Saalplan",
+      "actions": "Aktionen",
+      "format": "Format",
+      "standard": "Standardsitz",
+      "couple": "Pärchensitz"
+    },
+    "capacity": "{{people}} · {{couples}}",
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen",
+    "couples_one": "{{count}} Pärchensitz",
+    "couples_other": "{{count}} Pärchensitze",
+    "couplesNone": "keine Pärchensitze",
+    "noSeats": "Noch keine Sitze",
+    "layoutVersion": "Version {{version}} · {{date}}",
+    "noLayout": "Noch nicht gezeichnet",
+    "editLayout": "Saalplan bearbeiten",
+    "drawLayout": "Saalplan zeichnen",
+    "edit": "Bearbeiten",
+    "editScreen": "{{name}} bearbeiten",
+    "screenOff": "Deaktiviert",
+    "noScreens": "Noch keine Säle. Fügen Sie einen hinzu und zeichnen Sie dann seinen Saalplan.",
+    "prices": "Preisliste",
+    "pricesNote": "Ganze TND für jedes Format und jede Sitzart. Ein Pärchensitz hat einen Preis für zwei Personen. Jede Buchung behält ihren bezahlten Preis, Änderungen gelten also nur für neue Buchungen.",
+    "priceLabel": "{{type}} in {{format}}",
+    "savePrices": "Preise speichern",
+    "pricesSaved": "Preise gespeichert. Neue Buchungen verwenden sie.",
+    "noPrices": "Preise erscheinen hier für die Formate der Säle mit Saalplan."
+  },
+  "screen": {
+    "addTitle": "Saal hinzufügen",
+    "editTitle": "{{name}} bearbeiten",
+    "addLead": "Den Saalplan zeichnen Sie, sobald der Saal angelegt ist.",
+    "editLead": "Name, Formate und Status gelten für alle Saalplan-Versionen.",
+    "name": "Name",
+    "nameHint": "Zum Beispiel Salle 9",
+    "formats": "Formate",
+    "formatsError": "Wählen Sie mindestens ein Format.",
+    "active": "Aktiv: Vorstellungen können darin geplant werden",
+    "add": "Saal hinzufügen",
+    "save": "Saal speichern",
+    "added": "{{name}} hinzugefügt. Zeichnen Sie jetzt den Saalplan.",
+    "saved": "{{name}} gespeichert.",
+    "nameTaken": "Ein anderer Saal dieses Kinos hat diesen Namen. Wählen Sie einen anderen."
+  },
+  "layout": {
+    "title": "Saalplan · {{screen}}",
+    "titlePlain": "Saalplan",
+    "lead": "Sie bearbeiten eine Kopie von Version {{version}}. Gespeicherte Versionen ändern sich nie: Vorstellungen behalten die Version, mit der sie angelegt wurden.",
+    "leadFirst": "{{screen}} hat noch keine Sitze. Platzieren Sie sie und speichern Sie die erste Version.",
+    "notFound": "Dieser Saal ist nicht in Ihrem Backoffice",
+    "notFoundBody": "Er gehört vielleicht zum Team eines anderen Kinos.",
+    "view": "Ansicht",
+    "edit": "Bearbeiten",
+    "preview": "Kundenansicht",
+    "save": "Als neue Version speichern",
+    "saved": "Als Version {{version}} gespeichert. Vorstellungen, die Sie ab jetzt in {{screen}} anlegen, verwenden sie.",
+    "savedKeep_one": "Die anstehende Vorstellung behält ihre Version.",
+    "savedKeep_other": "Die {{count}} anstehenden Vorstellungen behalten ihre Version.",
+    "layout": "Saalplan",
+    "grid": "Sitzraster",
+    "tool": "Werkzeug",
+    "tools": {
+      "standard": "Standardsitz",
+      "couple": "Pärchensitz",
+      "eraser": "Radierer",
+      "label": "Reihen und Nummern"
+    },
+    "hint": {
+      "standard": "Klicken Sie auf ein leeres Feld für einen Standardsitz oder ziehen Sie über mehrere Felder. Die Platznummern passen sich selbst an.",
+      "couple": "Klicken Sie auf ein Feld für einen Pärchensitz über dieses und das nächste Feld. Er zählt als 2 Personen.",
+      "eraser": "Klicken Sie auf einen Sitz, um ihn zu entfernen, oder ziehen Sie über mehrere Sitze. Leere Felder sind Gänge.",
+      "label": "Reihen und Platznummern folgen der Reihenfolge (A, B, C … und 1, 2, 3 …). Tippen Sie eine ein, um sie zu ändern; leeren Sie sie, um zur Reihenfolge zurückzukehren."
+    },
+    "addRow": "Reihe hinzufügen",
+    "addColumn": "Spalte hinzufügen",
+    "cell": {
+      "seat": "Reihe {{row}}, Platz {{number}}, {{type}}",
+      "empty": "Reihe {{row}}, Spalte {{column}}, leer"
+    },
+    "type": {
+      "standard": "Standard",
+      "couple": "Pärchensitz"
+    },
+    "rowLabel": "Bezeichnung der Reihe {{row}}",
+    "seatNumber": "Nummer des Platzes in Reihe {{row}}, Spalte {{column}}",
+    "legend": {
+      "label": "Was das Raster zeigt",
+      "standard": "Standardsitz",
+      "couple": "Pärchensitz · 2 Personen",
+      "empty": "Gang oder leer"
+    },
+    "previewNote": "So sehen es die Kunden. Wählen Sie Plätze zum Ausprobieren: Es wird nichts reserviert.",
+    "previewEmpty": "Platzieren Sie Sitze, um die Kundenansicht zu sehen.",
+    "capacity": "Kapazität",
+    "people_one": "Person",
+    "people_other": "Personen",
+    "standard": "Standardsitze",
+    "couple": "Pärchensitze",
+    "usedRows": "Reihen mit Sitzen",
+    "unsaved_one": "Nicht gespeicherte Änderungen. Version {{version}} hatte {{count}} Person.",
+    "unsaved_other": "Nicht gespeicherte Änderungen. Version {{version}} hatte {{count}} Personen.",
+    "unsavedFirst": "Nicht gespeicherte Änderungen.",
+    "versions": "Versionen",
+    "version": "Version {{version}}",
+    "versionCurrent": "Version {{version}} · aktuell",
+    "noVersions": "Noch keine Version gespeichert.",
+    "usage": {
+      "current": "neue Vorstellungen verwenden sie",
+      "upcoming_one": "{{count}} anstehende Vorstellung verwendet sie noch",
+      "upcoming_other": "{{count}} anstehende Vorstellungen verwenden sie noch",
+      "none": "keine anstehenden Vorstellungen"
+    },
+    "problem": {
+      "empty": "Platzieren Sie vor dem Speichern mindestens einen Sitz.",
+      "label": "Reihe {{row}} braucht eine Bezeichnung: bis zu 3 Buchstaben oder Ziffern.",
+      "number": "Platznummern gehen von 1 bis 99.",
+      "duplicate": "Zwei Plätze heißen {{seat}}. Ändern Sie eine Reihe oder eine Platznummer.",
+      "overlap": "Einige Sitze überlappen. Radieren Sie sie aus und platzieren Sie sie neu."
+    },
+    "leaveTitle": "Ohne Speichern verlassen?",
+    "leaveBody": "Ihre Änderungen am Saalplan gehen verloren.",
+    "leave": "Ohne Speichern verlassen",
+    "stay": "Weiter bearbeiten"
   }
 }

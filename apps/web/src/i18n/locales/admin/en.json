@@ -53,7 +53,9 @@
     "toDashboard": "Go to the dashboard"
   },
   "unit": {
-    "tnd": "TND"
+    "tnd": "TND",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
   },
   "feedbackStatus": {
     "new": "new",
@@ -192,5 +194,212 @@
       "occupancy": "No showtimes in this period.",
       "feedback": "No screening feedback in this period."
     }
+  },
+  "form": {
+    "required": "Fill in this field.",
+    "tooLong": "Use at most {{max}} characters.",
+    "cancel": "Cancel",
+    "saveChanges": "Save changes"
+  },
+  "breadcrumb": "Breadcrumb",
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "cinemas": {
+    "lead": "The chain’s cinemas, their screens and the minutes added around each show.",
+    "add": "Add a cinema",
+    "search": "Search",
+    "searchPlaceholder": "Name or city",
+    "status": "Status",
+    "statusAll": "All",
+    "col": {
+      "cinema": "Cinema",
+      "city": "City",
+      "screens": "Screens",
+      "formats": "Formats",
+      "preshow": "Pre-show",
+      "cleaning": "Cleaning",
+      "status": "Status"
+    },
+    "count": "{{cinemas}} · {{screens}}",
+    "cinemas_one": "{{count}} cinema",
+    "cinemas_other": "{{count}} cinemas",
+    "screens_one": "{{count}} screen",
+    "screens_other": "{{count}} screens",
+    "none": "No cinema matches these filters.",
+    "clear": "Clear the filters",
+    "empty": "No cinemas yet. Add the first one.",
+    "note": "Pre-show: ads and trailers before the film, added to every showtime’s end. Cleaning: the gap the planner keeps before the next show on the same screen.",
+    "new": {
+      "title": "Add a cinema",
+      "lead": "Customers don’t see it until you make it active. Add its screens and prices next.",
+      "submit": "Add cinema",
+      "done": "{{name}} added. Add its screens and prices next."
+    }
+  },
+  "cinema": {
+    "lead": "{{city}} · {{screens}} · manager: {{manager}}",
+    "leadNoManager": "{{city}} · {{screens}} · no manager yet",
+    "screens_one": "{{count}} screen",
+    "screens_other": "{{count}} screens",
+    "notFound": "This cinema isn’t in your back office",
+    "notFoundBody": "It may have been removed, or it belongs to another cinema’s team.",
+    "toCinemas": "Go to the cinemas",
+    "details": "Details",
+    "detailsNote": "Only super admins change these. Customers see the name, address and map.",
+    "detailsNoteManager": "A super admin changes these. Customers see the name, address and map.",
+    "field": {
+      "name": "Name",
+      "city": "City",
+      "cityPick": "Pick a city",
+      "phone": "Phone",
+      "address": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "preshow": "Pre-show minutes",
+      "preshowHint": "Ads and trailers before the film",
+      "cleaning": "Cleaning minutes",
+      "cleaningHint": "Gap kept before the next show",
+      "active": "Active: shown to customers and open for sale"
+    },
+    "error": {
+      "latitude": "Enter a latitude from -90 to 90, such as 36.8065.",
+      "longitude": "Enter a longitude from -180 to 180, such as 10.1815.",
+      "preshow": "Enter whole minutes from 0 to 60.",
+      "cleaning": "Enter whole minutes from 0 to 120.",
+      "price": "Enter whole dinars, 1 or more."
+    },
+    "saved": "{{name}} saved.",
+    "screensTitle": "Screens",
+    "screensNote": "A new layout version is used by showtimes created after it’s saved.",
+    "addScreen": "Add a screen",
+    "col": {
+      "screen": "Screen",
+      "formats": "Formats",
+      "capacity": "Capacity",
+      "layout": "Seat layout",
+      "actions": "Actions",
+      "format": "Format",
+      "standard": "Standard seat",
+      "couple": "Couple seat"
+    },
+    "capacity": "{{people}} · {{couples}}",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "couples_one": "{{count}} couple seat",
+    "couples_other": "{{count}} couple seats",
+    "couplesNone": "no couple seats",
+    "noSeats": "No seats yet",
+    "layoutVersion": "Version {{version}} · {{date}}",
+    "noLayout": "Not drawn yet",
+    "editLayout": "Edit seat layout",
+    "drawLayout": "Draw the seat layout",
+    "edit": "Edit",
+    "editScreen": "Edit {{name}}",
+    "screenOff": "Turned off",
+    "noScreens": "No screens yet. Add one, then draw its seat layout.",
+    "prices": "Price list",
+    "pricesNote": "Whole TND for each format and seat type. A couple seat is one price for two people. Each booking keeps the price it was paid at, so changes apply to new bookings only.",
+    "priceLabel": "{{type}} in {{format}}",
+    "savePrices": "Save prices",
+    "pricesSaved": "Prices saved. New bookings use them.",
+    "noPrices": "Prices appear here for the formats of its screens that have a seat layout."
+  },
+  "screen": {
+    "addTitle": "Add a screen",
+    "editTitle": "Edit {{name}}",
+    "addLead": "You draw its seat layout once it’s added.",
+    "editLead": "The name, formats and status apply to every layout version.",
+    "name": "Name",
+    "nameHint": "For example Salle 9",
+    "formats": "Formats",
+    "formatsError": "Pick at least one format.",
+    "active": "Turned on: showtimes can be planned on it",
+    "add": "Add screen",
+    "save": "Save screen",
+    "added": "{{name}} added. Draw its seat layout next.",
+    "saved": "{{name}} saved.",
+    "nameTaken": "Another screen of this cinema has this name. Pick another one."
+  },
+  "layout": {
+    "title": "Seat layout · {{screen}}",
+    "titlePlain": "Seat layout",
+    "lead": "Editing a copy of version {{version}}. Saved versions never change: showtimes keep the version they were created with.",
+    "leadFirst": "{{screen}} has no seats yet. Place them, then save the first version.",
+    "notFound": "This screen isn’t in your back office",
+    "notFoundBody": "It may belong to another cinema’s team.",
+    "view": "View",
+    "edit": "Edit",
+    "preview": "Customer view",
+    "save": "Save as new version",
+    "saved": "Saved as version {{version}}. Showtimes you create on {{screen}} from now on use it.",
+    "savedKeep_one": "The upcoming showtime keeps its version.",
+    "savedKeep_other": "The {{count}} upcoming showtimes keep their version.",
+    "layout": "Layout",
+    "grid": "Seat grid",
+    "tool": "Tool",
+    "tools": {
+      "standard": "Standard seat",
+      "couple": "Couple seat",
+      "eraser": "Eraser",
+      "label": "Labels and numbers"
+    },
+    "hint": {
+      "standard": "Click an empty cell to add a standard seat, or drag across cells. Seat numbers update by themselves.",
+      "couple": "Click a cell to add a couple seat across it and the next cell. It counts as 2 people.",
+      "eraser": "Click a seat to remove it, or drag across seats. Empty cells are aisles.",
+      "label": "Row labels and seat numbers follow the order (A, B, C… and 1, 2, 3…). Type in one to change it; empty it to go back to the order."
+    },
+    "addRow": "Add a row",
+    "addColumn": "Add a column",
+    "cell": {
+      "seat": "Row {{row}}, seat {{number}}, {{type}}",
+      "empty": "Row {{row}}, column {{column}}, empty"
+    },
+    "type": {
+      "standard": "standard",
+      "couple": "couple seat"
+    },
+    "rowLabel": "Label of row {{row}}",
+    "seatNumber": "Number of the seat in row {{row}}, column {{column}}",
+    "legend": {
+      "label": "What the grid shows",
+      "standard": "Standard seat",
+      "couple": "Couple seat · 2 people",
+      "empty": "Aisle or empty"
+    },
+    "previewNote": "As customers will see it. Pick seats to try it out: nothing is held.",
+    "previewEmpty": "Place seats to see the customer view.",
+    "capacity": "Capacity",
+    "people_one": "person",
+    "people_other": "people",
+    "standard": "Standard seats",
+    "couple": "Couple seats",
+    "usedRows": "Rows with seats",
+    "unsaved_one": "Unsaved changes. Version {{version}} had {{count}} person.",
+    "unsaved_other": "Unsaved changes. Version {{version}} had {{count}} people.",
+    "unsavedFirst": "Unsaved changes.",
+    "versions": "Versions",
+    "version": "Version {{version}}",
+    "versionCurrent": "Version {{version}} · current",
+    "noVersions": "No version saved yet.",
+    "usage": {
+      "current": "new showtimes use it",
+      "upcoming_one": "{{count}} upcoming showtime still uses it",
+      "upcoming_other": "{{count}} upcoming showtimes still use it",
+      "none": "no upcoming showtimes"
+    },
+    "problem": {
+      "empty": "Place at least one seat before saving.",
+      "label": "Row {{row}} needs a label: up to 3 letters or digits.",
+      "number": "Seat numbers go from 1 to 99.",
+      "duplicate": "Two seats are called {{seat}}. Change a row label or a seat number.",
+      "overlap": "Some seats overlap. Erase them and place them again."
+    },
+    "leaveTitle": "Leave without saving?",
+    "leaveBody": "Your changes to the seat layout will be lost.",
+    "leave": "Leave without saving",
+    "stay": "Keep editing"
   }
 }

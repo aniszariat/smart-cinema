@@ -282,7 +282,7 @@ function SeatPicker({
           <SeatMap
             ref={mapElement}
             grid={grid}
-            showtime={showtime}
+            prices={showtime.prices}
             seatSize={seatSize}
             statusOf={hold.statusOf}
             onToggle={hold.toggle}

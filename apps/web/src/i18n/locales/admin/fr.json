@@ -54,7 +54,10 @@
     "toDashboard": "Aller au tableau de bord"
   },
   "unit": {
-    "tnd": "DT"
+    "tnd": "DT",
+    "minutes_one": "{{count}} min",
+    "minutes_many": "{{count}} min",
+    "minutes_other": "{{count}} min"
   },
   "feedbackStatus": {
     "new": "nouveau",
@@ -197,5 +200,221 @@
       "occupancy": "Aucune séance sur cette période.",
       "feedback": "Aucun avis sur cette période."
     }
+  },
+  "form": {
+    "required": "Remplissez ce champ.",
+    "tooLong": "Utilisez {{max}} caractères au plus.",
+    "cancel": "Annuler",
+    "saveChanges": "Enregistrer les modifications"
+  },
+  "breadcrumb": "Fil d’Ariane",
+  "status": {
+    "active": "Actif",
+    "inactive": "Inactif"
+  },
+  "cinemas": {
+    "lead": "Les cinémas de la chaîne, leurs salles et les minutes ajoutées autour de chaque séance.",
+    "add": "Ajouter un cinéma",
+    "search": "Rechercher",
+    "searchPlaceholder": "Nom ou ville",
+    "status": "Statut",
+    "statusAll": "Tous",
+    "col": {
+      "cinema": "Cinéma",
+      "city": "Ville",
+      "screens": "Salles",
+      "formats": "Formats",
+      "preshow": "Avant-séance",
+      "cleaning": "Nettoyage",
+      "status": "Statut"
+    },
+    "count": "{{cinemas}} · {{screens}}",
+    "cinemas_one": "{{count}} cinéma",
+    "cinemas_many": "{{count}} de cinémas",
+    "cinemas_other": "{{count}} cinémas",
+    "screens_one": "{{count}} salle",
+    "screens_many": "{{count}} de salles",
+    "screens_other": "{{count}} salles",
+    "none": "Aucun cinéma ne correspond à ces filtres.",
+    "clear": "Effacer les filtres",
+    "empty": "Aucun cinéma pour l’instant. Ajoutez le premier.",
+    "note": "Avant-séance : publicités et bandes-annonces avant le film, ajoutées à la fin de chaque séance. Nettoyage : l’écart que le planning garde avant la séance suivante dans la même salle.",
+    "new": {
+      "title": "Ajouter un cinéma",
+      "lead": "Les clients ne le voient pas tant que vous ne l’activez pas. Ajoutez ensuite ses salles et ses tarifs.",
+      "submit": "Ajouter le cinéma",
+      "done": "{{name}} ajouté. Ajoutez maintenant ses salles et ses tarifs."
+    }
+  },
+  "cinema": {
+    "lead": "{{city}} · {{screens}} · responsable : {{manager}}",
+    "leadNoManager": "{{city}} · {{screens}} · pas encore de responsable",
+    "screens_one": "{{count}} salle",
+    "screens_many": "{{count}} de salles",
+    "screens_other": "{{count}} salles",
+    "notFound": "Ce cinéma n’est pas dans votre back-office",
+    "notFoundBody": "Il a peut-être été retiré, ou il relève de l’équipe d’un autre cinéma.",
+    "toCinemas": "Aller aux cinémas",
+    "details": "Informations",
+    "detailsNote": "Seuls les super-administrateurs les modifient. Les clients voient le nom, l’adresse et la carte.",
+    "detailsNoteManager": "Un super-administrateur les modifie. Les clients voient le nom, l’adresse et la carte.",
+    "field": {
+      "name": "Nom",
+      "city": "Ville",
+      "cityPick": "Choisissez une ville",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "preshow": "Minutes d’avant-séance",
+      "preshowHint": "Publicités et bandes-annonces avant le film",
+      "cleaning": "Minutes de nettoyage",
+      "cleaningHint": "Écart gardé avant la séance suivante",
+      "active": "Actif : visible par les clients et ouvert à la vente"
+    },
+    "error": {
+      "latitude": "Saisissez une latitude entre -90 et 90, par exemple 36.8065.",
+      "longitude": "Saisissez une longitude entre -180 et 180, par exemple 10.1815.",
+      "preshow": "Saisissez un nombre entier de minutes, de 0 à 60.",
+      "cleaning": "Saisissez un nombre entier de minutes, de 0 à 120.",
+      "price": "Saisissez un nombre entier de dinars, 1 ou plus."
+    },
+    "saved": "{{name}} enregistré.",
+    "screensTitle": "Salles",
+    "screensNote": "Une nouvelle version du plan sert aux séances créées après son enregistrement.",
+    "addScreen": "Ajouter une salle",
+    "col": {
+      "screen": "Salle",
+      "formats": "Formats",
+      "capacity": "Capacité",
+      "layout": "Plan de salle",
+      "actions": "Actions",
+      "format": "Format",
+      "standard": "Siège standard",
+      "couple": "Siège duo"
+    },
+    "capacity": "{{people}} · {{couples}}",
+    "people_one": "{{count}} personne",
+    "people_many": "{{count}} de personnes",
+    "people_other": "{{count}} personnes",
+    "couples_one": "{{count}} siège duo",
+    "couples_many": "{{count}} de sièges duo",
+    "couples_other": "{{count}} sièges duo",
+    "couplesNone": "aucun siège duo",
+    "noSeats": "Pas encore de sièges",
+    "layoutVersion": "Version {{version}} · {{date}}",
+    "noLayout": "Pas encore dessiné",
+    "editLayout": "Modifier le plan",
+    "drawLayout": "Dessiner le plan",
+    "edit": "Modifier",
+    "editScreen": "Modifier {{name}}",
+    "screenOff": "Désactivée",
+    "noScreens": "Aucune salle pour l’instant. Ajoutez-en une, puis dessinez son plan.",
+    "prices": "Grille tarifaire",
+    "pricesNote": "Des dinars entiers pour chaque format et type de siège. Un siège duo a un seul prix pour deux personnes. Chaque réservation garde le prix payé : les changements valent pour les nouvelles réservations.",
+    "priceLabel": "{{type}} en {{format}}",
+    "savePrices": "Enregistrer les tarifs",
+    "pricesSaved": "Tarifs enregistrés. Les nouvelles réservations les utilisent.",
+    "noPrices": "Les tarifs apparaissent ici pour les formats de ses salles qui ont un plan."
+  },
+  "screen": {
+    "addTitle": "Ajouter une salle",
+    "editTitle": "Modifier {{name}}",
+    "addLead": "Vous dessinerez son plan une fois la salle ajoutée.",
+    "editLead": "Le nom, les formats et le statut valent pour toutes les versions du plan.",
+    "name": "Nom",
+    "nameHint": "Par exemple Salle 9",
+    "formats": "Formats",
+    "formatsError": "Choisissez au moins un format.",
+    "active": "Activée : des séances peuvent y être planifiées",
+    "add": "Ajouter la salle",
+    "save": "Enregistrer la salle",
+    "added": "{{name}} ajoutée. Dessinez maintenant son plan.",
+    "saved": "{{name}} enregistrée.",
+    "nameTaken": "Une autre salle de ce cinéma porte ce nom. Choisissez-en un autre."
+  },
+  "layout": {
+    "title": "Plan de salle · {{screen}}",
+    "titlePlain": "Plan de salle",
+    "lead": "Vous modifiez une copie de la version {{version}}. Les versions enregistrées ne changent jamais : les séances gardent celle avec laquelle elles ont été créées.",
+    "leadFirst": "{{screen}} n’a pas encore de sièges. Placez-les, puis enregistrez la première version.",
+    "notFound": "Cette salle n’est pas dans votre back-office",
+    "notFoundBody": "Elle relève peut-être de l’équipe d’un autre cinéma.",
+    "view": "Affichage",
+    "edit": "Modifier",
+    "preview": "Vue client",
+    "save": "Enregistrer une nouvelle version",
+    "saved": "Enregistré comme version {{version}}. Les séances que vous créez désormais dans {{screen}} l’utilisent.",
+    "savedKeep_one": "La séance à venir garde sa version.",
+    "savedKeep_many": "Les {{count}} de séances à venir gardent leur version.",
+    "savedKeep_other": "Les {{count}} séances à venir gardent leur version.",
+    "layout": "Plan",
+    "grid": "Grille des sièges",
+    "tool": "Outil",
+    "tools": {
+      "standard": "Siège standard",
+      "couple": "Siège duo",
+      "eraser": "Gomme",
+      "label": "Rangs et numéros"
+    },
+    "hint": {
+      "standard": "Cliquez sur une case vide pour ajouter un siège standard, ou faites glisser sur plusieurs cases. Les numéros se mettent à jour tout seuls.",
+      "couple": "Cliquez sur une case pour ajouter un siège duo sur elle et la suivante. Il compte pour 2 personnes.",
+      "eraser": "Cliquez sur un siège pour le retirer, ou faites glisser sur plusieurs sièges. Les cases vides sont des allées.",
+      "label": "Les rangs et les numéros suivent l’ordre (A, B, C… et 1, 2, 3…). Saisissez-en un pour le changer ; videz-le pour revenir à l’ordre."
+    },
+    "addRow": "Ajouter un rang",
+    "addColumn": "Ajouter une colonne",
+    "cell": {
+      "seat": "Rang {{row}}, place {{number}}, {{type}}",
+      "empty": "Rang {{row}}, colonne {{column}}, vide"
+    },
+    "type": {
+      "standard": "standard",
+      "couple": "siège duo"
+    },
+    "rowLabel": "Nom du rang {{row}}",
+    "seatNumber": "Numéro de la place du rang {{row}}, colonne {{column}}",
+    "legend": {
+      "label": "Ce que montre la grille",
+      "standard": "Siège standard",
+      "couple": "Siège duo · 2 personnes",
+      "empty": "Allée ou vide"
+    },
+    "previewNote": "Tel que les clients le verront. Choisissez des places pour l’essayer : rien n’est bloqué.",
+    "previewEmpty": "Placez des sièges pour voir la vue client.",
+    "capacity": "Capacité",
+    "people_one": "personne",
+    "people_many": "personnes",
+    "people_other": "personnes",
+    "standard": "Sièges standard",
+    "couple": "Sièges duo",
+    "usedRows": "Rangs avec sièges",
+    "unsaved_one": "Modifications non enregistrées. La version {{version}} avait {{count}} personne.",
+    "unsaved_many": "Modifications non enregistrées. La version {{version}} avait {{count}} de personnes.",
+    "unsaved_other": "Modifications non enregistrées. La version {{version}} avait {{count}} personnes.",
+    "unsavedFirst": "Modifications non enregistrées.",
+    "versions": "Versions",
+    "version": "Version {{version}}",
+    "versionCurrent": "Version {{version}} · actuelle",
+    "noVersions": "Aucune version enregistrée.",
+    "usage": {
+      "current": "les nouvelles séances l’utilisent",
+      "upcoming_one": "{{count}} séance à venir l’utilise encore",
+      "upcoming_many": "{{count}} de séances à venir l’utilisent encore",
+      "upcoming_other": "{{count}} séances à venir l’utilisent encore",
+      "none": "aucune séance à venir"
+    },
+    "problem": {
+      "empty": "Placez au moins un siège avant d’enregistrer.",
+      "label": "Le rang {{row}} a besoin d’un nom : jusqu’à 3 lettres ou chiffres.",
+      "number": "Les numéros de place vont de 1 à 99.",
+      "duplicate": "Deux places s’appellent {{seat}}. Changez un nom de rang ou un numéro.",
+      "overlap": "Des sièges se chevauchent. Effacez-les et placez-les à nouveau."
+    },
+    "leaveTitle": "Quitter sans enregistrer ?",
+    "leaveBody": "Vos modifications du plan de salle seront perdues.",
+    "leave": "Quitter sans enregistrer",
+    "stay": "Continuer à modifier"
   }
 }

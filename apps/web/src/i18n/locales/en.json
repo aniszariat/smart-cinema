@@ -237,6 +237,7 @@
     "closedBody": "Pick another showtime for this film.",
     "otherShowtimes": "See other showtimes",
     "seatLabel": "Row {{row}}, seat {{number}}, {{type}}, {{price}}, {{status}}",
+    "seatLabelNoPrice": "Row {{row}}, seat {{number}}, {{type}}, {{status}}",
     "type": {
       "standard": "standard",
       "couple": "couple seat"

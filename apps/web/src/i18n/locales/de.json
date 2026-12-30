@@ -237,6 +237,7 @@
     "closedBody": "Wählen Sie eine andere Vorstellung dieses Films.",
     "otherShowtimes": "Andere Vorstellungen ansehen",
     "seatLabel": "Reihe {{row}}, Platz {{number}}, {{type}}, {{price}}, {{status}}",
+    "seatLabelNoPrice": "Reihe {{row}}, Platz {{number}}, {{type}}, {{status}}",
     "type": {
       "standard": "Standard",
       "couple": "Pärchensitz"

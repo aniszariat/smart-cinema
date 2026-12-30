@@ -63,6 +63,11 @@ const PATHS = {
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   'trend-up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
   'trend-down': '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  'seat-couple': '<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M2 18h20M12 10v8"/>',
+  eraser:
+    '<path d="M7 21h10M5 15l9-9a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3l-7 7H8l-3-3a1.5 1.5 0 0 1 0-1z"/>',
+  'row-label': '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',
 } as const;
 
 /** Filled shapes: the play triangle is never mirrored (docs/06 §7). */

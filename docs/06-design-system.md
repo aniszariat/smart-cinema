@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.9 (2026-12-30: what the dashboard compares and the reports page's filters and exports) · 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.10 (2026-12-30: the cinema pages and how the seat layout editor works) · 1.9 (2026-12-30: what the dashboard compares and the reports page's filters and exports) · 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -196,10 +196,13 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - tonight's next showtimes, each with how full it is ("Almost full" as customers see it), and the 3 latest screening reviews with a link to the inbox
 - **Reports:** period (typed, or last 7 days, this month, last month), cinema (super admins; the same choice as the top bar's) and film filters; the period and film stay in the address. Totals (revenue, tickets with the share of each format, average occupancy, refunds left out), revenue per cinema and per film (the top 8, then the rest added up), occupancy grouped by cinema, film, screen or showtime, and feedback per screen with complaint counts of 8 or more highlighted. "Export CSV" offers each report as a file named after it and its period (`revenue-2026-12-01-2026-12-30.csv`)
 - **Lists:** data tables with filters, search and CSV export.
+- **Cinemas:** the list (super admins) searches by name or city and filters by status. "Add a cinema" opens the cinema form in a side panel; a new cinema starts turned off, with 15 minutes of pre-show and of cleaning. A cinema's page holds its details (a form for super admins, read only for its manager), its screens (added and changed in a dialog: name unique in the cinema, at least one format, on or off) and its price list, one whole-dinar price per seat type for each format of its screens that have a seat layout.
 - **Seat layout editor:**
-  - a grid canvas with tools: standard seat, couple seat, eraser, row label
-  - a live seat count and capacity, and a customer-view preview
-  - "Save as new version"
+  - a grid canvas with tools: standard seat, couple seat, eraser, and labels and numbers. The mouse can paint standard seats or erase by dragging; the arrow keys move between cells
+  - row labels (A, B, C…) and seat numbers (1, 2, 3… in each row) follow the order unless typed in; two seats with the same name stop the save, with a message naming them
+  - "Add a row" and "Add a column" grow the grid (at most 30 × 40; a screen without seats starts at 10 × 18); saving leaves out empty rows and columns at the edges
+  - a live seat count and capacity, the saved versions with how many upcoming showtimes still use each, and a customer-view preview: the customers' seat map, where seats can be picked to try it out
+  - "Save as new version"; leaving with unsaved changes asks first
 - **Showtime planner:**
   - a timeline per screen for one day, with each show's cleaning time drawn as a hatched block
   - a create form with bulk repeat

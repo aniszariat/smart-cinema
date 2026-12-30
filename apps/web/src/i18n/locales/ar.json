@@ -261,6 +261,7 @@
     "closedBody": "اختر عرضاً آخر لهذا الفيلم.",
     "otherShowtimes": "عرض المواعيد الأخرى",
     "seatLabel": "الصف {{row}}، المقعد {{number}}، {{type}}، {{price}}، {{status}}",
+    "seatLabelNoPrice": "الصف {{row}}، المقعد {{number}}، {{type}}، {{status}}",
     "type": {
       "standard": "عادي",
       "couple": "مقعد ثنائي"
