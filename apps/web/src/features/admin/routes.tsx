@@ -10,7 +10,9 @@ import {
   FilmsPage,
   LayoutEditorPage,
   NewFilmPage,
+  PlannerPage,
   ReportsPage,
+  ShowtimePage,
   TmdbImportPage,
 } from './pages';
 import { SectionPage } from './SectionPage';
@@ -42,8 +44,8 @@ const heading = (title: string): ComponentType =>
 const PAGES: Record<AdminPageName, { section: AdminSection; Component: ComponentType }> = {
   dashboard: { section: 'dashboard', Component: DashboardPage },
   reports: { section: 'reports', Component: ReportsPage },
-  showtimes: { section: 'showtimes', Component: heading('nav.showtimes') },
-  showtime: { section: 'showtimes', Component: heading('nav.showtimes') },
+  showtimes: { section: 'showtimes', Component: PlannerPage },
+  showtime: { section: 'showtimes', Component: ShowtimePage },
   films: { section: 'films', Component: FilmsPage },
   film: { section: 'films', Component: FilmPage },
   newFilm: { section: 'films', Component: NewFilmPage },

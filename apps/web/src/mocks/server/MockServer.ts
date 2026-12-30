@@ -1435,13 +1435,22 @@ export class MockServer {
     );
   }
 
-  /** A cancelled showtime: the checkouts holding its seats are released (docs/04 §10). */
+  /**
+   * A cancelled showtime: the checkouts holding its seats are released, and so are the holds of
+   * the simulated other visitors (docs/04 §10).
+   */
   private releaseCheckouts(showtime: MockShowtime): void {
     for (const checkout of this.checkouts.values()) {
       if (checkout.showtimeId !== showtime.id || checkout.status !== 'active') continue;
       this.endCheckout(checkout, 'released');
       this.hub.publishCheckoutExpired({ checkoutId: checkout.id });
     }
+    const now = this.now();
+    const states = this.inventory.of(showtime, now);
+    const held = showtime.screen.seats.filter(
+      (seat) => effectiveState(states.get(seat.id), now).status === 'held',
+    );
+    if (held.length) this.setStates(showtime, held, { status: 'available' });
   }
 
   /** Confirmed and the showtime hasn't ended. */

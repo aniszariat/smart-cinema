@@ -1,6 +1,6 @@
 # Smart Cinema: Design system
 
-Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.11 (2026-12-30: the films pages and the TMDB import) · 1.10 (2026-12-30: the cinema pages and how the seat layout editor works) · 1.9 (2026-12-30: what the dashboard compares and the reports page's filters and exports) · 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
+Status: agreed during planning (2026-12-25), token names fixed in phase F1 (2026-12-28) · Version 1.12 (2026-12-30: the showtime planner and the showtime page) · 1.11 (2026-12-30: the films pages and the TMDB import) · 1.10 (2026-12-30: the cinema pages and how the seat layout editor works) · 1.9 (2026-12-30: what the dashboard compares and the reports page's filters and exports) · 1.8 (2026-12-30: the back office's strings in their own translation set; its sidebar collapses to icons from 1024 px and opens as a drawer below) · 1.7 (2026-12-30: time axes stay left to right in every language, approved with the D3 prototype on 2026-12-30) · 1.6 (2026-12-30: card payment form and confirmation-code step, payment codes in the account; approved with the D2 prototype on 2026-12-30) · 1.5 (D2 customer screens) · 1.4 (sign-in at checkout) · Direction: **Crimson velvet**
 
 ## 1. Principles
 
@@ -205,9 +205,11 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - a live seat count and capacity, the saved versions with how many upcoming showtimes still use each, and a customer-view preview: the customers' seat map, where seats can be picked to try it out
   - "Save as new version"; leaving with unsaved changes asks first
 - **Showtime planner:**
-  - a timeline per screen for one day, with each show's cleaning time drawn as a hatched block
-  - a create form with bulk repeat
-  - when there's a conflict, the message names the clashing showtime
+  - a timeline per screen for one day, with each show's cleaning time drawn as a hatched block, cancelled shows dashed and crossed out, and a line at the current time. The day is in the address (`?date=`, left out for today) and changes with previous/next, a date field and "Today". The hours stretch to fit every show, cleaning included (at least 10:00 to midnight). A super admin on "All cinemas" sees one timeline per cinema, under its name; each show links to its showtime page
+  - "New showtime" opens the create form beside the timeline on wide screens and above it on narrower ones, without covering the page. Its date is the day the planner shows, so changing one changes the other. Choosing a screen fills an empty start with the screen's next free time after its last show, rounded up to 15 minutes. The language versions are VOSTFR, VF and VO, and only VO for a French film. While it's filled in, a dashed block previews the new show on the timeline: green when the screen is free, red when it clashes
+  - when there's a conflict, the message names the clashing showtime, its times and, when only the cleaning is in the way, when cleaning ends. The page checks the day shown and refuses to send a clash (the start field gets the focus); the server checks every day of a repeat and the form lists each taken day with its showtime
+  - bulk repeat: the days of the week (all chosen at first) and an "Until" date, the day itself by default, so the form creates one showtime unless "Until" is later; at most 5 weeks. After a create, the form stays open with the start moved to the screen's next free time
+- **Showtime page:** a status (On sale, Playing now, Finished, Cancelled), the cinema (super admins), screen, date, times, format, version and seat layout version; booked, held and blocked counts and revenue; "See its bookings" (`bookings?showtime=<id>`); and the customers' seat map, kept live. "Block seats" makes free and blocked seats clickable, and each click saves the whole set of blocked seats at once. "Cancel showtime" asks first, giving the number of bookings it refunds; afterwards the page says when, by whom and how many bookings were refunded
 
 ## 10. Voice and wording
 

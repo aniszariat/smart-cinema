@@ -28,3 +28,9 @@ export const NewFilmPage = lazy(() =>
 export const TmdbImportPage = lazy(() =>
   import('./films/TmdbImportPage').then((m) => ({ default: m.TmdbImportPage })),
 );
+export const PlannerPage = lazy(() =>
+  import('./showtimes/PlannerPage').then((m) => ({ default: m.PlannerPage })),
+);
+export const ShowtimePage = lazy(() =>
+  import('./showtimes/ShowtimePage').then((m) => ({ default: m.ShowtimePage })),
+);

@@ -22,13 +22,17 @@ import {
  * classes arrive, so each change of state plays it once.
  */
 const SEAT_BEHAVIOUR: Record<SeatMapStatus, string> = {
-  available:
-    'cursor-pointer animate-fade-in hover:bg-[color-mix(in_srgb,var(--color-seat-available)_28%,transparent)]',
-  mine: 'cursor-pointer animate-pulse-once',
-  held: 'cursor-not-allowed animate-fade-in',
-  booked: 'cursor-not-allowed animate-fade-in',
-  blocked: 'cursor-not-allowed animate-fade-in',
+  available: 'animate-fade-in',
+  mine: 'animate-pulse-once',
+  held: 'animate-fade-in',
+  booked: 'animate-fade-in',
+  blocked: 'animate-fade-in',
 };
+
+const freeHover = 'hover:bg-[color-mix(in_srgb,var(--color-seat-available)_28%,transparent)]';
+
+/** The visitor picks free seats and drops their own. */
+const customerPicks = (status: SeatMapStatus) => status === 'available' || status === 'mine';
 
 export function SeatIcon({ status }: { status: SeatMapStatus }) {
   const icon = SEAT_ICON[status];
@@ -45,6 +49,10 @@ interface SeatMapProps {
   seatSize: number;
   statusOf: (seat: Seat) => SeatMapStatus;
   onToggle: (seat: Seat) => void;
+  /** Which seats can be clicked: by default free seats and the visitor's own. */
+  canPick?: (status: SeatMapStatus) => boolean;
+  /** Read out for each seat instead of the customers' wording (the back office's map). */
+  seatLabel?: (seat: Seat, status: SeatMapStatus) => string;
   /** Seats to ring briefly: someone took them first. */
   lost: ReadonlySet<string>;
   ref?: Ref<HTMLDivElement>;
@@ -55,7 +63,17 @@ interface SeatMapProps {
  * aisles as narrower empty columns. One seat at a time takes keyboard focus; the arrow keys move it
  * (docs/06 §10).
  */
-export function SeatMap({ grid, prices, seatSize, statusOf, onToggle, lost, ref }: SeatMapProps) {
+export function SeatMap({
+  grid,
+  prices,
+  seatSize,
+  statusOf,
+  onToggle,
+  canPick = customerPicks,
+  seatLabel,
+  lost,
+  ref,
+}: SeatMapProps) {
   const { t } = useTranslation();
   const lang = useLocale();
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -70,6 +88,7 @@ export function SeatMap({ grid, prices, seatSize, statusOf, onToggle, lost, ref 
     );
 
   const label = (seat: Seat, status: SeatMapStatus) => {
+    if (seatLabel) return seatLabel(seat, status);
     const price = priceOf.get(seat.type);
     return t(price === undefined ? 'seats.seatLabelNoPrice' : 'seats.seatLabel', {
       row: seat.row,
@@ -118,7 +137,7 @@ export function SeatMap({ grid, prices, seatSize, statusOf, onToggle, lost, ref 
       )}
       {grid.seats.map((seat) => {
         const status = statusOf(seat);
-        const clickable = status === 'available' || status === 'mine';
+        const clickable = canPick(status);
         return (
           <button
             key={seat.id}
@@ -136,6 +155,8 @@ export function SeatMap({ grid, prices, seatSize, statusOf, onToggle, lost, ref 
               seatShape,
               SEAT_COLOURS[status],
               SEAT_BEHAVIOUR[status],
+              clickable ? 'cursor-pointer' : 'cursor-not-allowed',
+              clickable && status === 'available' && freeHover,
               seat.capacity === 2 && status === 'available' && coupleDivider,
             )}
             style={{

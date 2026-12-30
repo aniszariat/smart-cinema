@@ -24,13 +24,21 @@ export function adminCinemasQuery(language: Locale) {
   });
 }
 
-/** Every film, by title, for filters (the catalogue is small: one page holds it). */
+/**
+ * Every film, by title, for filters and the showtime planner (the catalogue is small: one page
+ * holds it).
+ */
 export function adminFilmChoicesQuery(language: Locale) {
   return queryOptions({
     queryKey: adminKey('films', 'choices', language),
     queryFn: async ({ signal }) =>
       (await apiRequest(getAdminFilms, { query: { pageSize: 100 }, language, signal })).items
-        .map((film) => ({ id: film.id, title: film.title }))
+        .map((film) => ({
+          id: film.id,
+          title: film.title,
+          runtimeMinutes: film.runtimeMinutes,
+          isPublished: film.isPublished,
+        }))
         .sort((a, b) => a.title.localeCompare(b.title, language)),
     staleTime: 60_000,
   });
