@@ -32,14 +32,19 @@ function startingOccupancy(showtime: MockShowtime, random: () => number): number
   const evening = showtime.localStart >= 19 * 60 ? 0.12 : 0;
   let share = r > 0.86 ? 0.87 + (r - 0.86) * 0.55 : 0.12 + r * 0.6 + evening;
   share = Math.min(share, 0.95);
-  // Later days have sold fewer tickets so far.
-  return share * Math.max(0.35, 1 - showtime.dayOffset * 0.06);
+  // Later days have sold fewer tickets so far; past days are final.
+  return share * Math.max(0.35, 1 - Math.max(0, showtime.dayOffset) * 0.06);
 }
 
-function seed(showtime: MockShowtime, now: number): Map<string, SeatState> {
+/**
+ * The state a showtime starts with: seeded sales for generated showtimes, nothing for one made in
+ * the back office. Also used on past showtimes, for the reports.
+ */
+export function seedStates(showtime: MockShowtime, now: number): Map<string, SeatState> {
+  const states = new Map<string, SeatState>();
+  if (!showtime.seeded) return states;
   const random = createRandom(`${showtime.id}|seats`);
   const { seats, layout } = showtime.screen;
-  const states = new Map<string, SeatState>();
   const middle = layout.columns / 2;
   const lastRow = Math.max(layout.rows - 1, 1);
 
@@ -87,21 +92,35 @@ function seed(showtime: MockShowtime, now: number): Map<string, SeatState> {
 export class SeatInventory {
   private readonly byShowtime = new Map<string, Map<string, SeatState>>();
   private readonly bookedSeats: (showtimeId: string) => Iterable<string>;
+  private readonly adjust: (showtime: MockShowtime, states: Map<string, SeatState>) => void;
 
-  /** `bookedSeats`: the seats of the showtime's saved bookings, booked on top of the seeded state. */
-  constructor(bookedSeats: (showtimeId: string) => Iterable<string> = () => []) {
+  /**
+   * `bookedSeats`: the seats of the showtime's saved bookings, booked on top of the seeded state.
+   * `adjust`: changes saved by the back office (blocked seats, a cancelled showtime), applied last.
+   */
+  constructor(
+    bookedSeats: (showtimeId: string) => Iterable<string> = () => [],
+    adjust: (showtime: MockShowtime, states: Map<string, SeatState>) => void = () => undefined,
+  ) {
     this.bookedSeats = bookedSeats;
+    this.adjust = adjust;
   }
 
   /** The showtime's seat states; seats missing from the map are available. */
   of(showtime: MockShowtime, now: number): Map<string, SeatState> {
     let states = this.byShowtime.get(showtime.id);
     if (!states) {
-      states = seed(showtime, now);
+      states = seedStates(showtime, now);
       for (const seatId of this.bookedSeats(showtime.id)) states.set(seatId, { status: 'booked' });
+      this.adjust(showtime, states);
       this.byShowtime.set(showtime.id, states);
     }
     return states;
+  }
+
+  /** Whether the showtime's state exists yet (it is made on first look). */
+  has(showtimeId: string): boolean {
+    return this.byShowtime.has(showtimeId);
   }
 
   /** Forgets every showtime's state; the next look seeds it again. */

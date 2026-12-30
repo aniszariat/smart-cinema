@@ -61,6 +61,8 @@ function assertCsrf(request: Request): void {
 
 export function createCustomerHandlers(server: MockServer): HttpHandler[] {
   const customer = (request: Request) => server.customer(request.headers.get('Authorization'));
+  // Their own account: staff members use these too.
+  const signedIn = (request: Request) => server.signedIn(request.headers.get('Authorization'));
 
   return [
     /* ---------- Sessions ---------- */
@@ -98,7 +100,7 @@ export function createCustomerHandlers(server: MockServer): HttpHandler[] {
     ),
     http.post(mockPath(resendVerification), ({ request }) =>
       run(() => {
-        server.accounts.resendVerification(customer(request));
+        server.accounts.resendVerification(signedIn(request));
         return noContent();
       }),
     ),
@@ -118,11 +120,11 @@ export function createCustomerHandlers(server: MockServer): HttpHandler[] {
 
     /* ---------- Account ---------- */
     http.get(mockPath(getMe), ({ request }) =>
-      run(() => respond(getMe, server.accounts.me(customer(request)))),
+      run(() => respond(getMe, server.accounts.me(signedIn(request)))),
     ),
     http.patch(mockPath(updateMe), ({ request }) =>
       run(async () => {
-        const user = customer(request);
+        const user = signedIn(request);
         return respond(updateMe, server.updateMe(user, await body(updateMe, request)));
       }),
     ),
@@ -142,7 +144,7 @@ export function createCustomerHandlers(server: MockServer): HttpHandler[] {
     ),
     http.post(mockPath(changePassword), ({ request }) =>
       run(async () => {
-        const user = customer(request);
+        const user = signedIn(request);
         const { currentPassword, newPassword } = await body(changePassword, request);
         await server.accounts.changePassword(
           user,

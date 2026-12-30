@@ -13,7 +13,9 @@ import {
   type Locale,
   type Me,
   PASSWORD_RESET_LINK_MINUTES,
+  STAFF_INVITE_LINK_HOURS,
   type Theme,
+  type UserRole,
 } from '@smart-cinema/shared';
 
 import { MockApiError } from './errors';
@@ -34,14 +36,22 @@ export interface StoredUser {
   paymentCodeChannel?: CodeChannel;
   createdAt: string;
   deleted: boolean;
+  /** Missing in accounts saved before staff accounts existed: a customer. */
+  role?: UserRole;
+  /** The cinema of a manager or door staff member. */
+  cinemaId?: string | null;
+  /** Turned off by a manager or super admin: can't sign in (staff only). */
+  disabledAt?: string | null;
 }
 
 interface StoredLink {
   token: string;
   userId: string;
-  type: 'verify' | 'reset';
+  type: 'verify' | 'reset' | 'invite';
   expiresAt: number;
   used: boolean;
+  /** When it was sent; missing in links saved before staff invitations existed. */
+  createdAt?: number;
 }
 
 export interface MockEmail {
@@ -49,7 +59,7 @@ export interface MockEmail {
   to: string;
   /** A text message goes to Mailpit too in development, as `<number>@sms.localhost` (docs/02 §7). */
   channel: CodeChannel;
-  subject: 'welcome' | 'verify' | 'reset' | 'ticket' | 'cancellation' | 'payment-code';
+  subject: 'welcome' | 'verify' | 'reset' | 'invite' | 'ticket' | 'cancellation' | 'payment-code';
   /** Path of the link in the email, e.g. `/fr/auth/verify?token=…`. */
   link: string | null;
   /** The confirmation code of a payment-code message. */
@@ -79,6 +89,8 @@ export interface AccountsOptions {
   save: () => void;
   now: () => number;
   accessSeconds: number;
+  /** The name of a staff member's cinema, for `Me`. */
+  cinemaName?: (cinemaId: string) => string | null;
 }
 
 function randomToken(): string {
@@ -128,7 +140,7 @@ export class MockAccounts {
   userForToken(token: string): StoredUser {
     const session = this.sessions.get(token);
     const user = session && this.byId(session.userId);
-    if (!session || session.expiresAt <= this.options.now() || !user || user.deleted) {
+    if (!session || session.expiresAt <= this.options.now() || !user || !this.canSignIn(user)) {
       this.sessions.delete(token);
       throw new MockApiError('UNAUTHENTICATED', 'Your session has expired. Sign in again.');
     }
@@ -198,7 +210,7 @@ export class MockAccounts {
     password: string,
   ): Promise<{ accessToken: string; user: StoredUser }> {
     const user = this.byEmail(email);
-    if (!user || !(await this.passwordMatches(user, password))) {
+    if (!user || !this.canSignIn(user) || !(await this.passwordMatches(user, password))) {
       throw new MockApiError('INVALID_CREDENTIALS', 'Email or password is incorrect.');
     }
     return { accessToken: this.startSession(user), user };
@@ -208,7 +220,7 @@ export class MockAccounts {
   refresh(): { accessToken: string; user: StoredUser } {
     const current = this.state.refresh;
     const user = current && this.byId(current.userId);
-    if (!current || !user || user.deleted) {
+    if (!current || !user || !this.canSignIn(user)) {
       throw new MockApiError('UNAUTHENTICATED', 'There is no session to refresh.');
     }
     return { accessToken: this.startSession(user), user };
@@ -238,8 +250,9 @@ export class MockAccounts {
     if (user) this.sendLink(user, 'reset', 'reset');
   }
 
+  /** A reset link, or a staff invitation link: the invited member chooses their first password. */
   async resetPassword(token: string, password: string): Promise<void> {
-    const user = this.useLink(token, 'reset');
+    const user = this.useLink(token, 'reset', 'invite');
     await this.setPassword(user, password);
     // Every session ends (docs/02 §5.4).
     this.endSessions(user.id);
@@ -312,13 +325,76 @@ export class MockAccounts {
     this.options.save();
   }
 
+  /* ---------- Staff (docs/01 AD-08) ---------- */
+
+  /** A staff account without a password: it signs in once the invitation is accepted. */
+  createStaff(input: {
+    id?: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: UserRole;
+    cinemaId: string | null;
+    language: Locale;
+  }): StoredUser {
+    if (this.byEmail(input.email)) {
+      throw new MockApiError('EMAIL_TAKEN', 'This email already has an account.');
+    }
+    const user: StoredUser = {
+      id: input.id ?? crypto.randomUUID(),
+      email: input.email,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      passwordHash: '',
+      salt: '',
+      language: input.language,
+      theme: 'dark',
+      verified: true,
+      genres: [],
+      createdAt: new Date(this.options.now()).toISOString(),
+      deleted: false,
+      role: input.role,
+      cinemaId: input.cinemaId,
+      disabledAt: null,
+    };
+    this.state.users.push(user);
+    this.options.save();
+    return user;
+  }
+
+  /** Sends the invitation (72 hours, once); a new one replaces the previous link. */
+  invite(user: StoredUser): void {
+    if (user.passwordHash) {
+      throw new MockApiError('INVITE_ACCEPTED', 'This staff member already chose a password.');
+    }
+    this.sendLink(user, 'invite', 'invite');
+  }
+
+  /** The invitation waiting for an invited staff member, if any. */
+  invitationOf(user: StoredUser): StoredLink | null {
+    if (user.passwordHash) return null;
+    return this.state.links.findLast((l) => l.userId === user.id && l.type === 'invite') ?? null;
+  }
+
+  /** Turns a staff account off (its sessions end) or on again. */
+  setDisabled(user: StoredUser, disabled: boolean): void {
+    user.disabledAt = disabled ? new Date(this.options.now()).toISOString() : null;
+    if (disabled) {
+      this.endSessions(user.id);
+      if (this.state.refresh?.userId === user.id) this.state.refresh = null;
+    }
+    this.options.save();
+  }
+
   me(user: StoredUser): Me {
+    const cinemaName = user.cinemaId ? this.options.cinemaName?.(user.cinemaId) : null;
     return {
       id: user.id,
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
-      role: 'customer',
+      role: user.role ?? 'customer',
+      cinema: user.cinemaId && cinemaName ? { id: user.cinemaId, name: cinemaName } : null,
       language: user.language,
       theme: user.theme,
       emailVerified: user.verified,
@@ -368,6 +444,10 @@ export class MockAccounts {
     return accessToken;
   }
 
+  private canSignIn(user: StoredUser): boolean {
+    return !user.deleted && !user.disabledAt;
+  }
+
   private endSessions(userId: string, except?: string): void {
     for (const [token, session] of this.sessions) {
       if (session.userId === userId && token !== except) this.sessions.delete(token);
@@ -385,29 +465,38 @@ export class MockAccounts {
   }
 
   private sendLink(user: StoredUser, type: StoredLink['type'], subject: MockEmail['subject']) {
-    const lifetime =
-      type === 'verify'
-        ? EMAIL_VERIFICATION_LINK_HOURS * 3_600_000
-        : PASSWORD_RESET_LINK_MINUTES * 60_000;
+    const lifetime = {
+      verify: EMAIL_VERIFICATION_LINK_HOURS * 3_600_000,
+      reset: PASSWORD_RESET_LINK_MINUTES * 60_000,
+      invite: STAFF_INVITE_LINK_HOURS * 3_600_000,
+    }[type];
     const link: StoredLink = {
       token: randomToken(),
       userId: user.id,
       type,
       expiresAt: this.options.now() + lifetime,
       used: false,
+      createdAt: this.options.now(),
     };
     // A new link replaces the older unused ones of the same kind.
     this.state.links = this.state.links.filter((l) => !(l.userId === user.id && l.type === type));
     this.state.links.push(link);
     this.options.save();
     const page = type === 'verify' ? 'verify' : 'reset';
-    this.sendEmail(user, subject, `/${user.language}/auth/${page}?token=${link.token}`);
+    const invite = type === 'invite' ? '&invite=1' : '';
+    this.sendEmail(user, subject, `/${user.language}/auth/${page}?token=${link.token}${invite}`);
   }
 
-  private useLink(token: string, type: StoredLink['type']): StoredUser {
-    const link = this.state.links.find((l) => l.token === token && l.type === type);
+  private useLink(token: string, ...types: StoredLink['type'][]): StoredUser {
+    const link = this.state.links.find((l) => l.token === token && types.includes(l.type));
     const user = link && this.byId(link.userId);
-    if (!link || link.used || link.expiresAt <= this.options.now() || !user || user.deleted) {
+    if (
+      !link ||
+      link.used ||
+      link.expiresAt <= this.options.now() ||
+      !user ||
+      !this.canSignIn(user)
+    ) {
       throw new MockApiError('LINK_INVALID', 'This link has expired or was already used.');
     }
     link.used = true;

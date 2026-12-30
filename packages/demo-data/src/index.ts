@@ -18,3 +18,5 @@ export {
   type DemoBooking,
   type DemoCustomer,
 } from './customers';
+export { DEMO_STAFF, DEMO_STAFF_PASSWORD, type DemoStaff, type DemoStaffRole } from './staff';
+export { demoRegulars, HISTORY_DAYS } from './regulars';

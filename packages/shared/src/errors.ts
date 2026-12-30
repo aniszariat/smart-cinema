@@ -32,6 +32,10 @@ export const ERROR_STATUS = {
   CANCELLATION_CLOSED: 409,
   EMAIL_TAKEN: 409,
   ACCOUNT_HAS_UPCOMING_BOOKINGS: 409,
+  /** The TMDB film is already in the catalogue; `filmId` names it. */
+  FILM_EXISTS: 409,
+  /** The staff member already chose a password, so there is no invitation to send again. */
+  INVITE_ACCEPTED: 409,
   /** Feedback was already sent for this booking, or the 7 days have passed (BR-13). */
   FEEDBACK_CLOSED: 409,
   /** The code's 5 minutes have passed: ask for a new one. */
@@ -107,6 +111,28 @@ export const paymentCodeWrongDetailsSchema = z.object({
 export const paymentCodeTooSoonDetailsSchema = z.object({
   retryAfterSeconds: z.number().int().positive(),
 });
+
+/** SHOWTIME_OVERLAP: the scheduled showtimes in the way, cleaning time included (BR-07). */
+export const showtimeOverlapDetailsSchema = z.object({
+  clashes: z
+    .array(
+      z.object({
+        /** The day asked for (Africa/Tunis); for a repeat, each day that clashes is listed. */
+        date: z.iso.date(),
+        showtimeId: idSchema,
+        filmTitle: z.string(),
+        startsAt: z.iso.datetime({ offset: true }),
+        endsAt: z.iso.datetime({ offset: true }),
+        /** End plus the cinema's cleaning minutes: the screen is busy until then. */
+        blockedUntil: z.iso.datetime({ offset: true }),
+      }),
+    )
+    .min(1),
+});
+export type ShowtimeOverlapDetails = z.infer<typeof showtimeOverlapDetailsSchema>;
+
+/** FILM_EXISTS: the catalogue film that was imported from the same TMDB film. */
+export const filmExistsDetailsSchema = z.object({ filmId: idSchema });
 
 /** Builds the VALIDATION_FAILED body from a failed Zod parse of a request. */
 export function validationErrorBody(error: z.ZodError): ApiErrorBody {

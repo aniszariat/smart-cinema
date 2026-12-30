@@ -12,3 +12,5 @@ export * from './auth';
 export * from './account';
 export * from './bookings';
 export * from './engagement';
+export * from './admin';
+export * from './checkin';

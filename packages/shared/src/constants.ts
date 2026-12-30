@@ -43,6 +43,8 @@ export const REVIEW_MAX_LENGTH = 1000;
 /** How long account links work (docs/02 §5.4). */
 export const PASSWORD_RESET_LINK_MINUTES = 60;
 export const EMAIL_VERIFICATION_LINK_HOURS = 24;
+/** A staff invitation link works once, for 72 hours; "Send again" replaces it. */
+export const STAFF_INVITE_LINK_HOURS = 72;
 
 /** Check-in opens 60 minutes before the start and closes 30 minutes after (BR-09). */
 export const CHECK_IN_OPENS_MINUTES_BEFORE = 60;

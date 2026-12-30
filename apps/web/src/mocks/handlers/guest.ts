@@ -4,7 +4,7 @@
  * Requests are validated with the contract's schemas, like the API does, and answers are checked
  * against it before they are sent.
  */
-import { backdropSvg, FILMS, posterSvg } from '@smart-cinema/demo-data';
+import { backdropSvg, posterSvg, type DemoFilm } from '@smart-cinema/demo-data';
 import {
   addCheckoutSeats,
   createCheckout,
@@ -39,9 +39,10 @@ function svg(body: string): Response {
   });
 }
 
-function filmImage(file: string, draw: (film: (typeof FILMS)[number]) => string): Response {
-  const film = FILMS.find((f) => `${f.slug}.svg` === file);
-  return film ? svg(draw(film)) : new HttpResponse(null, { status: 404 });
+/** A generated poster or backdrop, for the demo films and the films added in the back office. */
+function filmImage(server: MockServer, file: string, draw: (film: DemoFilm) => string): Response {
+  const film = server.catalogue.films.find((f) => `${f.demo.slug}.svg` === file);
+  return film ? svg(draw(film.demo)) : new HttpResponse(null, { status: 404 });
 }
 
 export interface GuestHandlerOptions {
@@ -200,9 +201,11 @@ export function createGuestHandlers(
     ),
 
     /* ---------- Generated images (docs/02 §4.6) ---------- */
-    http.get('/media/posters/:file', ({ params }) => filmImage(param(params, 'file'), posterSvg)),
+    http.get('/media/posters/:file', ({ params }) =>
+      filmImage(server, param(params, 'file'), posterSvg),
+    ),
     http.get('/media/backdrops/:file', ({ params }) =>
-      filmImage(param(params, 'file'), backdropSvg),
+      filmImage(server, param(params, 'file'), backdropSvg),
     ),
   ];
 }

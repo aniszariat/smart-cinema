@@ -12,11 +12,17 @@ function parseDate(date: string): [number, number, number] {
 // Day arithmetic lives in the shared package, which the web app and the API use too.
 export { addDays, tunisToday } from '@smart-cinema/shared';
 
+// Made once: building a formatter is slow, and the showtime generator converts thousands of times.
+const OFFSET_FORMAT = new Intl.DateTimeFormat('en-US', {
+  timeZone: TIME_ZONE,
+  timeZoneName: 'longOffset',
+});
+
 /** Offset of Africa/Tunis from UTC, in minutes, at a given instant. */
 function tunisOffsetMinutes(instant: Date): number {
-  const name = new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE, timeZoneName: 'longOffset' })
-    .formatToParts(instant)
-    .find((part) => part.type === 'timeZoneName')?.value;
+  const name = OFFSET_FORMAT.formatToParts(instant).find(
+    (part) => part.type === 'timeZoneName',
+  )?.value;
   const match = /GMT([+-])(\d{2}):(\d{2})/.exec(name ?? '');
   if (!match) return 0; // "GMT" alone means UTC+0
   const minutes = Number(match[2]) * 60 + Number(match[3]);

@@ -1,6 +1,6 @@
 # Smart Cinema: Product requirements
 
-Status: agreed during planning (2026-12-25) · Version 1.3 (2026-12-30): card payment with test cards and a confirmation code by email or SMS (approved with the D2 prototype on 2026-12-30) (1.2: deleting an account needs the password and waits until no booking is upcoming; 1.1: the register form asks to accept the terms of use)
+Status: agreed during planning (2026-12-25) · Version 1.4 (2026-12-30): demo staff and customers as built for the back office in F3 (1.3: card payment with test cards and a confirmation code by email or SMS (approved with the D2 prototype on 2026-12-30)) (1.2: deleting an account needs the password and waits until no booking is upcoming; 1.1: the register form asks to accept the terms of use)
 
 Rules marked with `*` are defaults proposed while writing these docs. They were not discussed explicitly and can be changed freely.
 
@@ -315,7 +315,7 @@ Producers, writers, composers, runtimes, age ratings and synopses (4 languages) 
 
 ### People and activity
 
-- 1 super admin, 1 manager per cinema, 1–2 door staff per cinema
-- About 40 demo customers with booking history, ratings, watchlists and screening feedback, so recommendations and reports have data from day one
+- 1 super admin, 1 manager per cinema, 1–2 door staff per cinema; Pathé Azur City, the cinema the demo manager runs, has 5 (one turned off) and 2 invitations waiting (one expired), as in the approved back-office design
+- About 40 demo customers: 2 written by hand to try the customer area (one with upcoming, past and cancelled tickets, ratings and a watchlist; one new account), and 38 regulars generated around the day the data is made, each with a home cinema, 4 to 9 bookings over the past four weeks (mostly checked in, some no-shows and cancellations), a few upcoming ones and screening feedback, so the dashboard, reports and feedback inbox have data from day one. Over the last 10 days one screen (Pathé Azur City, Salle 3) collects sound complaints, which the feedback report highlights. Only the hand-written accounts rate films and keep a watchlist, so the recommendations shown to them stay predictable
 - Showtimes for the next 14 days on every screen (4–5 shows per screen per day)
 - Demo account emails and passwords are defined in the seed configuration, not in these docs

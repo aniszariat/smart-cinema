@@ -10,6 +10,8 @@
 import {
   addDays,
   DEMO_CUSTOMERS,
+  DEMO_STAFF,
+  demoRegulars,
   deterministicUuid,
   tunisLocalToUtc,
   type DemoBooking,
@@ -17,7 +19,10 @@ import {
 import {
   CANCELLATION_CUTOFF_HOURS,
   type CancelReason,
+  type CardBrand,
+  STAFF_INVITE_LINK_HOURS,
   type FeedbackReason,
+  type FeedbackStatus,
   type FilmFormat,
   type SeatType,
   type Version,
@@ -28,7 +33,7 @@ import type { Catalogue, MockCinema, MockScreen, MockSeat, MockShowtime } from '
 import type { KeyValueStore } from './MockServer';
 
 export const CUSTOMERS_KEY = 'sc-mock-customers';
-const STATE_VERSION = 1;
+const STATE_VERSION = 2;
 
 export interface StoredBookingSeat {
   id: string;
@@ -68,9 +73,20 @@ export interface StoredBooking {
     reasons: FeedbackReason[];
     comment: string | null;
     createdAt: string;
+    /** How the cinema handled it (AD-09); new when missing. */
+    status?: FeedbackStatus;
+    managerNote?: string | null;
+    /** The staff member who last changed the status or the note. */
+    handledBy?: string | null;
+    handledAt?: string | null;
   } | null;
   idempotencyKey: string | null;
   checkoutId: string | null;
+  /** The card it was paid with; missing for the demo bookings (Visa ending 4242). */
+  card?: { brand: CardBrand; last4: string };
+  /** The staff member who checked it in, or who cancelled it (or its showtime). */
+  checkedInBy?: string | null;
+  cancelledBy?: string | null;
 }
 
 export interface StoredRating {
@@ -154,12 +170,26 @@ function pickSeats(screen: MockScreen, standard: number, couple: number): MockSe
 }
 
 function priceOf(cinema: MockCinema, format: FilmFormat, type: SeatType): number {
-  return cinema.demo.prices.find((p) => p.format === format && p.seatType === type)?.priceTnd ?? 0;
+  return cinema.prices.find((p) => p.format === format && p.seatType === type)?.priceTnd ?? 0;
 }
 
 function minutes(time: string): number {
   const [h = 0, m = 0] = time.split(':').map(Number);
   return h * 60 + m;
+}
+
+/** The past showtime of the demo programme a demo booking names with its screen, day and time. */
+function pastShowtime(catalogue: Catalogue, booking: DemoBooking): MockShowtime | undefined {
+  if (booking.when === 'soon' || booking.when.day >= 0 || !booking.screen) return undefined;
+  const date = addDays(catalogue.today, booking.when.day);
+  const start = minutes(booking.when.time);
+  return catalogue.past.find(
+    (s) =>
+      s.date === date &&
+      s.localStart === start &&
+      s.cinema.demo.slug === booking.cinema &&
+      s.screen.name === booking.screen,
+  );
 }
 
 /** A real showtime for an upcoming demo booking, closest to what the demo data asks for. */
@@ -188,6 +218,16 @@ function findShowtime(
     later.find((s) => s.film === film && s.cinema === cinema) ??
     later.find((s) => s.film === film)
   );
+}
+
+/** The id of the demo manager of a cinema (by slug). */
+function managerOf(catalogue: Catalogue, cinemaSlug: string): string | null {
+  const manager = DEMO_STAFF.find(
+    (staff) => staff.role === 'cinema_manager' && staff.cinema === cinemaSlug,
+  );
+  return manager && catalogue.cinemaBySlug.has(cinemaSlug)
+    ? deterministicUuid(`staff|${manager.key}`)
+    : null;
 }
 
 function demoBooking(
@@ -219,10 +259,27 @@ function demoBooking(
   >;
   let screen: MockScreen | undefined;
   let cinema: MockCinema | undefined;
+  const past = upcoming ? undefined : pastShowtime(catalogue, demo);
 
   if (upcoming) {
     const showtime = findShowtime(catalogue, demo, now);
     if (!showtime) return null;
+    screen = showtime.screen;
+    cinema = showtime.cinema;
+    snapshot = {
+      showtimeId: showtime.id,
+      film: showtime.film.demo.slug,
+      cinema: cinema.demo.slug,
+      screen: screen.name,
+      format: showtime.format,
+      startsAt: showtime.startsAt,
+      endsAt: showtime.endsAt,
+      audioLanguage: showtime.audioLanguage,
+      subtitleLanguage: showtime.subtitleLanguage,
+      version: showtime.version,
+    };
+  } else if (past) {
+    const showtime = past;
     screen = showtime.screen;
     cinema = showtime.cinema;
     snapshot = {
@@ -295,6 +352,14 @@ function demoBooking(
           reasons: [...demo.feedback.reasons],
           comment: demo.feedback.comment ?? null,
           createdAt: new Date(endsAt + 2 * 3_600_000).toISOString(),
+          ...(demo.feedback.handled
+            ? {
+                status: demo.feedback.handled.status,
+                managerNote: demo.feedback.handled.note ?? null,
+                handledBy: managerOf(catalogue, snapshot.cinema),
+                handledAt: new Date(endsAt + 26 * 3_600_000).toISOString(),
+              }
+            : {}),
         }
       : null,
     idempotencyKey: null,
@@ -312,7 +377,7 @@ export function demoState(catalogue: Catalogue, now: number): CustomerState {
     watchlist: [],
   };
   const createdAt = new Date(now - 30 * 86_400_000).toISOString();
-  for (const demo of DEMO_CUSTOMERS) {
+  for (const demo of [...DEMO_CUSTOMERS, ...demoRegulars(catalogue.today)]) {
     const user: StoredUser = {
       id: deterministicUuid(`user|${demo.key}`),
       email: demo.email,
@@ -348,7 +413,64 @@ export function demoState(catalogue: Catalogue, now: number): CustomerState {
       if (stored) state.bookings.push(stored);
     }
   }
+  addDemoStaff(state, catalogue, now);
   return state;
+}
+
+/** HH:MM → minutes after midnight. */
+function minutesOf(time: string): number {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+/**
+ * Adds the demo staff of `@smart-cinema/demo-data` that are missing (state saved before they
+ * existed gets them too). Invited ones get their invitation link and no password; the others get
+ * the demo password with the customers. Returns whether anything was added.
+ */
+export function addDemoStaff(state: AccountsState, catalogue: Catalogue, now: number): boolean {
+  let added = false;
+  const createdAt = new Date(now - 30 * 86_400_000).toISOString();
+  for (const demo of DEMO_STAFF) {
+    if (state.users.some((user) => user.email === demo.email)) continue;
+    const cinema = demo.cinema ? catalogue.cinemaBySlug.get(demo.cinema) : undefined;
+    const user: StoredUser = {
+      id: deterministicUuid(`staff|${demo.key}`),
+      email: demo.email,
+      firstName: demo.firstName,
+      lastName: demo.lastName,
+      passwordHash: '',
+      salt: '',
+      language: demo.language,
+      theme: 'dark',
+      verified: true,
+      genres: [],
+      createdAt,
+      deleted: false,
+      role: demo.role,
+      cinemaId: cinema?.id ?? null,
+      disabledAt: demo.disabled
+        ? tunisLocalToUtc(addDays(catalogue.today, -2), minutesOf('10:02')).toISOString()
+        : null,
+    };
+    state.users.push(user);
+    if (demo.invited) {
+      const sent = tunisLocalToUtc(
+        addDays(catalogue.today, -demo.invited.daysAgo),
+        minutesOf(demo.invited.time),
+      ).getTime();
+      state.links.push({
+        token: newTicketCode(),
+        userId: user.id,
+        type: 'invite',
+        createdAt: sent,
+        expiresAt: sent + STAFF_INVITE_LINK_HOURS * 3_600_000,
+        used: false,
+      });
+    }
+    added = true;
+  }
+  return added;
 }
 
 /** Reads the saved state; anything unreadable or from an older version starts over. */

@@ -2,7 +2,7 @@ import type { HttpHandler } from 'msw';
 
 import type { MockArea } from '../areas';
 import type { MockServer } from '../server/MockServer';
-import { adminHandlers } from './admin';
+import { createAdminHandlers } from './admin';
 import { createCustomerHandlers } from './customer';
 import { createGuestHandlers, type GuestHandlerOptions } from './guest';
 
@@ -15,7 +15,7 @@ export function handlersFor(
   const groups: Record<MockArea, () => HttpHandler[]> = {
     guest: () => createGuestHandlers(server, options),
     customer: () => createCustomerHandlers(server),
-    admin: () => adminHandlers,
+    admin: () => createAdminHandlers(server),
   };
   return areas.flatMap((area) => groups[area]());
 }

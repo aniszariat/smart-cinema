@@ -50,6 +50,7 @@ const ME = {
   firstName: 'Yasmine',
   lastName: 'Trabelsi',
   role: 'customer',
+  cinema: null,
   language: 'fr',
   theme: 'dark',
   emailVerified: true,

@@ -52,16 +52,40 @@ export interface GenerateShowtimesOptions {
   startDate: string;
   /** Number of days, 14 by default. */
   days?: number;
+  /**
+   * Days from today to `startDate`, which release dates count from: negative for the programme
+   * already played (the reports' history). 0 by default.
+   */
+  firstDay?: number;
 }
 
-export function generateShowtimes({
-  startDate,
-  days = SHOWTIME_DAYS_AHEAD,
-}: GenerateShowtimesOptions): DemoShowtime[] {
+/** Generated programmes by their options: the mock builds the same ones again on every start. */
+const generated = new Map<string, readonly DemoShowtime[]>();
+const GENERATED_KEPT = 8;
+
+/**
+ * The demo programme of `days` days from `startDate`. The same options give the same showtimes,
+ * so the result is shared between callers: copy it before changing it.
+ */
+export function generateShowtimes(options: GenerateShowtimesOptions): readonly DemoShowtime[] {
+  const { startDate, days = SHOWTIME_DAYS_AHEAD, firstDay = 0 } = options;
+  const key = `${startDate}|${String(days)}|${String(firstDay)}`;
+  let showtimes = generated.get(key);
+  if (!showtimes) {
+    showtimes = buildShowtimes(startDate, days, firstDay);
+    if (generated.size >= GENERATED_KEPT) generated.clear();
+    generated.set(key, showtimes);
+  }
+  return showtimes;
+}
+
+function buildShowtimes(startDate: string, days: number, firstDay: number): DemoShowtime[] {
   const showtimes: DemoShowtime[] = [];
 
-  for (let day = 0; day < days; day++) {
-    const date = addDays(startDate, day);
+  for (let index = 0; index < days; index++) {
+    const date = addDays(startDate, index);
+    /** Days from today, as release dates count. */
+    const day = firstDay + index;
     // Newest first: the picker favours the front of the list, so new releases get the most screens.
     const released = FILMS.filter((film) => film.releaseOffsetDays <= day).sort(
       (a, b) => b.releaseOffsetDays - a.releaseOffsetDays,

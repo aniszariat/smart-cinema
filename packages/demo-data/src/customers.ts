@@ -16,6 +16,8 @@ export interface DemoBooking {
   key: string;
   film: string;
   cinema: string;
+  /** The screen, for a booking of a past showtime of the demo programme. */
+  screen?: string;
   format: FilmFormat;
   /**
    * When it plays: `{ day, time }` days from today at a local time (HH:MM, Africa/Tunis), or
@@ -29,7 +31,13 @@ export interface DemoBooking {
   cancelled?: { by: CancelReason; day: number };
   /** Checked in at the door (past bookings). */
   checkedIn?: boolean;
-  feedback?: { score: number; reasons: readonly FeedbackReason[]; comment?: string };
+  feedback?: {
+    score: number;
+    reasons: readonly FeedbackReason[];
+    comment?: string;
+    /** How the cinema handled it (screening_feedback.status and manager_note); new when missing. */
+    handled?: { status: 'acknowledged' | 'resolved'; note?: string };
+  };
 }
 
 export interface DemoCustomer {

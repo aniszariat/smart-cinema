@@ -9,11 +9,13 @@
  * emails and text messages the mock "sent" (with their links and payment codes; the payment form's
  * "Development only" notice reads the code there), makes the next payment find the prices changed
  * or the sales closed, ends the access token early to try the silent refresh, and restores the demo
- * customers.
+ * customers. For the back office it forgets the changes made there, turns the TMDB import off or on
+ * (`scMock.settings.tmdb`), and gives the scanner a ticket code for each result.
  */
 import { z } from 'zod';
 
 import type { MockArea } from './areas';
+import type { SampleTicket } from './server/admin/AdminMock';
 import type { MockEmail } from './server/accounts';
 import type { MockServer, MockSettings, PaymentTrouble } from './server/MockServer';
 
@@ -28,6 +30,8 @@ const settingsSchema = z.object({
   assistant: z.boolean().optional(),
   /** Access token lifetime, 10 seconds to 1 hour (default 900). */
   accessSeconds: z.number().int().min(10).max(3600).optional(),
+  /** Whether a TMDB key is set, so the back office offers the import (default true). */
+  tmdb: z.boolean().optional(),
 });
 
 export function readMockSettings(storage: Pick<Storage, 'getItem'>): Partial<MockSettings> {
@@ -54,6 +58,14 @@ export interface MockControls {
   expireSession?(): void;
   /** Back to the demo customers, as on first use; every session ends. */
   resetCustomers?(): Promise<void>;
+  /** Forgets the back-office changes (catalogue, showtimes, audit log); reload to see the demo. */
+  resetAdmin?(): void;
+  /**
+   * A ticket code the scanner answers with this result, at Pathé Azur City unless another cinema
+   * slug is given (a booking is made for it when needed). Null when no showtime fits right now,
+   * e.g. none opens for check-in at this hour.
+   */
+  sampleTicket?(kind: SampleTicket, cinema?: string): { code: string; reference: string } | null;
 }
 
 declare global {
@@ -78,6 +90,12 @@ export function createControls(server: MockServer, areas: readonly MockArea[]): 
       server.accounts.expireAccessTokens();
     };
     controls.resetCustomers = () => server.resetCustomers();
+  }
+  if (areas.includes('admin')) {
+    controls.resetAdmin = () => {
+      server.admin.reset();
+    };
+    controls.sampleTicket = (kind, cinema) => server.admin.sampleTicket(kind, cinema);
   }
   return controls;
 }

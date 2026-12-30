@@ -75,8 +75,13 @@ import { mockRealtimeHub, type MockRealtimeHub } from '../realtime/hub';
 import { MockAccounts, type MockEmail, type StoredUser } from './accounts';
 import { scriptedReply, type AssistantBooking } from './assistant';
 import { bookingCalendar } from './calendar';
+import { AdminMock } from './admin/AdminMock';
 import {
   buildCatalogue,
+  filmBackdropUrl,
+  filmPosterUrl,
+  filmSynopsis,
+  filmTitle,
   FORMAT_ORDER,
   type Catalogue,
   type MockCinema,
@@ -130,6 +135,8 @@ export interface MockSettings {
   assistant: boolean;
   /** Access token lifetime; shortened in tests to try the silent refresh. */
   accessSeconds: number;
+  /** Whether a TMDB key is set: the back office offers the import only then. */
+  tmdb: boolean;
 }
 
 export interface MockServerOptions extends Partial<MockSettings> {
@@ -210,6 +217,8 @@ export class MockServer {
   private readonly nextVisitorMove = new Map<string, number>();
   private customers: CustomerState;
   readonly accounts: MockAccounts;
+  /** The back office and door check-in. */
+  readonly admin: AdminMock;
   /** Resolves once the demo customers' passwords are hashed. */
   ready: Promise<void>;
 
@@ -223,12 +232,17 @@ export class MockServer {
       visitors: options.visitors ?? true,
       assistant: options.assistant ?? true,
       accessSeconds: options.accessSeconds ?? 15 * 60,
+      tmdb: options.tmdb ?? true,
     };
     this.catalogue = buildCatalogue(tunisToday(new Date(this.now())));
-    this.inventory = new SeatInventory((showtimeId) =>
-      this.customers.bookings
-        .filter((b) => b.showtimeId === showtimeId && b.status === 'confirmed')
-        .flatMap((b) => b.seats.map((seat) => seat.id)),
+    this.inventory = new SeatInventory(
+      (showtimeId) =>
+        this.customers.bookings
+          .filter((b) => b.showtimeId === showtimeId && b.status === 'confirmed')
+          .flatMap((b) => b.seats.map((seat) => seat.id)),
+      (showtime, states) => {
+        this.admin.adjustSeats(showtime, states);
+      },
     );
     const saved = loadCustomerState(this.storage);
     this.customers = saved ?? demoState(this.catalogue, this.now());
@@ -239,12 +253,38 @@ export class MockServer {
       },
       now: this.now,
       accessSeconds: this.settings.accessSeconds,
+      cinemaName: (id) => this.catalogue.cinemas.find((c) => c.id === id)?.demo.name ?? null,
+    });
+    this.admin = new AdminMock({
+      catalogue: this.catalogue,
+      accounts: this.accounts,
+      storage: this.storage,
+      now: () => this.now(),
+      customers: () => this.customers,
+      saveCustomers: () => {
+        this.saveCustomers();
+      },
+      seatStates: (showtime) => this.inventory.of(showtime, this.now()),
+      setStates: (showtime, seats, state) => {
+        this.setStates(showtime, seats, state);
+      },
+      releaseCheckouts: (showtime) => {
+        this.releaseCheckouts(showtime);
+      },
+      priceOf: (showtime, seatType) => this.priceOf(showtime, seatType),
+      tmdbEnabled: () => this.settings.tmdb,
     });
     this.ready = saved ? Promise.resolve() : this.hashDemoPasswords();
   }
 
+  /** The demo accounts get the demo password; invited staff still have to choose theirs. */
   private async hashDemoPasswords(): Promise<void> {
-    for (const user of this.customers.users.filter((u) => !u.passwordHash && !u.deleted)) {
+    const invited = new Set(
+      this.customers.links.filter((l) => l.type === 'invite' && !l.used).map((l) => l.userId),
+    );
+    for (const user of this.customers.users.filter(
+      (u) => !u.passwordHash && !u.deleted && !invited.has(u.id),
+    )) {
       await this.accounts.initPassword(user, DEMO_CUSTOMER_PASSWORD);
     }
     this.saveCustomers();
@@ -279,22 +319,38 @@ export class MockServer {
     return this.accounts.userForToken(token);
   }
 
-  /** The signed-in customer, required. */
-  customer(authorization: string | null): StoredUser {
+  /** Anyone signed in, customer or staff: for their own account (`/me`, password, language). */
+  signedIn(authorization: string | null): StoredUser {
     const user = this.viewer(authorization);
     if (!user) throw new MockApiError('UNAUTHENTICATED', 'Sign in to continue.');
     return user;
   }
 
+  /** The signed-in customer, required: staff accounts don't book, rate or keep a watchlist. */
+  customer(authorization: string | null): StoredUser {
+    const user = this.signedIn(authorization);
+    if ((user.role ?? 'customer') !== 'customer') {
+      throw new MockApiError('FORBIDDEN', 'Staff accounts can’t do this.');
+    }
+    return user;
+  }
+
+  /** The signed-in staff member, required. */
+  staff(authorization: string | null): StoredUser {
+    return this.admin.staff(this.signedIn(authorization));
+  }
+
   /* ---------- Catalogue ---------- */
 
   cinemas(locale: Locale): Cinema[] {
-    return this.catalogue.cinemas.map((cinema) => this.cinemaView(cinema, locale));
+    return this.catalogue.cinemas
+      .filter((cinema) => cinema.isActive)
+      .map((cinema) => this.cinemaView(cinema, locale));
   }
 
   cinema(slug: string, locale: Locale): CinemaDetail {
     const cinema = this.cinemaOr404(slug);
-    const prices = [...cinema.demo.prices].sort(
+    const prices = [...cinema.prices].sort(
       (a, b) =>
         FORMAT_ORDER.indexOf(a.format) - FORMAT_ORDER.indexOf(b.format) ||
         a.seatType.localeCompare(b.seatType),
@@ -343,7 +399,12 @@ export class MockServer {
       if (this.filmStatus(film) !== query.status) return false;
       if (words.length) {
         const text = normalizeForSearch(
-          [film.demo.originalTitle, ...film.demo.directors, ...film.demo.cast].join(' '),
+          [
+            filmTitle(film, locale),
+            film.demo.originalTitle,
+            ...film.demo.directors,
+            ...film.demo.cast,
+          ].join(' '),
         );
         if (!words.every((word) => text.includes(word))) return false;
       }
@@ -363,7 +424,7 @@ export class MockServer {
     };
 
     const soon = query.status === 'coming_soon';
-    return this.catalogue.films
+    return this.publishedFilms()
       .filter(matches)
       .sort((a, b) =>
         soon
@@ -376,16 +437,23 @@ export class MockServer {
   film(slug: string, locale: Locale): FilmDetail {
     const film = this.filmOr404(slug);
     const person = (name: string) => ({ name, photoUrl: null });
+    const credits = film.input?.credits;
+    const people = (role: 'director' | 'producer') =>
+      credits ? credits.filter((c) => c.role === role).map((c) => person(c.name)) : null;
     return {
       ...this.filmSummary(film, locale),
       tagline: null,
-      synopsis: pickLocalized(film.demo.synopsis, locale),
+      synopsis: filmSynopsis(film, locale),
       originalLanguage: film.demo.originalLanguage,
-      backdropUrl: `/media/backdrops/${film.demo.slug}.svg`,
-      trailerUrl: null,
-      directors: film.demo.directors.map(person),
-      producers: [],
-      cast: film.demo.cast.map((name) => ({ ...person(name), character: null })),
+      backdropUrl: filmBackdropUrl(film),
+      trailerUrl: film.input?.trailerUrl ?? null,
+      directors: people('director') ?? film.demo.directors.map(person),
+      producers: people('producer') ?? [],
+      cast: credits
+        ? credits
+            .filter((c) => c.role === 'cast')
+            .map((c) => ({ ...person(c.name), character: c.character }))
+        : film.demo.cast.map((name) => ({ ...person(name), character: null })),
     };
   }
 
@@ -459,7 +527,7 @@ export class MockServer {
     const cinema =
       query.cinema === undefined ? undefined : this.catalogue.cinemaBySlug.get(query.cinema);
     const upcoming = this.upcoming();
-    const showing = this.catalogue.films.filter((film) =>
+    const showing = this.publishedFilms().filter((film) =>
       upcoming.some((s) => s.film === film && (cinema === undefined || s.cinema === cinema)),
     );
     const items = showing
@@ -755,6 +823,7 @@ export class MockServer {
       feedback: null,
       idempotencyKey,
       checkoutId: checkout.id,
+      card: { brand: challenge.brand, last4: challenge.last4 },
     };
     this.customers.bookings.push(booking);
     this.saveCustomers();
@@ -999,7 +1068,7 @@ export class MockServer {
       locale: body.locale,
       today: tunisToday(new Date(this.now())),
       upcoming: this.upcoming(),
-      films: this.catalogue.films,
+      films: this.publishedFilms(),
       almostFull: (s) => this.almostFull(s),
       showtimeCard: (s) => this.assistantShowtime(s, body.locale),
       filmCard: (film) => this.filmSummary(film, body.locale),
@@ -1159,22 +1228,25 @@ export class MockServer {
     return {
       id: film.id,
       slug: demo.slug,
-      title: demo.originalTitle,
+      title: filmTitle(film, locale),
       originalTitle: demo.originalTitle,
       year: demo.year,
       releaseDate: film.releaseDate,
       runtimeMinutes: demo.runtimeMinutes,
       ageRating: demo.ageRating,
       genres: film.genres.map((g) => ({ slug: g.slug, name: pickLocalized(g.name, locale) })),
-      posterUrl: `/media/posters/${demo.slug}.svg`,
+      posterUrl: filmPosterUrl(film),
       status: this.filmStatus(film),
       formats: FORMAT_ORDER.filter((format) => formats.has(format)),
-      rating: { average: demo.demoRating.average, count: demo.demoRating.count },
+      rating:
+        demo.demoRating.count > 0
+          ? { average: demo.demoRating.average, count: demo.demoRating.count }
+          : null,
     };
   }
 
   private priceOf(showtime: MockShowtime, seatType: MockSeat['type']): number {
-    const price = showtime.cinema.demo.prices.find(
+    const price = showtime.cinema.prices.find(
       (p) => p.format === showtime.format && p.seatType === seatType,
     );
     if (!price)
@@ -1208,7 +1280,7 @@ export class MockServer {
     const seatTypes = new Set(showtime.screen.seats.map((seat) => seat.type));
     return {
       ...this.showtimeView(showtime),
-      status: 'scheduled',
+      status: showtime.status,
       salesOpen: this.salesOpen(showtime),
       film: this.filmSummary(showtime.film, locale),
       cinema: this.cinemaRef(showtime.cinema, locale),
@@ -1229,8 +1301,8 @@ export class MockServer {
       fromPriceTnd: this.priceOf(showtime, 'standard'),
       film: {
         slug: showtime.film.demo.slug,
-        title: showtime.film.demo.originalTitle,
-        posterUrl: `/media/posters/${showtime.film.demo.slug}.svg`,
+        title: filmTitle(showtime.film, locale),
+        posterUrl: filmPosterUrl(showtime.film),
       },
       cinema: this.cinemaRef(showtime.cinema, locale),
     };
@@ -1276,7 +1348,7 @@ export class MockServer {
     const screenId =
       cinema.screens.find((s) => s.name === booking.screen)?.id ??
       deterministicUuid(`screen|${booking.cinema}|${booking.screen}`);
-    const standard = cinema.demo.prices.find(
+    const standard = cinema.prices.find(
       (p) => p.format === booking.format && p.seatType === 'standard',
     );
     return {
@@ -1327,8 +1399,8 @@ export class MockServer {
       startsAt: booking.startsAt,
       film: {
         slug: film.demo.slug,
-        title: film.demo.originalTitle,
-        posterUrl: `/media/posters/${film.demo.slug}.svg`,
+        title: filmTitle(film, locale),
+        posterUrl: filmPosterUrl(film),
       },
       cinema: this.cinemaRef(cinema, locale),
       screen: booking.screen,
@@ -1338,14 +1410,38 @@ export class MockServer {
 
   /* ---------- Rules ---------- */
 
-  /** Showtimes that haven't started, in start order. */
+  /**
+   * Scheduled showtimes that haven't started, in start order: what customers see. Cancelled
+   * showtimes, unpublished films and inactive cinemas are left out.
+   */
   private upcoming(): MockShowtime[] {
     const now = this.now();
-    return this.catalogue.showtimes.filter((s) => s.startsAtMs > now);
+    return this.catalogue.showtimes.filter(
+      (s) =>
+        s.startsAtMs > now && s.status === 'scheduled' && s.film.isPublished && s.cinema.isActive,
+    );
+  }
+
+  /** Films customers can see. */
+  private publishedFilms(): MockFilm[] {
+    return this.catalogue.films.filter((film) => film.isPublished);
   }
 
   private salesOpen(showtime: MockShowtime): boolean {
-    return !this.closedSales.has(showtime.id) && showtime.startsAtMs > this.now();
+    return (
+      showtime.status === 'scheduled' &&
+      !this.closedSales.has(showtime.id) &&
+      showtime.startsAtMs > this.now()
+    );
+  }
+
+  /** A cancelled showtime: the checkouts holding its seats are released (docs/04 §10). */
+  private releaseCheckouts(showtime: MockShowtime): void {
+    for (const checkout of this.checkouts.values()) {
+      if (checkout.showtimeId !== showtime.id || checkout.status !== 'active') continue;
+      this.endCheckout(checkout, 'released');
+      this.hub.publishCheckoutExpired({ checkoutId: checkout.id });
+    }
   }
 
   /** Confirmed and the showtime hasn't ended. */
@@ -1361,7 +1457,7 @@ export class MockServer {
 
   /** 1 for the most popular film now showing down towards 0; 0 when not showing. */
   private popularityRank(): (film: MockFilm) => number {
-    const showing = this.catalogue.films
+    const showing = this.publishedFilms()
       .filter((film) => this.filmStatus(film) === 'now_showing')
       .sort((a, b) => this.popularity(b) - this.popularity(a));
     return (film) => {
@@ -1375,7 +1471,7 @@ export class MockServer {
     const until = new Date(Date.parse(`${this.catalogue.today}T12:00:00Z`) + SOON_DAYS * DAY)
       .toISOString()
       .slice(0, 10);
-    return this.catalogue.films.filter((film) => {
+    return this.publishedFilms().filter((film) => {
       const status = this.filmStatus(film);
       return status === 'now_showing' || (status === 'coming_soon' && film.releaseDate <= until);
     });
@@ -1607,7 +1703,7 @@ export class MockServer {
 
   private filmByIdOr404(id: string): MockFilm {
     const film = this.catalogue.films.find((f) => f.id === id);
-    if (!film) throw notFound('This film');
+    if (!film?.isPublished) throw notFound('This film');
     return film;
   }
 
@@ -1653,19 +1749,22 @@ export class MockServer {
 
   private cinemaOr404(slug: string): MockCinema {
     const cinema = this.catalogue.cinemaBySlug.get(slug);
-    if (!cinema) throw notFound('This cinema');
+    if (!cinema?.isActive) throw notFound('This cinema');
     return cinema;
   }
 
   private filmOr404(slug: string): MockFilm {
     const film = this.catalogue.filmBySlug.get(slug);
-    if (!film) throw notFound('This film');
+    if (!film?.isPublished) throw notFound('This film');
     return film;
   }
 
+  /** A showtime customers can open; a cancelled one still answers, with sales closed. */
   private showtimeOr404(id: string): MockShowtime {
     const showtime = this.catalogue.showtimeById.get(id);
-    if (!showtime) throw notFound('This showtime');
+    if (!showtime?.film.isPublished || !showtime.cinema.isActive) {
+      throw notFound('This showtime');
+    }
     return showtime;
   }
 

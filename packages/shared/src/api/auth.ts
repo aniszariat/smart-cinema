@@ -62,6 +62,11 @@ export const meSchema = z.object({
   firstName: z.string(),
   lastName: z.string(),
   role: userRoleSchema,
+  /**
+   * The cinema of a cinema manager or door staff member, whose back office and scanner are limited
+   * to it (docs/02 §5.3); null for customers and super admins.
+   */
+  cinema: z.object({ id: idSchema, name: z.string().min(1) }).nullable(),
   /** Language of their emails; the interface language follows the URL. */
   language: localeSchema,
   theme: themeSchema,
@@ -134,7 +139,10 @@ export const forgotPassword = defineEndpoint({
   response: z.undefined(),
 });
 
-/** Sets the new password and signs out every session. Answers 204. */
+/**
+ * Sets the new password and signs out every session. Answers 204. Also takes a staff invitation
+ * token (72 hours, once): the invited person chooses their first password here (docs/02 §5.4).
+ */
 export const resetPassword = defineEndpoint({
   method: 'POST',
   path: '/auth/reset-password',

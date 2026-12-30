@@ -1,6 +1,6 @@
 # Smart Cinema: Architecture
 
-Status: agreed during planning (2026-12-25) · Version 1.12 (2026-12-30): staff invitation links last 72 hours (approved with the D3 prototype on 2026-12-30) (1.11: card payment in two steps with a confirmation code by email or SMS, `SmsSender`, the `SMS_*` and `PAYMENT_CODE_SECRET` settings (approved with the D2 prototype on 2026-12-30) (1.10: account pages, the web client's one refresh-and-retry, `qrcode` pinned, the confirmation route (1.9: F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout; 1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)))
+Status: agreed during planning (2026-12-25) · Version 1.13 (2026-12-30): F3 back-office contract: `FILM_EXISTS`, `INVITE_ACCEPTED`, overlap details, the exact back-office endpoints (nothing is deleted), staff on `/me`, invitations accepted on the reset page, the mock back office (1.12: staff invitation links last 72 hours (approved with the D3 prototype on 2026-12-30)) (1.11: card payment in two steps with a confirmation code by email or SMS, `SmsSender`, the `SMS_*` and `PAYMENT_CODE_SECRET` settings (approved with the D2 prototype on 2026-12-30) (1.10: account pages, the web client's one refresh-and-retry, `qrcode` pinned, the confirmation route (1.9: F2 customer contract: `INVALID_CREDENTIALS`, `LINK_INVALID`, `FEEDBACK_CLOSED`, `/me/films`, `/films/:slug/similar`, the decline option on the checkout; 1.8: D2 decisions: link lifetimes, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`; 1.7: the assistant conversation in session storage; 1.6: password length limits and email spelling; the account form rules are in the contract from F1; 1.5: remembered cinema; Tunis day and search-text helpers in `packages/shared`; 1.4: remembered language and theme; 1.3: F1 guest contract: language header, error details, cinema schedule endpoint, media addresses; 1.2: pinned versions, error code names and root `.env`; 1.1: mock API added for the frontend-first build)))
 
 ## 1. Overview
 
@@ -189,12 +189,12 @@ Every error uses the same JSON shape with a stable code, which the web app trans
 
 | HTTP status | Used for |
 |---|---|
-| 400 | Invalid input (`VALIDATION_FAILED`, `SEAT_LIMIT_REACHED`, `TEST_CARD_REQUIRED`, `PAYMENT_CODE_WRONG`); a verification or reset link that is unknown, expired or used (`LINK_INVALID`) |
+| 400 | Invalid input (`VALIDATION_FAILED`, `SEAT_LIMIT_REACHED`, `TEST_CARD_REQUIRED`, `PAYMENT_CODE_WRONG`); a verification, reset or invitation link that is unknown, expired or used (`LINK_INVALID`) |
 | 401 | Not signed in, or the token expired (`UNAUTHENTICATED`, the only code the web app answers with a refresh); sign-in failed or a wrong current password (`INVALID_CREDENTIALS`) |
 | 402 | Simulated payment declined (`PAYMENT_DECLINED`) |
 | 403 | Signed in but not allowed (`EMAIL_NOT_VERIFIED`; `FORBIDDEN` for a wrong role) |
 | 404 | Not found, including resources of another cinema, so nothing leaks (`NOT_FOUND`) |
-| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED`, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`, `FEEDBACK_CLOSED`, `PAYMENT_CODE_EXPIRED`, `PAYMENT_CODE_LOCKED`, `PAYMENT_CODE_LIMIT` |
+| 409 | Conflicts: `SEAT_UNAVAILABLE`, `HOLD_EXPIRED`, `ACTIVE_CHECKOUT_EXISTS`, `PRICE_CHANGED`, `SHOWTIME_OVERLAP`, `SALES_CLOSED`, `CANCELLATION_CLOSED`, `EMAIL_TAKEN`, `ACCOUNT_HAS_UPCOMING_BOOKINGS`, `FEEDBACK_CLOSED`, `PAYMENT_CODE_EXPIRED`, `PAYMENT_CODE_LOCKED`, `PAYMENT_CODE_LIMIT`, `FILM_EXISTS` (the TMDB film is already in the catalogue), `INVITE_ACCEPTED` (sending an invitation again to someone who already chose a password) |
 | 429 | Rate limit (`RATE_LIMITED`), assistant limit (`ASSISTANT_LIMIT_REACHED`) reached, or a new payment code asked for too soon (`PAYMENT_CODE_TOO_SOON`) |
 | 500 | Unexpected server error (`INTERNAL_ERROR`); details are logged, never sent |
 
@@ -211,6 +211,8 @@ The codes and statuses live in `packages/shared/src/errors.ts`.
 | `ACTIVE_CHECKOUT_EXISTS` | `{ checkoutId, showtimeId }`: the visitor's other checkout |
 | `PAYMENT_CODE_WRONG` | `{ attemptsLeft }` |
 | `PAYMENT_CODE_TOO_SOON` | `{ retryAfterSeconds }` |
+| `SHOWTIME_OVERLAP` | `{ clashes: [{ date, showtimeId, filmTitle, startsAt, endsAt, blockedUntil }] }`: the showtimes in the way, one or more per day for a repeat |
+| `FILM_EXISTS` | `{ filmId }`: the film already imported |
 
 ### 4.4 Configuration
 
@@ -288,8 +290,9 @@ Guests need an identity to hold seats and to count assistant messages. On the fi
 ### 5.3 Roles and cinema scope
 
 - `requireAuth` and `requireRole(...)` middleware protect routes.
-- For **cinema managers and door staff**, every back-office query is filtered by their `cinemaId`. Asking for another cinema's data returns 404.
-- Customers can only read and change their own bookings, ratings, watchlist and feedback. Each service checks ownership.
+- For **cinema managers and door staff**, every back-office query is filtered by their `cinemaId`. Asking for another cinema's data returns 404. Super admins see every cinema, and can scan tickets at any of them (docs/01 §3).
+- A wrong role gets `FORBIDDEN` (403): a door staff member in the back office, a manager editing films (managers can read them, to plan showtimes) or inviting a manager, anyone but a super admin on cinemas, films and the audit log.
+- Customers can only read and change their own bookings, ratings, watchlist and feedback. Each service checks ownership. Staff accounts don't book, rate or keep a watchlist: those endpoints answer `FORBIDDEN`. `/me`, the password change and "resend the verification email" serve every signed-in account; `/me` also gives the role and, for managers and door staff, their cinema.
 - Permission rules have their own integration tests.
 
 ### 5.4 Passwords and sign-in
@@ -301,7 +304,7 @@ Guests need an identity to hold seats and to count assistant messages. On the fi
 - Rate limits on sign-in per IP address and per email.
 - One message for every sign-in failure ("Email or password is incorrect"), so attackers can't tell which emails have accounts. "Forgot password" answers the same way whether or not the email has an account.
 - Registering with an email that already has an account returns `EMAIL_TAKEN`, and the form offers to sign in or reset the password. This tells a visitor that the email has an account, a trade-off accepted for clarity; the registration rate limit slows anyone testing emails.
-- A password reset link works for 60 minutes and only once; using it signs out every session. An email verification link works for 24 hours; "Resend" sends a fresh one. A staff invitation link works for 72 hours and only once; "Send again" sends a new link and the old one stops working (approved with the D3 prototype on 2026-12-30).
+- A password reset link works for 60 minutes and only once; using it signs out every session. An email verification link works for 24 hours; "Resend" sends a fresh one. A staff invitation link works for 72 hours and only once; "Send again" sends a new link and the old one stops working (approved with the D3 prototype on 2026-12-30). The invitation link opens the reset page (`/:lang/auth/reset?token=…&invite=1`), which asks for a first password and sends it to `/auth/reset-password`; the account can sign in from then on.
 - Deleting the account needs the current password and returns `ACCOUNT_HAS_UPCOMING_BOOKINGS` while a booking is upcoming.
 
 ## 6. API overview
@@ -330,7 +333,7 @@ All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
 | POST | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | Account and session |
 | POST | `/auth/verify-email`, `/auth/resend-verification` | Email verification |
 | POST | `/auth/forgot-password`, `/auth/reset-password` | Password reset |
-| GET, PATCH, DELETE | `/me` | Profile (name, language, theme, mobile number, payment-code channel); delete account |
+| GET, PATCH, DELETE | `/me` | Profile (name, language, theme, mobile number, payment-code channel; role and cinema for staff); delete account (customers) |
 | PUT | `/me/genres` | Favourite genres |
 | POST | `/me/password` | Change password |
 | GET | `/me/films` | Watchlist film ids, ratings and the films the customer can rate (watched), for badges and buttons |
@@ -380,15 +383,17 @@ All routes start with `/api`. "Visitor" means a guest or a signed-in customer.
 
 | Area | Endpoints |
 |---|---|
-| Cinemas and screens | CRUD `/cinemas`, `/cinemas/:id/screens`; GET/PUT `/screens/:id/layout` (saving creates a new version) |
-| Films | CRUD `/films`; GET `/films/tmdb/search?q=`; POST `/films/tmdb/import` |
+| Cinemas and screens | GET/POST `/cinemas`, GET/PUT `/cinemas/:id`; POST `/cinemas/:id/screens`, PUT `/cinemas/:id/screens/:screenId`; GET/PUT `/screens/:id/layout` (saving creates a new version) |
+| Films | GET/POST `/films` (`?q=&status=&genre=&missing=&page=`), GET/PUT `/films/:id`; GET `/films/tmdb/search?q=`; POST `/films/tmdb/import` (TMDB answers 404 while no key is set) |
 | Prices | GET/PUT `/cinemas/:id/prices` |
-| Showtimes | CRUD `/showtimes`; POST `/showtimes/bulk`; POST `/showtimes/:id/cancel`; PUT `/showtimes/:id/blocked-seats` |
-| Bookings | GET `/bookings?reference=&email=&showtime=`; GET `/bookings/:id`; POST `/bookings/:id/cancel` |
-| Staff | CRUD `/users` (managers and door staff); POST `/users/:id/invite` |
-| Feedback | GET `/feedback`; PATCH `/feedback/:id` |
-| Reports | GET `/reports/revenue`, `/reports/occupancy`, `/reports/popular`, `/reports/feedback`; `?format=csv` |
-| Audit | GET `/audit-log` (super admin) |
+| Showtimes | GET `/showtimes?date=&cinemaId=` (the planner's day); POST `/showtimes`; POST `/showtimes/bulk`; GET `/showtimes/:id`; POST `/showtimes/:id/cancel`; PUT `/showtimes/:id/blocked-seats` |
+| Bookings | GET `/bookings?reference=&email=&showtimeId=&date=&status=&cinemaId=&page=`; GET `/bookings/:id`; POST `/bookings/:id/cancel` |
+| Staff | GET/POST `/users` (managers and door staff; POST sends the invitation); PATCH `/users/:id` (turn off or on); POST `/users/:id/invite` (send again) |
+| Feedback | GET `/feedback?status=&cinemaId=&screenId=&reason=&from=&to=&page=`; PATCH `/feedback/:id` (status and the internal note) |
+| Reports | GET `/reports/revenue`, `/reports/occupancy`, `/reports/popular`, `/reports/feedback` (`?from=&to=&cinemaId=&filmId=`, at most 366 days); `&format=csv` for the same figures as a CSV file |
+| Audit | GET `/audit-log?actorId=&cinemaId=&entityType=&from=&to=&page=` (super admin) |
+
+Nothing in the back office is deleted, so bookings, reports and the audit log keep what they point to: cinemas and screens are turned off (`is_active`), films unpublished (`is_published`), showtimes cancelled (never edited once planned) and staff accounts turned off (`disabled_at`). Lists are paged (`page`, `pageSize`, 20 by default). Posters, backdrops and trailers are links (TMDB or any address); there is no image upload.
 
 ### Real-time events (Socket.IO)
 
@@ -447,8 +452,9 @@ The frontend is built before the backend ([07](07-implementation-plan.md)), so i
   - the 3-hour cancellation rule, BR-11 email verification, BR-12 ratings and BR-13 feedback
   - roles and cinema scope
 - **Customers between visits:** holds live in memory, so a reload starts fresh. Accounts (passwords hashed), bookings, ratings, watchlist and feedback are saved in `localStorage` (`sc-mock-customers`), and the browser's saved refresh token plays the httpOnly cookie, so a reload stays signed in. The demo customers of `packages/demo-data` are created on first use, with bookings around that day. Emails (verification and reset links, tickets, payment codes) and text messages go to the browser console and `scMock.outbox`, where Mailpit would show them; the payment form also shows the code in a "Development only" notice.
+- **Back office between visits:** the demo staff of `packages/demo-data` (a super admin, a manager per cinema, door staff and two open invitations) sign in with the demo password. Changes made in the back office (cinemas, screens, layouts, prices, films, showtimes, cancellations, blocked seats, the audit log) are saved in `localStorage` (`sc-mock-admin`); staff accounts, bookings and feedback handling live with the customers. 38 generated regulars bring four weeks of past bookings and screening feedback, so the dashboard, reports and feedback inbox have data. Reports count the booked seats of each showtime at the cinema's current prices; the TMDB search answers from a small built-in catalogue, without images.
 - **Live updates:** the web app talks to a `RealtimeClient` interface. The real implementation uses Socket.IO; the mock one simulates other visitors holding and releasing seats.
-- **Development controls:** the hold length, the simulated visitors, whether the assistant is configured and the access token lifetime can be changed with the `localStorage` key `sc-mock`. In the browser console, `scMock.loseNextSeat()` loses the next seat to another visitor, `scMock.nextPayment('price-changed' | 'sales-closed')` makes the next payment meet that problem, `scMock.expireSession()` ends the access token so the next request refreshes, and `scMock.resetCustomers()` restores the demo customers (README, "Mock API"). Playwright tests use the same controls.
+- **Development controls:** the hold length, the simulated visitors, whether the assistant is configured and the access token lifetime can be changed with the `localStorage` key `sc-mock`. In the browser console, `scMock.loseNextSeat()` loses the next seat to another visitor, `scMock.nextPayment('price-changed' | 'sales-closed')` makes the next payment meet that problem, `scMock.expireSession()` ends the access token so the next request refreshes, `scMock.resetCustomers()` restores the demo customers, `scMock.resetAdmin()` forgets the back-office changes, `scMock.sampleTicket(kind)` gives the scanner a ticket for each result, and the `sc-mock` setting `tmdb: false` hides the TMDB import as if no key were set (README, "Mock API"). Playwright tests use the same controls.
 - **Data** comes from `packages/demo-data`, the same data the database seed uses later.
 - **Switching areas:** `VITE_MOCK_AREAS` lists the mocked areas (`guest`, `customer`, `admin`). Other requests go to the real API through the Vite proxy. Each backend phase removes its area from the list.
 - Mocks are never included in the production build: they're loaded behind `import.meta.env.DEV`, and MSW's Vite plugin serves the worker script on the dev server only.
