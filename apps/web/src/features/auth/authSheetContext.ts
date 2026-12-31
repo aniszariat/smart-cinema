@@ -1,3 +1,4 @@
+import type { Me } from '@smart-cinema/shared';
 import { createContext, useContext } from 'react';
 
 export type AuthTab = 'signIn' | 'register';
@@ -6,7 +7,7 @@ export interface AuthSheetOptions {
   /** Why the sheet opened outside the checkout, e.g. "Sign in to keep a watchlist". */
   note?: string;
   /** Runs once the visitor is signed in, e.g. adding the film to the watchlist. */
-  onSignedIn?: () => void;
+  onSignedIn?: (user: Me) => void;
 }
 
 export interface AuthSheet {

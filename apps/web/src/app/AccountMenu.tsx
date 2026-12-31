@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { Icon } from '../components/Icon';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../components/Menu';
-import { ACCOUNT_LINKS, fullName, initials, useSignOut } from './account';
+import { accountLinks, fullName, initials, useSignOut } from './account';
 import { useLocale } from './language';
 
 /** Name and email at the top of the account menus. */
@@ -39,7 +39,7 @@ export function AccountMenu({ user }: { user: Me }) {
       <MenuContent className="min-w-60">
         <AccountIdentity user={user} />
         <MenuSeparator />
-        {ACCOUNT_LINKS.map((link) => (
+        {accountLinks(user).map((link) => (
           <MenuItem key={link.page} asChild className="justify-start">
             <Link to={`/${lang}/${link.page}`} className="text-text no-underline">
               <Icon name={link.icon} />

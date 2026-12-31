@@ -97,34 +97,37 @@ function FilmHeader({ film }: { film: FilmDetail }) {
     lang,
   );
   const watchlist = useWatchlist(film);
-  const actions = (className: string, block: boolean) => (
-    <div className={cx('flex gap-3', className)}>
-      {film.trailerUrl && (
-        <a
-          href={film.trailerUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cx(buttonClass({ variant: 'on-media' }), block && 'flex-1')}
-        >
-          <Icon name="play" />
-          {t('film.trailer')}
-        </a>
-      )}
-      <Button
-        variant="on-media"
-        aria-pressed={watchlist.onList}
-        loading={watchlist.busy}
-        className={cx(block && 'flex-1')}
-        onClick={watchlist.toggle}
-      >
-        <Icon
-          name={watchlist.onList ? 'bookmark-filled' : 'bookmark'}
-          className={cx(watchlist.onList && 'text-gold')}
-        />
-        {t('nav.watchlist')}
-      </Button>
-    </div>
-  );
+  const actions = (className: string, block: boolean) =>
+    (film.trailerUrl ?? watchlist.available) && (
+      <div className={cx('flex gap-3', className)}>
+        {film.trailerUrl && (
+          <a
+            href={film.trailerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cx(buttonClass({ variant: 'on-media' }), block && 'flex-1')}
+          >
+            <Icon name="play" />
+            {t('film.trailer')}
+          </a>
+        )}
+        {watchlist.available && (
+          <Button
+            variant="on-media"
+            aria-pressed={watchlist.onList}
+            loading={watchlist.busy}
+            className={cx(block && 'flex-1')}
+            onClick={watchlist.toggle}
+          >
+            <Icon
+              name={watchlist.onList ? 'bookmark-filled' : 'bookmark'}
+              className={cx(watchlist.onList && 'text-gold')}
+            />
+            {t('nav.watchlist')}
+          </Button>
+        )}
+      </div>
+    );
 
   return (
     <section className="relative isolate overflow-hidden bg-[#140F12] text-white">

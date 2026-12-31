@@ -10,7 +10,7 @@ import { SegmentedControl } from '../components/SegmentedControl';
 import { Sheet } from '../components/Sheet';
 import { useAuth } from '../features/auth/authContext';
 import { useAuthSheet } from '../features/auth/authSheetContext';
-import { ACCOUNT_LINKS, useSignOut } from './account';
+import { accountLinks, useSignOut } from './account';
 import { AccountIdentity } from './AccountMenu';
 import { LANGUAGES, languageName, useLocale, useSwitchLanguage } from './language';
 import { useTheme } from './preferences';
@@ -55,7 +55,7 @@ export function MobileMenu({ className }: { className?: string }) {
           <div className="grid gap-1 border-t border-border pt-3">
             <AccountIdentity user={user} />
             <nav aria-label={t('nav.account')} className="grid gap-1">
-              {ACCOUNT_LINKS.map((link) => (
+              {accountLinks(user).map((link) => (
                 <Link
                   key={link.page}
                   to={`/${lang}/${link.page}`}

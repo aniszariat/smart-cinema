@@ -20,10 +20,10 @@ export function myFilmsQuery() {
   });
 }
 
-/** The customer's films, or nothing for a guest (no request is made). */
+/** The customer's films, or nothing for a guest or a staff account (no request is made). */
 export function useMyFilms() {
-  const { status } = useAuth();
-  return useQuery({ ...myFilmsQuery(), enabled: status === 'signedIn' }).data;
+  const { user } = useAuth();
+  return useQuery({ ...myFilmsQuery(), enabled: user?.role === 'customer' }).data;
 }
 
 export function watchlistKey() {

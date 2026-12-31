@@ -29,8 +29,14 @@ function bookingWhere(test: (booking: Booking) => boolean, what: string): Bookin
   return found;
 }
 
+/** The booking starting within 3 hours: whatever film is on then, so its title changes by day. */
+function startsSoon(booking: Booking): boolean {
+  return booking.upcoming && !booking.canCancel;
+}
+
+/** Her booking of a film, leaving out the one starting soon, which can be of the same film. */
 function bookingOf(filmTitle: string): Booking {
-  return bookingWhere((b) => b.showtime.film.title === filmTitle, filmTitle);
+  return bookingWhere((b) => b.showtime.film.title === filmTitle && !startsSoon(b), filmTitle);
 }
 
 async function signedIn(path: string, email = yasmine?.email ?? '') {
@@ -43,7 +49,8 @@ describe('my tickets', () => {
     await signedIn('/en/bookings');
     expect(await screen.findByRole('heading', { level: 1, name: 'My tickets' })).toBeDefined();
     const upcoming = await screen.findByRole('tabpanel');
-    await within(upcoming).findByRole('link', { name: 'Dune: Part Two' });
+    // The booking starting soon can be of the same film.
+    await within(upcoming).findAllByRole('link', { name: 'Dune: Part Two' });
     expect(within(upcoming).getAllByRole('link', { name: /Show ticket/ })).toHaveLength(2);
     expect(screen.getByRole('tab', { name: /^Upcoming/ }).textContent).toBe('Upcoming2');
 
@@ -100,7 +107,7 @@ describe('ticket page', () => {
   });
 
   it('spells out the 3-hour rule when cancellation has closed', async () => {
-    const soon = bookingWhere((b) => b.upcoming && !b.canCancel, 'starting within 3 hours');
+    const soon = bookingWhere(startsSoon, 'starting within 3 hours');
     await signedIn(`/en/bookings/${soon.id}`);
     expect(
       await screen.findByText(

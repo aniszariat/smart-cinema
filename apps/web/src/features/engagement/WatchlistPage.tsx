@@ -1,7 +1,7 @@
 import type { WatchlistItem } from '@smart-cinema/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
 
 import { useDocumentTitle } from '../../app/documentTitle';
 import { useLocale } from '../../app/language';
@@ -14,6 +14,7 @@ import { Icon } from '../../components/Icon';
 import { containerClass } from '../../components/layout';
 import { Skeleton } from '../../components/Skeleton';
 import { formatDay, formatList, formatRuntime } from '../../lib/format';
+import { useAuth } from '../auth/authContext';
 import { RequireAuth } from '../auth/AuthPages';
 import { showtimeWhen } from '../booking/when';
 import { Poster } from '../browse/Poster';
@@ -21,9 +22,15 @@ import { QueryError } from '../browse/QueryError';
 import { watchlistQuery } from './queries';
 import { useWatchlist } from './useWatchlist';
 
-/** Watchlist (docs/01 R-02): films to see, newest first, with each one's next showtime. */
+/**
+ * Watchlist (docs/01 R-02): films to see, newest first, with each one's next showtime. Staff
+ * accounts don't keep one (docs/02 §5), so an old link takes them to the films.
+ */
 export function WatchlistPage() {
   const { t } = useTranslation();
+  const lang = useLocale();
+  const { user } = useAuth();
+  if (user && user.role !== 'customer') return <Navigate replace to={`/${lang}/films`} />;
   return (
     <RequireAuth gate={t('auth.gate.watchlist')}>
       <Watchlist />

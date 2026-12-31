@@ -35,7 +35,7 @@ export function AuthSheetProvider({ children }: { children: ReactNode }) {
     if (how === 'register') toast(t('auth.welcome', { email: user.email }), { tone: 'success' });
     else if (deadline !== null) toast(t('auth.signedInHold'), { tone: 'success' });
     else toast(t('auth.signedIn', { email: user.email }), { tone: 'success' });
-    options.onSignedIn?.();
+    options.onSignedIn?.(user);
   };
   const value = useMemo(() => ({ open: show }), [show]);
   return (

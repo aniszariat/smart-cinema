@@ -173,7 +173,7 @@ Built with Tailwind CSS and Radix UI primitives (for accessible dialogs, menus, 
   - the booking reference and details, and "Add to calendar"
   - "Cancel booking" with the rule spelled out ("Free cancellation until 18:15")
 - **My tickets:** "Upcoming" and "Past" tabs. Past bookings show "Rate the film" and "How was the screening?". Cancelled bookings are listed under Past, saying who cancelled and the refund.
-- **Watchlist:** each film with its next showing or release date, "See showtimes" and "Remove"; films on it carry an "On your watchlist" badge elsewhere.
+- **Watchlist:** each film with its next showing or release date, "See showtimes" and "Remove"; films on it carry an "On your watchlist" badge elsewhere. Staff accounts don't keep a watchlist: they get no button on film pages and no link in the account menu, and the page takes them to the films.
 - **Account:** profile; preferences (language, theme, and payment codes: email or SMS, with an optional mobile number); favourite genres; password; delete account.
 - **Assistant panel:** see [05-smart-features.md](05-smart-features.md#b1-the-experience).
 

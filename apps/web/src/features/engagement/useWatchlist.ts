@@ -11,11 +11,12 @@ import { refreshAfterWatchlist, useMyFilms } from './queries';
 
 /**
  * Adds a film to the watchlist or takes it off (docs/01 R-02). A guest is asked to sign in first,
- * and the film is added once they have.
+ * and the film is added once they have. Staff accounts don't keep a watchlist (docs/02 §5):
+ * `available` is false for them, and nothing is added if a staff member signs in.
  */
 export function useWatchlist(film: Pick<FilmSummary, 'id'>) {
   const { t } = useTranslation();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const sheet = useAuthSheet();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -50,12 +51,15 @@ export function useWatchlist(film: Pick<FilmSummary, 'id'>) {
     if (status !== 'signedIn') {
       sheet.open('signIn', {
         note: t('auth.gate.watch'),
-        onSignedIn: () => void change(true),
+        onSignedIn: (me) => {
+          if (me.role === 'customer') void change(true);
+        },
       });
       return;
     }
     void change(!onList);
   };
 
-  return { onList, busy, toggle, remove: () => change(false) };
+  const available = user === null || user.role === 'customer';
+  return { available, onList, busy, toggle, remove: () => change(false) };
 }

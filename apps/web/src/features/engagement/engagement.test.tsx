@@ -1,11 +1,16 @@
-import { DEMO_CUSTOMER_PASSWORD, DEMO_CUSTOMERS } from '@smart-cinema/demo-data';
+import {
+  DEMO_CUSTOMER_PASSWORD,
+  DEMO_CUSTOMERS,
+  DEMO_STAFF,
+  DEMO_STAFF_PASSWORD,
+} from '@smart-cinema/demo-data';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { StoredUser } from '../../mocks/server/accounts';
 import { renderApp, startMockApi } from '../../test/app';
 
-const { mock } = startMockApi();
+const { mock, server } = startMockApi();
 const [yasmine] = DEMO_CUSTOMERS;
 if (!yasmine) throw new Error('The demo data has customers');
 
@@ -128,6 +133,63 @@ describe('recommendations', () => {
     renderApp('/en/films/inception-2010');
     const row = await screen.findByRole('region', { name: 'You might also like' });
     expect(within(row).getAllByText('Similar to Inception').length).toBeGreaterThan(0);
+  });
+});
+
+describe('staff on the public site', () => {
+  const [member] = DEMO_STAFF;
+  if (!member) throw new Error('The demo data has staff');
+
+  it('sees the home page without asking for a customer’s films', async () => {
+    const paths: string[] = [];
+    server.events.on('request:start', ({ request }) => {
+      paths.push(new URL(request.url).pathname);
+    });
+    await mock.signIn(member.email, DEMO_STAFF_PASSWORD);
+    renderApp('/en');
+    expect(await screen.findByRole('region', { name: 'Popular this week' })).toBeDefined();
+    expect(await screen.findByRole('button', { name: /Sami/ })).toBeDefined();
+    expect(paths).toContain('/api/films');
+    expect(paths).not.toContain('/api/me/films');
+  });
+
+  it('gets no watchlist button on a film page', async () => {
+    await mock.signIn(member.email, DEMO_STAFF_PASSWORD);
+    renderApp('/en/films/dune-part-two-2024');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dune: Part Two' })).toBeDefined();
+    expect(await screen.findByRole('button', { name: /Sami/ })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Watchlist' })).toBeNull();
+  });
+
+  it('gets no watchlist link in the account menu, and an old link leads to the films', async () => {
+    await mock.signIn(member.email, DEMO_STAFF_PASSWORD);
+    const { router } = renderApp('/en/watchlist');
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/en/films');
+    });
+    fireEvent.keyDown(await screen.findByRole('button', { name: /Sami/ }), { key: 'Enter' });
+    expect(await screen.findByRole('menuitem', { name: 'Account' })).toBeDefined();
+    expect(screen.queryByRole('menuitem', { name: 'Watchlist' })).toBeNull();
+  });
+
+  it('adds nothing when a staff member signs in from the watchlist button', async () => {
+    renderApp('/en/films/dune-part-two-2024');
+    fireEvent.click(await watchButton());
+    const sheet = await screen.findByRole('dialog', { name: 'Sign in to continue' });
+    const paths: string[] = [];
+    server.events.on('request:start', ({ request }) => {
+      paths.push(new URL(request.url).pathname);
+    });
+    fireEvent.change(within(sheet).getByLabelText('Email'), { target: { value: member.email } });
+    fireEvent.change(within(sheet).getByLabelText('Password'), {
+      target: { value: DEMO_STAFF_PASSWORD },
+    });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Sign in and continue' }));
+    expect(await screen.findByRole('button', { name: /Sami/ })).toBeDefined();
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Watchlist' })).toBeNull();
+    });
+    expect(paths.filter((path) => path.startsWith('/api/watchlist'))).toEqual([]);
   });
 });
 

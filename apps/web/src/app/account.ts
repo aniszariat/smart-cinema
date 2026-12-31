@@ -5,12 +5,19 @@ import type { IconName } from '../components/Icon';
 import { useToast } from '../components/toastContext';
 import { useAuth } from '../features/auth/authContext';
 
-/** The customer's pages, in the account menu and the phone menu (docs/06 §11). */
-export const ACCOUNT_LINKS: readonly { page: string; icon: IconName; label: string }[] = [
+const ACCOUNT_LINKS: readonly { page: string; icon: IconName; label: string }[] = [
   { page: 'bookings', icon: 'ticket', label: 'nav.tickets' },
   { page: 'watchlist', icon: 'bookmark', label: 'nav.watchlist' },
   { page: 'account', icon: 'user', label: 'nav.account' },
 ];
+
+/**
+ * The account's pages, in the account menu and the phone menu (docs/06 §11). Staff accounts don't
+ * keep a watchlist (docs/02 §5), so they get no link to one.
+ */
+export function accountLinks(user: Me) {
+  return ACCOUNT_LINKS.filter((link) => link.page !== 'watchlist' || user.role === 'customer');
+}
 
 export function fullName(user: Me): string {
   return `${user.firstName} ${user.lastName}`.trim();
