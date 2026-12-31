@@ -1,0 +1,627 @@
+{
+  "app": {
+    "name": "Smart Cinema"
+  },
+  "nav": {
+    "main": "Hauptmenü",
+    "films": "Filme",
+    "cinemas": "Kinos",
+    "tickets": "Meine Tickets",
+    "watchlist": "Merkliste",
+    "account": "Konto"
+  },
+  "header": {
+    "skip": "Zum Inhalt springen",
+    "menu": "Menü",
+    "language": "Sprache",
+    "languageCurrent": "Sprache: {{name}}",
+    "theme": "Design",
+    "toLight": "Zum hellen Design wechseln",
+    "toDark": "Zum dunklen Design wechseln",
+    "signIn": "Anmelden"
+  },
+  "theme": {
+    "dark": "Dunkel",
+    "light": "Hell"
+  },
+  "footer": {
+    "demo": "Demodaten: Kinos, Adressen, Preise und Vorstellungen sind erfunden. Die Plakate sind generiert.",
+    "explore": "Entdecken",
+    "copyright": "© {{year}} Smart Cinema"
+  },
+  "common": {
+    "close": "Schließen",
+    "removeFilter": "Filter entfernen: {{name}}",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "retry": "Erneut versuchen"
+  },
+  "field": {
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "optional": "(optional)",
+    "counter": "{{n}}/{{max}}"
+  },
+  "rating": {
+    "label": "Bewertet mit {{score}} von 5",
+    "withCount": "{{label}}, {{ratings}}",
+    "count_one": "{{n}} Bewertung",
+    "count_other": "{{n}} Bewertungen"
+  },
+  "price": {
+    "amount": "{{amount}} TND"
+  },
+  "toast": {
+    "region": "Benachrichtigungen ({{hotkey}})",
+    "announce": "Benachrichtigung"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Diese Adresse gehört zu keiner Seite.",
+    "home": "Zur Startseite"
+  },
+  "errors": {
+    "loadTitle": "Das hat nicht geladen",
+    "loadBody": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+  },
+  "runtime": {
+    "hours": "{{h}} Std. {{m}} Min.",
+    "minutes": "{{m}} Min."
+  },
+  "age": {
+    "all": "Alle Altersgruppen"
+  },
+  "version": {
+    "vostfr": "OmU (FR)",
+    "vostfrLong": "Originalfassung mit französischen Untertiteln",
+    "vf": "Franz. Fassung",
+    "vfLong": "Französisch synchronisiert",
+    "original": "OV",
+    "originalLong": "Originalfassung",
+    "dubbed": "Synchronisiert",
+    "dubbedLong": "Synchronfassung"
+  },
+  "showtime": {
+    "from": "ab {{price}}",
+    "almostFull": "Fast ausverkauft",
+    "label": "{{time}}, {{format}}, {{version}}, ab {{price}}"
+  },
+  "filters": {
+    "city": "Stadt",
+    "allCities": "Alle Städte",
+    "cinema": "Kino",
+    "allCinemas": "Alle Kinos",
+    "date": "Datum",
+    "anyDay": "Beliebiger Tag",
+    "genre": "Genre",
+    "format": "Format",
+    "version": "Sprachfassung",
+    "show": "{{films}} anzeigen",
+    "reset": "Zurücksetzen"
+  },
+  "home": {
+    "hero": {
+      "formats": "In {{formats}}",
+      "book": "Jetzt buchen"
+    },
+    "finder": {
+      "title": "Vorstellung finden",
+      "submit": "Vorstellungen anzeigen"
+    },
+    "nowShowing": "Jetzt im Kino",
+    "seeAllFilms": "Alle Filme ansehen",
+    "popular": "Beliebt diese Woche",
+    "popularReason": "Beliebt diese Woche",
+    "popularAt": "Beliebt diese Woche · {{cinema}}",
+    "highlyRated": "Vom Smart-Cinema-Publikum hoch bewertet",
+    "comingSoon": "Demnächst",
+    "releaseFrom": "Ab {{date}}"
+  },
+  "films": {
+    "title": "Filme",
+    "description": "Alles, was in den nächsten 14 Tagen in unseren Kinos läuft.",
+    "view": "Angezeigte Filme",
+    "nowShowing": "Jetzt im Kino",
+    "comingSoon": "Demnächst",
+    "search": "Suchen",
+    "searchPlaceholder": "Titel, Darsteller oder Regie",
+    "filters": "Filter",
+    "clearAll": "Alle entfernen",
+    "empty": {
+      "title": "Keine passenden Filme",
+      "body": "Versuchen Sie es mit weniger Filtern oder einem anderen Wort.",
+      "clear": "Filter zurücksetzen"
+    },
+    "count_one": "{{n}} Film",
+    "count_other": "{{n}} Filme"
+  },
+  "film": {
+    "back": "Alle Filme",
+    "directedBy": "Regie: {{name}}",
+    "trailer": "Trailer ansehen",
+    "tabs": {
+      "showtimes": "Vorstellungen",
+      "about": "Über den Film"
+    },
+    "noShowsThatDay": "An diesem Tag keine Vorstellungen. Versuchen Sie ein anderes Datum.",
+    "noShows": "Keine Vorstellungen in den nächsten 14 Tagen.",
+    "soon": {
+      "title": "Im Kino ab {{date}}",
+      "body": "Buchungen sind einige Tage vor dem Start möglich."
+    },
+    "synopsis": "Inhalt",
+    "cast": "Besetzung",
+    "originalTitle": "Originaltitel",
+    "director": "Regie",
+    "producers": "Produktion",
+    "genres": "Genres",
+    "runtime": "Laufzeit",
+    "year": "Jahr",
+    "rate": "Diesen Film bewerten"
+  },
+  "cinemas": {
+    "title": "Kinos",
+    "description": "Finden Sie ein Kino in Ihrer Nähe und sein Programm.",
+    "searchPlaceholder": "Name oder Stadt",
+    "columns": {
+      "cinema": "Kino",
+      "city": "Stadt",
+      "formats": "Formate",
+      "screens": "Säle"
+    },
+    "range": "{{from}}–{{to}} von {{total}}",
+    "empty": "Keine passenden Kinos. Versuchen Sie eine andere Stadt.",
+    "screens_one": "{{n}} Saal",
+    "screens_other": "{{n}} Säle"
+  },
+  "cinema": {
+    "back": "Alle Kinos",
+    "map": "In Maps öffnen",
+    "tabs": {
+      "schedule": "Programm",
+      "info": "Preise und Säle"
+    },
+    "noShows": "An diesem Tag keine Vorstellungen mehr.",
+    "prices": "Preise",
+    "format": "Format",
+    "standardSeat": "Standardplatz",
+    "coupleSeat": "Pärchensitz (2 Personen)",
+    "screens": "Säle",
+    "seats_one": "{{n}} Platz",
+    "seats_other": "{{n}} Plätze"
+  },
+  "steps": {
+    "label": "Buchungsschritte",
+    "seats": "Plätze",
+    "payment": "Zahlung",
+    "ticket": "Ticket"
+  },
+  "seats": {
+    "title": "Wählen Sie Ihre Plätze",
+    "back": "Zurück zum Film",
+    "screen": "Leinwand",
+    "map": "Saalplan",
+    "legendLabel": "Legende des Saalplans",
+    "legend": {
+      "available": "Frei",
+      "mine": "Ihre Plätze",
+      "held": "Von jemandem reserviert",
+      "booked": "Belegt",
+      "blocked": "Gesperrt",
+      "couple": "Pärchensitz"
+    },
+    "party": "Personen",
+    "fewer": "Weniger Personen",
+    "more": "Mehr Personen",
+    "best": "Beste Plätze",
+    "bestNone": "Keine nebeneinanderliegenden Plätze mehr für {{people}}. Versuchen Sie es mit weniger Personen.",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "live": "Live: Plätze aktualisieren sich, wenn andere buchen.",
+    "timeLeft": "Verbleibende Zeit",
+    "pick": "Wählen Sie Ihre Plätze",
+    "total": "Gesamt",
+    "continue": "Weiter",
+    "count_one": "{{count}} Platz",
+    "count_other": "{{count}} Plätze",
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen",
+    "need": "Wählen Sie mindestens einen Platz, um fortzufahren.",
+    "limit": "Sie können höchstens {{max}} Personen auf einmal buchen. Ein Pärchensitz zählt als 2.",
+    "lost": "Jemand hat gerade {{seats}} genommen. Wählen Sie einen anderen Platz.",
+    "failed": "Ihre Plätze konnten nicht aktualisiert werden. Versuchen Sie es erneut.",
+    "closedTitle": "Der Verkauf für diese Vorstellung ist beendet",
+    "cancelledTitle": "Diese Vorstellung wurde abgesagt",
+    "closedBody": "Wählen Sie eine andere Vorstellung dieses Films.",
+    "otherShowtimes": "Andere Vorstellungen ansehen",
+    "seatLabel": "Reihe {{row}}, Platz {{number}}, {{type}}, {{price}}, {{status}}",
+    "seatLabelNoPrice": "Reihe {{row}}, Platz {{number}}, {{type}}, {{status}}",
+    "type": {
+      "standard": "Standard",
+      "couple": "Pärchensitz"
+    },
+    "status": {
+      "available": "frei",
+      "mine": "ausgewählt",
+      "held": "von jemand anderem reserviert",
+      "booked": "belegt",
+      "blocked": "gesperrt"
+    }
+  },
+  "hold": {
+    "chip": "Zurück zu Ihren Plätzen, noch {{time}}",
+    "warn2": "Noch 2 Minuten, um Ihre Buchung abzuschließen.",
+    "warn1": "Noch 1 Minute.",
+    "expiredTitle": "Zeit abgelaufen",
+    "expiredBody": "Ihre Plätze wurden freigegeben, damit andere buchen können. Sie können erneut Plätze wählen.",
+    "chooseAgain": "Erneut Plätze wählen",
+    "replaceTitle": "Andere Plätze freigeben?",
+    "replaceBody": "Sie halten {{seats}} für {{film}}, {{time}}. Sie können nur für eine Vorstellung gleichzeitig Plätze halten.",
+    "keep": "Plätze behalten",
+    "release": "Freigeben und fortfahren"
+  },
+  "checkout": {
+    "title": "Buchung abschließen",
+    "cinema": "Kino",
+    "screen": "Saal",
+    "when": "Datum und Uhrzeit",
+    "seats": "Plätze",
+    "total": "Gesamt",
+    "each": "je {{price}}",
+    "change": "Plätze ändern",
+    "signTitle": "Zum Bezahlen anmelden",
+    "signBody": "Ihre Plätze bleiben reserviert, während Sie sich anmelden oder ein Konto erstellen.",
+    "held": "Ihre Plätze sind noch reserviert für",
+    "none": "Sie halten gerade keine Plätze.",
+    "noneCta": "Film finden",
+    "payTitle": "Zahlung",
+    "pay": "{{price}} bezahlen",
+    "signedAs": "Angemeldet als {{email}}"
+  },
+  "auth": {
+    "title": "Anmelden, um fortzufahren",
+    "signIn": "Anmelden",
+    "register": "Konto erstellen",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "forgot": "Passwort vergessen?",
+    "submitSignIn": "Anmelden und fortfahren",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "passwordHint": "Mindestens 8 Zeichen",
+    "terms": "Ich akzeptiere die Nutzungsbedingungen",
+    "submitRegister": "Konto erstellen und fortfahren",
+    "keep": "Ihre Plätze sind reserviert. Noch {{time}}.",
+    "error": {
+      "required": "Füllen Sie dieses Feld aus.",
+      "email": "Geben Sie eine Adresse wie name@beispiel.de ein.",
+      "password": "Verwenden Sie 8 bis 128 Zeichen.",
+      "name": "Verwenden Sie höchstens 60 Zeichen.",
+      "terms": "Akzeptieren Sie die Bedingungen, um ein Konto zu erstellen.",
+      "credentials": "E-Mail oder Passwort ist falsch. Prüfen Sie beides und versuchen Sie es erneut, oder setzen Sie Ihr Passwort zurück.",
+      "taken": "Für diese E-Mail gibt es schon ein Konto. Melden Sie sich an oder setzen Sie Ihr Passwort zurück, falls Sie es vergessen haben.",
+      "generic": "Etwas ist schiefgelaufen. Versuchen Sie es gleich noch einmal."
+    },
+    "page": {
+      "signInLead": "Willkommen zurück. Melden Sie sich an, um Ihre Tickets zu sehen und schneller zu buchen.",
+      "registerTitle": "Konto erstellen",
+      "registerLead": "Behalten Sie Ihre Tickets an einem Ort und erhalten Sie Filme, die zu Ihnen passen.",
+      "toRegister": "Neu bei Smart Cinema?",
+      "toRegisterLink": "Konto erstellen",
+      "toSignIn": "Sie haben schon ein Konto?",
+      "toSignInLink": "Anmelden"
+    },
+    "gate": {
+      "tickets": "Melden Sie sich an, um Ihre Tickets zu sehen.",
+      "account": "Melden Sie sich an, um Ihr Konto zu verwalten.",
+      "watchlist": "Melden Sie sich an, um Ihre Merkliste zu sehen.",
+      "watch": "Melden Sie sich an, um eine Merkliste zu führen."
+    },
+    "welcome": "Konto erstellt. Wir haben einen Bestätigungslink an {{email}} gesendet.",
+    "signedIn": "Angemeldet als {{email}}",
+    "signedInHold": "Sie sind angemeldet. Ihre Plätze sind weiterhin reserviert.",
+    "recover": {
+      "title": "Passwort zurücksetzen",
+      "lead": "Geben Sie die E-Mail Ihres Kontos ein. Wir senden Ihnen einen Link, um ein neues Passwort zu wählen.",
+      "send": "Link senden",
+      "sentTitle": "Prüfen Sie Ihre E-Mails",
+      "sentBody": "Falls es ein Konto für {{email}} gibt, haben wir einen Link zum Wählen eines neuen Passworts gesendet. Der Link gilt 60 Minuten.",
+      "sentHint": "Nach ein paar Minuten nichts da? Sehen Sie im Spam-Ordner nach oder senden Sie den Link erneut.",
+      "sendAgain": "Link erneut senden",
+      "sentAgain": "Wir haben den Link erneut gesendet."
+    },
+    "backToSignIn": "Zurück zur Anmeldung",
+    "reset": {
+      "title": "Neues Passwort wählen",
+      "newPassword": "Neues Passwort",
+      "save": "Neues Passwort speichern",
+      "done": "Passwort geändert",
+      "doneBody": "Melden Sie sich mit Ihrem neuen Passwort an. Zum Schutz Ihres Kontos haben wir Sie auf allen Geräten abgemeldet.",
+      "expiredBody": "Links zum Zurücksetzen gelten 60 Minuten und nur einmal. Fordern Sie einen neuen an."
+    },
+    "linkExpired": "Dieser Link ist abgelaufen",
+    "newLink": "Neuen Link senden",
+    "linkSent": "Wir haben einen neuen Link an {{email}} gesendet.",
+    "findFilm": "Film finden",
+    "verify": {
+      "done": "E-Mail bestätigt",
+      "doneBody": "Danke, {{email}} ist bestätigt. Sie können so oft buchen, wie Sie möchten.",
+      "expiredBody": "Bestätigungslinks gelten 24 Stunden. Wir können Ihnen einen neuen senden.",
+      "signIn": "Anmelden, um einen neuen Link zu erhalten",
+      "checking": "Ihre E-Mail wird bestätigt…",
+      "doneBodyGuest": "Danke, Ihre E-Mail ist bestätigt. Sie können so oft buchen, wie Sie möchten."
+    },
+    "banner": {
+      "title": "Bestätigen Sie Ihre E-Mail",
+      "body": "Wir haben einen Link an {{email}} gesendet. Ihre erste Buchung braucht ihn nicht, weitere Buchungen schon.",
+      "resend": "Link erneut senden"
+    }
+  },
+  "assistant": {
+    "open": "Assistent fragen",
+    "title": "Smart-Cinema-Assistent",
+    "close": "Assistent schließen",
+    "hello": "Hallo, ich finde Filme, Vorstellungen und gute Plätze für Sie. Worauf haben Sie Lust?",
+    "chip": {
+      "funny": "Etwas Lustiges heute Abend",
+      "imax": "Was läuft am Wochenende in IMAX?",
+      "kids": "Ein Kinderfilm am Samstag",
+      "follow": "3 Plätze in der Mitte finden",
+      "next": "Meine nächste Buchung",
+      "recommend": "Empfehlen Sie mir einen Film"
+    },
+    "placeholder": "Fragen Sie nach Filmen, Vorstellungen oder Plätzen",
+    "label": "Nachricht",
+    "send": "Senden",
+    "typing": "Der Assistent schreibt",
+    "note": "Der Assistent kann nicht buchen oder bezahlen. Das erledigen Sie über die Karten.",
+    "choose": "Plätze wählen",
+    "select": "Diese Plätze wählen",
+    "showtimes": "Vorstellungen ansehen",
+    "row": "Reihe {{row}}",
+    "out": "Sie haben Ihre {{count}} Nachrichten für heute genutzt. Melden Sie sich an, um {{more}} pro Tag zu erhalten.",
+    "failed": "Ich konnte gerade nicht antworten. Versuchen Sie es gleich noch einmal.",
+    "you": "Sie",
+    "bot": "Assistent",
+    "left_one": "Noch {{count}} Nachricht heute",
+    "left_other": "Noch {{count}} Nachrichten heute",
+    "helloMe": "Hallo {{name}}! Ich finde Filme, Vorstellungen und Plätze, zeige Ihre Buchungen und schlage Ihnen Filme vor. Was möchten Sie?",
+    "outMe": "Sie haben Ihre {{count}} Nachrichten für heute verbraucht. Morgen können Sie wieder fragen."
+  },
+  "account": {
+    "menu": "Kontomenü, {{name}}",
+    "signOut": "Abmelden",
+    "signedOut": "Sie sind abgemeldet.",
+    "profile": "Profil",
+    "save": "Änderungen speichern",
+    "saved": "Gespeichert.",
+    "verified": "Bestätigt",
+    "unverified": "Nicht bestätigt",
+    "preferences": "Einstellungen",
+    "language": "Sprache",
+    "languageHint": "Ihre E-Mails senden wir ebenfalls in dieser Sprache.",
+    "theme": "Design",
+    "genres": "Lieblingsgenres",
+    "genresLead": "Wir nutzen sie für Ihre Empfehlungen.",
+    "genresSaved": "Lieblingsgenres gespeichert.",
+    "password": "Passwort",
+    "currentPassword": "Aktuelles Passwort",
+    "changePassword": "Passwort ändern",
+    "passwordChanged": "Passwort geändert.",
+    "passwordWrong": "Ihr aktuelles Passwort ist falsch. Prüfen Sie es und versuchen Sie es erneut.",
+    "signOutLead": "Auf diesem Gerät von Smart Cinema abmelden.",
+    "delete": "Konto löschen",
+    "deleteLead": "Wir entfernen Ihren Namen, Ihre E-Mail und Ihre Einstellungen und melden Sie ab. Ihre vergangenen Buchungen bleiben ohne Ihre Daten in den Unterlagen des Kinos.",
+    "deleteBlocked": "Sie haben anstehende Buchungen. Stornieren Sie sie oder warten Sie bis nach der Vorstellung, bevor Sie Ihr Konto löschen.",
+    "codesBy": "Zahlungscodes senden per",
+    "codesLead": "Jede Zahlung wird mit einem 6-stelligen Code bestätigt.",
+    "byEmail": "E-Mail",
+    "bySms": "SMS",
+    "phone": "Handynummer",
+    "phoneHint": "Tunesische Handynummer, die 8 Ziffern nach +216. Nur für Zahlungscodes verwendet.",
+    "errPhone": "Geben Sie Ihre 8-stellige Handynummer ein.",
+    "codesSave": "Zahlungscodes speichern",
+    "codesEmail": "Gespeichert. Zahlungscodes gehen jetzt an {{email}}.",
+    "codesSms": "Gespeichert. Zahlungscodes kommen jetzt per SMS an {{phone}}."
+  },
+  "pay": {
+    "devTag": "Nur Entwicklung",
+    "declinedTitle": "Zahlung abgelehnt",
+    "declined": "Ihnen wurde nichts berechnet, und Ihre Plätze sind weiterhin reserviert. Versuchen Sie es erneut.",
+    "priceTitle": "Der Preis hat sich geändert",
+    "price": "Die Preise haben sich geändert, während Ihre Plätze reserviert waren. Neuer Gesamtbetrag: {{new}} (vorher {{old}}). Prüfen Sie die Übersicht und bezahlen Sie dann erneut.",
+    "verifyTitle": "Bestätigen Sie Ihre E-Mail, um erneut zu buchen",
+    "verify": "Ihre erste Buchung brauchte das nicht, diese schon. Öffnen Sie den Link, den wir an {{email}} gesendet haben, und kommen Sie dann zurück: Ihre Plätze bleiben reserviert.",
+    "resend": "Link erneut senden",
+    "checked": "Ich habe bestätigt",
+    "verifiedToast": "E-Mail bestätigt. Sie können jetzt bezahlen.",
+    "closedTitle": "Verkauf beendet",
+    "closed": "Diese Vorstellung hat begonnen und kann nicht mehr gebucht werden. Ihnen wurde nichts berechnet, und wir haben Ihre Plätze freigegeben.",
+    "otherTimes": "Andere Vorstellungen ansehen",
+    "expiredBody": "Ihre Reservierung ist vor der Zahlung abgelaufen, daher wurde nichts berechnet. Wir haben Ihre Plätze freigegeben; vielleicht sind sie noch frei.",
+    "notVerified": "Ihre E-Mail ist noch nicht bestätigt. Öffnen Sie den Link, den wir gesendet haben, und versuchen Sie es erneut."
+  },
+  "card": {
+    "sim": "Simulierte Zahlung, es wird kein Geld abgebucht.",
+    "test": "Verwenden Sie die Testkarte {{card}} mit einem beliebigen künftigen Datum und einem beliebigen 3-stelligen Code. Geben Sie nie eine echte Karte ein.",
+    "fill": "Testkarte verwenden",
+    "number": "Kartennummer",
+    "expiry": "Ablaufdatum",
+    "expiryHint": "MM/JJ",
+    "cvc": "Sicherheitscode",
+    "cvcHint": "Die 3 Ziffern auf der Kartenrückseite",
+    "checking": "Karte wird geprüft…",
+    "errNumber": "Geben Sie die Kartennummer ein.",
+    "errNumberBad": "Prüfen Sie die Kartennummer: Eine Ziffer fehlt oder ist falsch.",
+    "errTest": "Diese Zahlung ist simuliert, daher funktionieren nur Testkarten. Verwenden Sie {{card}}.",
+    "errExpiry": "Geben Sie das Ablaufdatum als MM/JJ ein.",
+    "errExpired": "Diese Karte ist abgelaufen. Prüfen Sie das Datum.",
+    "errCvc": "Geben Sie den 3-stelligen Sicherheitscode ein.",
+    "dev": "Die Testkarte {{card}} wird immer abgelehnt."
+  },
+  "code": {
+    "title": "Geben Sie Ihren Bestätigungscode ein",
+    "sentEmail": "Wir haben einen 6-stelligen Code an {{to}} gesendet. Er gilt 5 Minuten.",
+    "sentSms": "Wir haben einen 6-stelligen Code per SMS an {{to}} gesendet. Er gilt 5 Minuten.",
+    "label": "Bestätigungscode",
+    "confirm": "Bestätigen und {{price}} bezahlen",
+    "confirming": "Wird bestätigt…",
+    "resend": "Neuen Code senden",
+    "resendIn": "Neuer Code in {{time}}",
+    "byEmail": "Stattdessen per E-Mail senden",
+    "sentAgain": "Wir haben einen neuen Code an {{to}} gesendet.",
+    "noMore": "Sie haben 3 Codes erhalten. Für einen weiteren ändern Sie die Karte oder geben Sie sie erneut ein.",
+    "card": "{{brand}} mit Endziffern {{last4}}",
+    "change": "Karte ändern",
+    "dev": "Gesendeter Code: {{code}}",
+    "errReq": "Geben Sie den 6-stelligen Code ein.",
+    "expiredErr": "Dieser Code ist abgelaufen. Fordern Sie einen neuen an.",
+    "lockedTitle": "Zu viele falsche Codes",
+    "locked": "Zu Ihrer Sicherheit gilt dieser Code nicht mehr. Geben Sie Ihre Karte erneut ein, um einen neuen zu erhalten. Ihre Plätze bleiben reserviert.",
+    "extended": "Ihre Plätze sind jetzt 2 Minuten lang reserviert, damit Sie den Code eingeben können.",
+    "wrong_one": "Dieser Code stimmt nicht. Noch 1 Versuch.",
+    "wrong_other": "Dieser Code stimmt nicht. Noch {{n}} Versuche."
+  },
+  "confirmation": {
+    "title": "Buchung bestätigt",
+    "lead": "Wir haben Ihr Ticket an {{email}} gesendet. Zeigen Sie diesen QR-Code am Eingang.",
+    "calendar": "Zum Kalender hinzufügen",
+    "tickets": "Meine Tickets ansehen",
+    "missing": "Wir konnten diese Buchung nicht finden.",
+    "calendarFailed": "Die Kalenderdatei konnte nicht erstellt werden. Versuchen Sie es erneut."
+  },
+  "genres": {
+    "title": "Was schauen Sie gern?",
+    "lead": "Wählen Sie ein paar Genres, dann schlagen wir Ihnen Filme vor. Sie können sie später in Ihrem Konto ändern.",
+    "save": "Genres speichern",
+    "skip": "Nicht jetzt",
+    "error": "Wählen Sie mindestens ein Genre oder „Nicht jetzt“.",
+    "saved": "Gespeichert. Ihre Empfehlungen gehen jetzt von {{genres}} aus.",
+    "later": "Sie können Lieblingsgenres später in Ihrem Konto hinzufügen."
+  },
+  "ticket": {
+    "reference": "Buchungsnummer",
+    "qr": "QR-Code für Buchung {{ref}}",
+    "bright": "Stellen Sie am Eingang die Bildschirmhelligkeit hoch.",
+    "people": "Personen",
+    "paid": "Bezahlt",
+    "cancelUntil": "Kostenlose Stornierung bis {{time}}.",
+    "cancelClosed": "Stornieren ist bis 3 Stunden vor der Vorstellung möglich. Diese Buchung kann nicht mehr storniert werden.",
+    "used": "Verwendet um {{time}}",
+    "ended": "Diese Vorstellung ist vorbei",
+    "void": "Dieses Ticket ist nicht mehr gültig",
+    "peopleCount_one": "{{n}} Person",
+    "peopleCount_other": "{{n}} Personen",
+    "titleLive": "Ihr Ticket",
+    "titlePast": "Vergangene Buchung",
+    "titleCancelled": "Stornierte Buchung",
+    "cancelledByYou": "Sie haben diese Buchung am {{day}} storniert. Wir haben {{price}} erstattet (simuliert).",
+    "cancelledByCinema": "Das Kino hat diese Vorstellung am {{day}} abgesagt. Wir haben {{price}} erstattet (simuliert) und Sie per E-Mail informiert.",
+    "after": "Wie war es?"
+  },
+  "tickets": {
+    "upcoming": "Anstehend",
+    "past": "Vergangen",
+    "none": "Noch keine Tickets",
+    "noneUpcoming": "Keine anstehenden Tickets",
+    "noneLead": "Finden Sie einen Film für heute Abend.",
+    "nonePast": "Ihre vergangenen Buchungen erscheinen hier.",
+    "show": "Ticket anzeigen",
+    "cancelled": "Storniert",
+    "byYou": "Von Ihnen storniert",
+    "byCinema": "Vom Kino storniert",
+    "refunded": "{{price}} erstattet",
+    "rate": "Film bewerten",
+    "feedback": "Wie war die Vorstellung?",
+    "feedbackSent": "Feedback gesendet",
+    "feedbackClosed": "Feedback geschlossen (7 Tage nach der Vorstellung)"
+  },
+  "cancel": {
+    "heading": "Stornierung",
+    "refund": "Sie erhalten {{price}} vollständig zurück (simuliert), und Ihre Plätze gehen wieder in den Verkauf.",
+    "title": "Diese Buchung stornieren?",
+    "body": "{{film}}, {{when}}, Plätze {{seats}}. Sie erhalten {{price}} vollständig zurück (simuliert). Das lässt sich nicht rückgängig machen.",
+    "keep": "Buchung behalten",
+    "confirm": "Buchung stornieren",
+    "done": "Buchung storniert. Wir erstatten {{price}} (simuliert).",
+    "late": "Zu spät zum Stornieren: Stornieren ist bis 3 Stunden vor der Vorstellung möglich."
+  },
+  "rate": {
+    "title": "{{film}} bewerten",
+    "your": "Ihre Bewertung",
+    "outOf": "{{n}} von 5",
+    "review": "Kurze Rezension",
+    "save": "Bewertung speichern",
+    "remove": "Bewertung entfernen",
+    "error": "Wählen Sie 1 bis 5 Sterne.",
+    "saved": "Danke, Ihre Bewertung ist gespeichert.",
+    "removed": "Bewertung entfernt.",
+    "yours": "Ihre Bewertung: {{n}}/5",
+    "editLabel": "Bewertung von {{film}} ändern, derzeit {{n}} von 5",
+    "notWatched": "Sie können einen Film bewerten, nachdem Sie ihn gesehen haben."
+  },
+  "feedback": {
+    "title": "Wie war die Vorstellung?",
+    "note": "Es geht um das Kino, nicht um den Film.",
+    "score": "Insgesamt war die Vorstellung…",
+    "score1": "Sehr schlecht",
+    "score2": "Schlecht",
+    "score3": "In Ordnung",
+    "score4": "Gut",
+    "score5": "Ausgezeichnet",
+    "reasonsOptional": "Möchten Sie etwas anmerken? (optional)",
+    "reasonsRequired": "Was war nicht gut?",
+    "reason": {
+      "sound": "Ton",
+      "picture": "Bild",
+      "noise": "Störgeräusche",
+      "cleanliness": "Sauberkeit",
+      "seat_comfort": "Sitzkomfort",
+      "temperature": "Temperatur",
+      "staff": "Personal",
+      "other": "Sonstiges"
+    },
+    "comment": "Kommentar",
+    "send": "Feedback senden",
+    "errorScore": "Wählen Sie eine Note von 1 bis 5.",
+    "errorReason": "Wählen Sie mindestens einen Grund.",
+    "thanks": "Danke für Ihr Feedback. Wir geben es an das Kinoteam weiter.",
+    "closed": "Feedback zu dieser Vorstellung ist geschlossen."
+  },
+  "deleteAccount": {
+    "title": "Ihr Konto löschen?",
+    "body": "Das lässt sich nicht rückgängig machen. Geben Sie zur Bestätigung Ihr Passwort ein.",
+    "keep": "Konto behalten",
+    "confirm": "Konto löschen",
+    "done": "Ihr Konto ist gelöscht."
+  },
+  "watchlist": {
+    "badge": "Auf Ihrer Merkliste",
+    "added": "Zur Merkliste hinzugefügt.",
+    "removed": "Von der Merkliste entfernt.",
+    "lead": "Filme, die Sie sehen möchten. Sie fließen auch in Ihre Empfehlungen ein.",
+    "empty": "Ihre Merkliste ist leer",
+    "emptyLead": "Fügen Sie Filme, die Sie sehen möchten, auf deren Seite hinzu.",
+    "browse": "Filme ansehen",
+    "next": "Nächste Vorstellung: {{when}} im {{cinema}}",
+    "from": "Im Kino ab {{date}}",
+    "see": "Vorstellungen ansehen",
+    "remove": "Entfernen",
+    "removeLabel": "{{film}} von der Merkliste entfernen"
+  },
+  "recommendations": {
+    "title": "Empfohlen für Sie",
+    "also": "Das könnte Ihnen auch gefallen"
+  },
+  "reason": {
+    "watchlist": "Auf Ihrer Merkliste",
+    "watched": "Weil Sie {{film}} gesehen haben",
+    "rated": "Weil Sie {{film}} mit {{n}} Sternen bewertet haben",
+    "director": "Von {{director}}, Regie bei {{film}}",
+    "genre": "Weil Sie {{genre}} mögen",
+    "similar": "Ähnlich wie {{film}}",
+    "watchlistAt": "Auf Ihrer Merkliste · Jetzt im {{cinema}}"
+  }
+}

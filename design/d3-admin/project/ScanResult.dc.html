@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan result</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+.next:focus-visible,.alt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</helmet>
+<main dir="{{ dir }}" lang="{{ lang }}" style="box-sizing: border-box; min-height: 100vh; height: 100%; display: flex; flex-direction: column; padding: 16px 20px 28px; background: {{ fill }}; color: #fff; font-family: {{ font }}">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; opacity: 0.9">
+    <span style="font-weight: 600">{{ t.top }}</span>
+    <span>Pathé Azur City</span>
+  </div>
+  <div role="alert" style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 24px 0">
+    <span aria-hidden="true" style="width: 104px; height: 104px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center">
+      <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="{{ fill }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{ icon }}"></path></svg>
+    </span>
+    <h1 style="margin: 0; font-family: {{ headFont }}; font-size: 44px; line-height: 52px; font-weight: 600">{{ k.title }}</h1>
+    <p style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 500">{{ k.lead }}</p>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <dl style="margin: 0; padding: 16px; border-radius: 12px; background: rgba(0,0,0,0.22); display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 16px; line-height: 24px">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <dt style="opacity: 0.85">{{ r.label }}</dt><dd style="margin: 0; font-weight: 600; font-variant-numeric: tabular-nums">{{ r.value }}</dd>
+        </sc-for>
+      </dl>
+    </sc-if>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <a href="Scanner.dc.html" class="next" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; border-radius: 12px; background: #fff; color: {{ fill }}; text-decoration: none; font-size: 18px; line-height: 24px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>{{ t.next }}
+    </a>
+    <a href="Lookup.dc.html" class="alt" style="display: flex; align-items: center; justify-content: center; min-height: 48px; color: #fff; font-size: 16px; line-height: 24px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px">{{ t.type }}</a>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["valid","used","wrong_cinema","too_early","too_late","cancelled","unknown"],"default":"valid"},"lang":{"editor":"enum","options":["en","fr","ar","de"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kind = this.props.kind ?? 'valid';
+    const lang = this.props.lang ?? 'en';
+    const T = {
+      en: {
+        top: 'Ticket check', next: 'Scan the next ticket', type: 'Type a booking reference', today: 'Today',
+        l: { film: 'Film', screen: 'Screen', time: 'Time', seats: 'Seats', people: 'People', ref: 'Reference', cinema: 'Cinema', at: 'Checked in', cancelled: 'Cancelled' },
+        couple: 'couple seat', k: {
+          valid: ['Valid ticket', 'Let them in: 2 people.'],
+          used: ['Already used', 'This ticket was checked in today at 19:04 by Salma Gharsallah.'],
+          wrong_cinema: ['Wrong cinema', 'This ticket is for Pathé Tunis City. It can’t be used here.'],
+          too_early: ['Too early', 'Entry opens at 20:50, 60 minutes before the show.'],
+          too_late: ['Too late', 'Entry closed at 19:00, 30 minutes after the start.'],
+          cancelled: ['Cancelled ticket', 'This booking was cancelled and refunded. Don’t let them in.'],
+          unknown: ['Unknown ticket', 'This code isn’t a Smart Cinema ticket. Ask for the booking reference and type it in.']
+        }
+      },
+      fr: {
+        top: 'Contrôle des billets', next: 'Scanner le billet suivant', type: 'Saisir une référence de réservation', today: 'Aujourd’hui',
+        l: { film: 'Film', screen: 'Salle', time: 'Heure', seats: 'Places', people: 'Personnes', ref: 'Référence', cinema: 'Cinéma', at: 'Entrée validée', cancelled: 'Annulé' },
+        couple: 'siège duo', k: {
+          valid: ['Billet valide', 'Faites entrer : 2 personnes.'],
+          used: ['Déjà utilisé', 'Ce billet a été validé aujourd’hui à 19:04 par Salma Gharsallah.'],
+          wrong_cinema: ['Mauvais cinéma', 'Ce billet est pour Pathé Tunis City. Il n’est pas valable ici.'],
+          too_early: ['Trop tôt', 'L’entrée ouvre à 20:50, 60 minutes avant la séance.'],
+          too_late: ['Trop tard', 'L’entrée a fermé à 19:00, 30 minutes après le début.'],
+          cancelled: ['Billet annulé', 'Cette réservation a été annulée et remboursée. Ne faites pas entrer.'],
+          unknown: ['Billet inconnu', 'Ce code n’est pas un billet Smart Cinema. Demandez la référence de réservation et saisissez-la.']
+        }
+      },
+      ar: {
+        top: 'التحقق من التذاكر', next: 'مسح التذكرة التالية', type: 'إدخال مرجع الحجز', today: 'اليوم',
+        l: { film: 'الفيلم', screen: 'القاعة', time: 'الوقت', seats: 'المقاعد', people: 'الأشخاص', ref: 'المرجع', cinema: 'السينما', at: 'تم الدخول', cancelled: 'أُلغي' },
+        couple: 'مقعد ثنائي', k: {
+          valid: ['تذكرة صالحة', 'اسمح بالدخول. عدد الأشخاص: 2'],
+          used: ['مستخدمة من قبل', 'تم تسجيل دخول هذه التذكرة اليوم الساعة 19:04 بواسطة Salma Gharsallah.'],
+          wrong_cinema: ['سينما خاطئة', 'هذه التذكرة خاصة بسينما Pathé Tunis City ولا تصلح هنا.'],
+          too_early: ['مبكر جدًا', 'يبدأ الدخول الساعة 20:50، قبل العرض بـ 60 دقيقة.'],
+          too_late: ['متأخر جدًا', 'انتهى الدخول الساعة 19:00، بعد بدء العرض بـ 30 دقيقة.'],
+          cancelled: ['تذكرة ملغاة', 'أُلغي هذا الحجز واسترُدّ المبلغ. لا تسمح بالدخول.'],
+          unknown: ['تذكرة غير معروفة', 'هذا الرمز ليس تذكرة Smart Cinema. اطلب مرجع الحجز وأدخله.']
+        }
+      },
+      de: {
+        top: 'Ticketkontrolle', next: 'Nächstes Ticket scannen', type: 'Buchungsnummer eingeben', today: 'Heute',
+        l: { film: 'Film', screen: 'Saal', time: 'Uhrzeit', seats: 'Plätze', people: 'Personen', ref: 'Buchungsnummer', cinema: 'Kino', at: 'Eingecheckt', cancelled: 'Storniert' },
+        couple: 'Pärchensitz', k: {
+          valid: ['Gültiges Ticket', 'Einlass für 2 Personen.'],
+          used: ['Bereits benutzt', 'Dieses Ticket wurde heute um 19:04 von Salma Gharsallah eingecheckt.'],
+          wrong_cinema: ['Falsches Kino', 'Dieses Ticket gilt für Pathé Tunis City, nicht für dieses Kino.'],
+          too_early: ['Zu früh', 'Einlass ab 20:50, 60 Minuten vor Beginn.'],
+          too_late: ['Zu spät', 'Der Einlass endete um 19:00, 30 Minuten nach Beginn.'],
+          cancelled: ['Storniertes Ticket', 'Diese Buchung wurde storniert und erstattet. Kein Einlass.'],
+          unknown: ['Unbekanntes Ticket', 'Dieser Code ist kein Smart-Cinema-Ticket. Fragen Sie nach der Buchungsnummer und geben Sie sie ein.']
+        }
+      }
+    };
+    const t = T[lang] || T.en;
+    const L = t.l, today = t.today;
+    const DATA = {
+      valid: [[L.film, 'Oppenheimer'], [L.screen, 'Salle 7'], [L.time, today + ' 19:30'], [L.seats, 'H3 · ' + t.couple], [L.people, '2'], [L.at, '19:12']],
+      used: [[L.film, 'Oppenheimer'], [L.screen, 'Salle 7'], [L.time, today + ' 19:30'], [L.seats, 'E4, E5'], [L.ref, 'SC-4WQ7NB']],
+      wrong_cinema: [[L.cinema, 'Pathé Tunis City'], [L.ref, 'SC-M3D9XA']],
+      too_early: [[L.film, 'Interstellar'], [L.screen, 'Salle 1'], [L.time, today + ' 21:50'], [L.seats, 'J8, J9'], [L.ref, 'SC-6HD2LT']],
+      too_late: [[L.film, 'Dune: Part Two'], [L.screen, 'Salle 1'], [L.time, today + ' 18:30'], [L.seats, 'F8, F9'], [L.ref, 'SC-7K4Q2M']],
+      cancelled: [[L.film, 'Barbie'], [L.screen, 'Salle 8'], [L.time, today + ' 20:30'], [L.cancelled, today + ' 10:05'], [L.ref, 'SC-K0F2JS']],
+      unknown: []
+    };
+    const k = kind in DATA ? kind : 'valid';
+    const fill = k === 'valid' ? '#1E7F4F' : k === 'used' ? '#9A5B00' : '#B42318';
+    const icon = k === 'valid' ? 'M5 12.5l4.5 4.5L19 7.5' : k === 'used' ? 'M12 7v6M12 17h.01' : 'M6.5 6.5l11 11M17.5 6.5l-11 11';
+    const ar = lang === 'ar';
+    const rows = DATA[k].map(([label, value]) => ({ label, value }));
+    return {
+      t, lang, dir: ar ? 'rtl' : 'ltr',
+      font: ar ? "'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif" : "'IBM Plex Sans', sans-serif",
+      headFont: ar ? "'IBM Plex Sans Arabic', sans-serif" : "'IBM Plex Sans Condensed', sans-serif",
+      k: { title: t.k[k][0], lead: t.k[k][1] }, fill, icon, rows, hasRows: rows.length > 0
+    };
+  }
+}
+</script>
+</body>
+</html>

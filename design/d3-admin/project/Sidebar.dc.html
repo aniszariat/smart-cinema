@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Back-office sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="{{ t.navLabel }}" dir="{{ dir }}" style="box-sizing: border-box; min-height: 100%; padding: 20px 12px 24px; display: flex; flex-direction: column; gap: 24px; font-family: {{ font }}; color: {{ c.text }}">
+  <div style="display: flex; padding: 0 8px">
+    <a href="Main.dc.html" dir="ltr" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: {{ c.text }}">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="{{ c.logo }}"></rect><path d="M12.6 9.6v12.8c0 .9 1 1.4 1.7.9l9.7-6.4c.6-.4.6-1.4 0-1.8l-9.7-6.4c-.7-.5-1.7 0-1.7.9z" fill="#fff"></path><path d="M25.2 3.4l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="{{ c.gold }}"></path></svg>
+      <span style="display: flex; flex-direction: column">
+        <span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 500; font-size: 20px; line-height: 24px">Smart <span style="color: {{ c.brand }}">Cinema</span></span>
+        <span style="font-size: 12px; line-height: 16px; color: {{ c.muted }}; font-family: {{ font }}">{{ t.backOffice }}</span>
+      </span>
+    </a>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 20px; flex: 1 1 auto">
+    <sc-for list="{{ groups }}" as="group" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div style="padding: 0 12px 6px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.04em; color: {{ c.muted }}">{{ group.label }}</div>
+        <sc-for list="{{ group.items }}" as="item" hint-placeholder-count="2">
+          <a href="{{ item.href }}" aria-current="{{ item.current }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 14px; line-height: 20px; font-weight: {{ item.weight }}; background: {{ item.bg }}; color: {{ item.fg }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ item.iconColor }}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.icon }}"></path></svg>
+            <span style="flex: 1 1 auto">{{ item.label }}</span>
+            <sc-if value="{{ item.badge }}" hint-placeholder-val="{{ false }}">
+              <span style="min-width: 24px; padding: 2px 8px; box-sizing: border-box; border-radius: 999px; background: {{ c.badge }}; color: #fff; font-size: 12px; line-height: 16px; font-weight: 600; text-align: center">{{ item.badge }}</span>
+            </sc-if>
+          </a>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 2px; border-top: 1px solid {{ c.border }}; padding-top: 16px">
+    <a href="Scanner.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 500; color: {{ c.muted }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2"></path></svg>
+      <span>{{ t.scanner }}</span>
+    </a>
+    <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: {{ c.muted }}; text-align: start">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ flip }}"><path d="M4 4h16v16H4zM9 4v16M16 10l-2 2 2 2"></path></svg>
+      <span>{{ t.collapse }}</span>
+    </button>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["super_admin","cinema_manager"],"default":"super_admin"},"active":{"editor":"enum","options":["dashboard","reports","showtimes","films","cinemas","screens","bookings","feedback","staff","audit"],"default":"dashboard"},"lang":{"editor":"enum","options":["en","fr","ar","de"],"default":"en"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":248,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const role = this.props.role ?? 'super_admin';
+    const active = this.props.active ?? 'dashboard';
+    const lang = this.props.lang ?? 'en';
+    const theme = this.props.theme ?? 'dark';
+    const T = {
+      en: { navLabel: 'Back office', backOffice: 'Back office', overview: 'Overview', programme: 'Programme', customers: 'Customers', admin: 'Administration', team: 'Team', dashboard: 'Dashboard', reports: 'Reports', showtimes: 'Showtimes', films: 'Films', cinemas: 'Cinemas', screens: 'Screens and prices', bookings: 'Bookings', feedback: 'Screening feedback', staff: 'Staff', doorStaff: 'Door staff', audit: 'Audit log', scanner: 'Ticket scanner', collapse: 'Collapse the menu' },
+      fr: { navLabel: 'Back-office', backOffice: 'Back-office', overview: 'Vue d’ensemble', programme: 'Programmation', customers: 'Clients', admin: 'Administration', team: 'Équipe', dashboard: 'Tableau de bord', reports: 'Rapports', showtimes: 'Séances', films: 'Films', cinemas: 'Cinémas', screens: 'Salles et tarifs', bookings: 'Réservations', feedback: 'Avis sur les séances', staff: 'Personnel', doorStaff: 'Agents d’accueil', audit: 'Journal d’audit', scanner: 'Scanner de billets', collapse: 'Réduire le menu' },
+      ar: { navLabel: 'لوحة الإدارة', backOffice: 'لوحة الإدارة', overview: 'نظرة عامة', programme: 'البرمجة', customers: 'العملاء', admin: 'الإدارة', team: 'الفريق', dashboard: 'لوحة التحكم', reports: 'التقارير', showtimes: 'العروض', films: 'الأفلام', cinemas: 'دور السينما', screens: 'القاعات والأسعار', bookings: 'الحجوزات', feedback: 'آراء حول العروض', staff: 'الموظفون', doorStaff: 'موظفو الاستقبال', audit: 'سجل التدقيق', scanner: 'ماسح التذاكر', collapse: 'طيّ القائمة' },
+      de: { navLabel: 'Backoffice', backOffice: 'Backoffice', overview: 'Überblick', programme: 'Programm', customers: 'Kunden', admin: 'Verwaltung', team: 'Team', dashboard: 'Dashboard', reports: 'Berichte', showtimes: 'Vorstellungen', films: 'Filme', cinemas: 'Kinos', screens: 'Säle und Preise', bookings: 'Buchungen', feedback: 'Feedback zu Vorstellungen', staff: 'Personal', doorStaff: 'Einlasspersonal', audit: 'Audit-Protokoll', scanner: 'Ticketscanner', collapse: 'Menü einklappen' }
+    };
+    const t = T[lang] ?? T.en;
+    const C = {
+      dark: { text: '#F7F2F3', muted: '#AC9DA3', activeBg: '#2C2126', brand: '#E23A46', logo: '#E23A46', gold: '#F2B84B', border: '#3A2B31', badge: '#C8202E' },
+      light: { text: '#1C1417', muted: '#6E5F64', activeBg: '#F4ECEE', brand: '#E23A46', logo: '#C8202E', gold: '#B7791F', border: '#EADFE1', badge: '#C8202E' }
+    };
+    const c = C[theme] ?? C.dark;
+    const I = {
+      dashboard: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',
+      reports: 'M4 20V11M10 20V4M16 20v-6M2 20h20',
+      showtimes: 'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+      films: 'M4 3h16v18H4zM8 3v18M16 3v18M4 8h4M4 13h4M4 18h4M16 8h4M16 13h4M16 18h4',
+      cinemas: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6',
+      screens: 'M3 5h18v11H3zM8 20h8M12 16v4',
+      bookings: 'M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4zM14 6v12',
+      feedback: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
+      staff: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+      audit: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2'
+    };
+    const H = { dashboard: 'Main.dc.html', reports: 'Reports.dc.html', showtimes: 'Showtimes.dc.html', films: 'Films.dc.html', cinemas: 'Cinemas.dc.html', screens: 'Cinema.dc.html', bookings: 'Bookings.dc.html', feedback: 'Feedback.dc.html', staff: 'Staff.dc.html', audit: 'Audit.dc.html' };
+    const item = (key, label, badge) => ({
+      href: H[key], label, icon: I[key], badge: badge || false,
+      current: key === active ? 'page' : undefined,
+      bg: key === active ? c.activeBg : 'transparent',
+      fg: key === active ? c.text : c.muted,
+      iconColor: key === active ? c.brand : c.muted,
+      weight: key === active ? 600 : 500
+    });
+    const groups = role === 'cinema_manager'
+      ? [
+          { label: t.overview, items: [item('dashboard', t.dashboard), item('reports', t.reports)] },
+          { label: t.programme, items: [item('showtimes', t.showtimes), item('screens', t.screens)] },
+          { label: t.customers, items: [item('bookings', t.bookings), item('feedback', t.feedback, '3')] },
+          { label: t.team, items: [item('staff', t.doorStaff)] }
+        ]
+      : [
+          { label: t.overview, items: [item('dashboard', t.dashboard), item('reports', t.reports)] },
+          { label: t.programme, items: [item('showtimes', t.showtimes), item('films', t.films), item('cinemas', t.cinemas)] },
+          { label: t.customers, items: [item('bookings', t.bookings), item('feedback', t.feedback, '12')] },
+          { label: t.admin, items: [item('staff', t.staff), item('audit', t.audit)] }
+        ];
+    return {
+      t, c, groups,
+      dir: lang === 'ar' ? 'rtl' : 'ltr',
+      flip: lang === 'ar' ? 'scaleX(-1)' : 'none',
+      font: lang === 'ar' ? "'IBM Plex Sans Arabic', sans-serif" : "'IBM Plex Sans', sans-serif"
+    };
+  }
+}
+</script>
+</body>
+</html>

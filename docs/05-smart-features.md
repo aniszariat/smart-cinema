@@ -1,6 +1,6 @@
 # Smart Cinema: Smart features
 
-Status: agreed during planning (2026-12-25) · Version 1.0
+Status: agreed during planning (2026-12-25) · Version 1.2 (2026-12-29): "You might also like" for every visitor; the conversation restarts on sign-in and sign-out (1.1: the assistant button beside the seat map's bar, follow-up chip, daily-limit state, how chosen seats reach the seat map)
 
 Two features make Smart Cinema "smart": **personal recommendations** that always explain themselves, and an **AI assistant** that turns plain requests into real showtimes and seats.
 
@@ -60,7 +60,7 @@ Each signal suggests a reason along with how much it added to the score. The rea
 ### A6. Where recommendations appear
 
 - **Home page:** "Recommended for you", with the reason under each poster.
-- **Film page:** "You might also like" uses film-to-film similarity only (director, cast, genres), with the reason "Similar to {film}".
+- **Film page:** "You might also like" uses film-to-film similarity only (director, cast, genres), with the reason "Similar to {film}". Guests see it too, since it needs no history.
 - **AI assistant:** the `get_recommendations` tool.
 
 ### A7. How it's computed
@@ -81,13 +81,15 @@ Each signal suggests a reason along with how much it added to the score. The rea
 
 ### B1. The experience
 
-- A chat button in the bottom corner of every customer page (bottom right in left-to-right languages, bottom left in Arabic). It's hidden when the AI isn't configured.
+- A chat button in the bottom corner of every customer page (bottom right in left-to-right languages, bottom left in Arabic). It's hidden when the AI isn't configured. On the seat map it sits above the booking bar on computers and steps aside on phones, where the bar takes the whole width.
 - It opens a panel: a side panel on computers, a full-screen sheet on phones. The panel shows a greeting and three suggestion chips in the visitor's language, for example "Something funny tonight", "What's on in IMAX this weekend?", "A film for kids on Saturday".
+- After a reply with showtime cards, one chip offers the next step ("Find 3 seats in the middle"); otherwise the three starting ideas come back.
+- When the day's messages are used up, the panel says so and the message box is turned off until the next day.
 - While it works, a typing indicator shows. Replies combine short text with **cards**:
   - **Showtime card:** poster, film, cinema, time, format, version, starting price, and a "Choose seats" button.
-  - **Seat suggestion card:** seat labels (for example "F7, F8, F9"), total price, and a "Select these seats" button. The button opens the seat map and holds those seats on the customer's click; the 8-minute timer starts then.
+  - **Seat suggestion card:** seat labels (for example "F7, F8, F9"), total price, and a "Select these seats" button. The button opens the seat map and holds those seats on the customer's click; the 8-minute timer starts then. The seat IDs travel in the page's history state, are checked on arrival and used once; seats taken since are named, and the others are still held.
   - **Film card:** poster, title, rating, and a "See showtimes" button.
-- The conversation is kept in the browser tab (session storage), so the server stores no chat history.
+- The conversation is kept in the browser tab (session storage, `sc-assistant`), so the server stores no chat history. It is checked when read back. It restarts on sign-in and sign-out, so one person's bookings never show to the next. A signed-in customer is greeted by first name, with the chips "My next booking", "Recommend me a film" and "Something funny tonight".
 
 ### B2. How it works
 

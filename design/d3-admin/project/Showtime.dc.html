@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One showtime · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.seat:focus-visible{outline:2px solid #F26B74;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="cinema_manager" active="showtimes" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="cinema_manager" cinema="Pathé Azur City" user="Ines Gharbi" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+      <nav aria-label="Breadcrumb" style="font-size: 14px; color: #AC9DA3; display: flex; gap: 8px; align-items: center"><a href="Showtimes.dc.html">Showtimes</a><span aria-hidden="true">/</span><span aria-current="page" style="color: #F7F2F3">Oppenheimer, 30 Dec 19:30</span></nav>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: -4px">
+        <div>
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+            <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Oppenheimer</h1>
+            <sc-if value="{{ live }}" hint-placeholder-val="{{ true }}"><span style="padding: 2px 10px; border-radius: 999px; border: 1px solid #4CC38A; color: #4CC38A; font-size: 12px; line-height: 18px; font-weight: 600">On sale</span></sc-if>
+            <sc-if value="{{ cancelled }}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 10px; border-radius: 999px; border: 1px solid #FF7A7A; color: #FF7A7A; font-size: 12px; line-height: 18px; font-weight: 600">Cancelled</span></sc-if>
+          </div>
+          <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3; font-variant-numeric: tabular-nums">Salle 7 · Wednesday 30 December 2026 · 19:30–22:45 · 2D · VOSTFR · seat layout version 4</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <a href="Bookings.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; color: #F7F2F3; text-decoration: none; font-size: 14px; font-weight: 500">See its bookings</a>
+          <sc-if value="{{ live }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ askCancel }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #FF7A7A; background: transparent; color: #FF7A7A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancel showtime</button></sc-if>
+        </div>
+      </div>
+
+      <sc-if value="{{ cancelled }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; gap: 10px; padding: 12px 16px; border-radius: 12px; border: 1px solid #7A6670; background: #22191D; font-size: 14px; line-height: 20px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4CC38A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 18px; margin-top: 1px"><path d="M5 12l5 5L20 7"></path></svg>
+          Showtime cancelled. 27 bookings were refunded in full and their customers were emailed. It stays in the planner, crossed out.
+        </div>
+      </sc-if>
+
+      <section aria-label="Figures" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div style="flex: 1 1 180px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31"><div style="font-size: 14px; color: #AC9DA3">Booked</div><div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">{{ booked }} <span style="font-size: 16px; color: #AC9DA3">of {{ capacity }} people</span></div></div>
+        <div style="flex: 1 1 180px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31"><div style="font-size: 14px; color: #AC9DA3">Held right now</div><div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">{{ held }} <span style="font-size: 16px; color: #AC9DA3">people</span></div></div>
+        <div style="flex: 1 1 180px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31"><div style="font-size: 14px; color: #AC9DA3">Blocked</div><div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">{{ blocked }} <span style="font-size: 16px; color: #AC9DA3">seats</span></div></div>
+        <div style="flex: 1 1 180px; padding: 16px 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31"><div style="font-size: 14px; color: #AC9DA3">Revenue</div><div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">{{ revenue }} <span style="font-size: 16px; color: #AC9DA3">TND</span></div></div>
+      </section>
+
+      <section aria-label="Seats" style="padding: 20px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+          <div>
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Seats</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">Live: holds and bookings appear as customers make them. Block a seat that can’t be sold, for example a broken one.</p>
+          </div>
+          <button type="button" aria-pressed="{{ blockPressed }}" onClick="{{ toggleBlock }}" disabled="{{ cancelledAttr }}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid {{ blockBorder }}; background: {{ blockBg }}; color: #F7F2F3; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>{{ blockLabel }}</button>
+        </div>
+        <sc-if value="{{ blocking }}" hint-placeholder-val="{{ false }}">
+          <p role="status" style="margin: 0; padding: 12px 14px; border-radius: 8px; border: 1px dashed #7A6670; font-size: 14px; line-height: 20px">Click free seats to block them, or blocked seats to free them. Booked and held seats can’t be blocked. Each change is saved at once and shown live to customers.</p>
+        </sc-if>
+        <div dir="ltr" style="overflow-x: auto">
+          <div style="width: max-content; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; align-items: center">
+            <div aria-hidden="true" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 14px">
+              <div style="width: 86%; height: 10px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border-top: 3px solid #AC9DA3"></div>
+              <span style="font-size: 12px; line-height: 16px; letter-spacing: 0.2em; color: #AC9DA3">SCREEN</span>
+            </div>
+            <sc-for list="{{ rows }}" as="row" hint-placeholder-count="8">
+              <div style="display: flex; align-items: center; gap: 4px">
+                <span style="width: 28px; text-align: center; font-size: 13px; font-weight: 600; color: #AC9DA3">{{ row.label }}</span>
+                <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="18">
+                  <button type="button" class="seat" onClick="{{ c.click }}" disabled="{{ c.disabled }}" aria-label="{{ c.name }}" title="{{ c.name }}" style="box-sizing: border-box; width: {{ c.w }}; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 7px 7px 4px 4px; border: {{ c.border }}; background: {{ c.bg }}; color: {{ c.ink }}; visibility: {{ c.vis }}; cursor: {{ c.cursor }}">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.icon }}"></path></svg>
+                  </button>
+                </sc-for>
+                <span style="width: 28px; text-align: center; font-size: 13px; font-weight: 600; color: #AC9DA3">{{ row.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 20px; padding-top: 12px; border-top: 1px solid #3A2B31; font-size: 12px; line-height: 16px; color: #AC9DA3">
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 5px 5px 3px 3px; border: 1.5px solid #AC9DA3"></span>Free</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px 5px 3px 3px; background: #3A2D32"></span>Booked</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px 5px 3px 3px; background: #6B2A30; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#F3C9CD" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"></path></svg></span>Held by a customer</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px 5px 3px 3px; background: #3A2D32; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#F7F2F3" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>Blocked by the cinema</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 38px; height: 18px; box-sizing: border-box; border-radius: 5px 5px 3px 3px; border: 1.5px solid #AC9DA3"></span>Couple seat</span>
+        </div>
+        <sc-if value="{{ blocking }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; justify-content: flex-end; gap: 8px">
+            <button type="button" onClick="{{ toggleBlock }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: transparent; color: #F7F2F3; font: inherit; font-weight: 500; cursor: pointer">Done</button>
+          </div>
+        </sc-if>
+      </section>
+    </main>
+  </div>
+
+  <sc-if value="{{ confirm }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(10,6,8,0.72); display: flex; align-items: flex-start; justify-content: center; padding: 160px 24px 24px; box-sizing: border-box">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="cancel-title" aria-describedby="cancel-text" style="width: 100%; max-width: 520px; box-sizing: border-box; padding: 24px; border-radius: 16px; background: #2C2126; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 16px">
+        <h2 id="cancel-title" style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 24px; line-height: 32px; font-weight: 500">Cancel Oppenheimer on Wednesday 30 December at 19:30?</h2>
+        <div id="cancel-text" style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 20px">
+          <p style="margin: 0">27 bookings ({{ booked }} people) are cancelled and refunded in full, and each customer gets an email. Seats held right now are released.</p>
+          <p style="margin: 0; color: #AC9DA3">This can’t be undone. The showtime stays in the planner, crossed out.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px">
+          <button type="button" onClick="{{ keep }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-weight: 500; cursor: pointer">Keep the showtime</button>
+          <button type="button" onClick="{{ doCancel }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #B42318; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Cancel and refund 27 bookings</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const mid = 'SSS.SSSSSSSSSS.SSS';
+    this.layout = ['....SSSSSSSSSS....', mid, mid, mid, mid, mid, mid, '.Cc.SCcCcCcCcS.Cc.'];
+    // seat states by row label and seat number: b booked, h held, x blocked
+    this.state = {
+      blocking: false, confirm: false, cancelled: false,
+      seats: {
+        A: { 3: 'b', 4: 'b', 5: 'b', 6: 'b', 7: 'b', 8: 'b' },
+        B: { 1: 'b', 2: 'b', 5: 'b', 6: 'b', 7: 'b', 8: 'b', 9: 'b', 10: 'b', 11: 'b', 12: 'b' },
+        C: { 4: 'b', 5: 'b', 6: 'b', 7: 'b', 8: 'b', 9: 'b', 10: 'b', 11: 'b', 12: 'b', 13: 'b' },
+        D: { 4: 'b', 5: 'b', 6: 'b', 7: 'b', 8: 'b', 9: 'b', 10: 'b', 11: 'b', 12: 'b', 13: 'b', 15: 'b', 16: 'b' },
+        E: { 1: 'b', 2: 'b', 3: 'b', 6: 'b', 7: 'b', 8: 'b', 9: 'b', 10: 'b', 11: 'b', 16: 'x' },
+        F: { 5: 'b', 6: 'b', 7: 'b', 8: 'b', 9: 'b', 10: 'b', 11: 'b', 12: 'b', 1: 'x' },
+        G: { 7: 'b', 8: 'b', 9: 'b', 10: 'b', 11: 'h', 12: 'h' },
+        H: { 3: 'b', 4: 'b', 5: 'h', 1: 'b' }
+      }
+    };
+  }
+  toggle(label, n) {
+    const row = { ...(this.state.seats[label] || {}) };
+    if (row[n] === 'x') delete row[n]; else if (!row[n]) row[n] = 'x'; else return;
+    this.setState({ seats: { ...this.state.seats, [label]: row } });
+  }
+  renderVals() {
+    const { seats, blocking, cancelled } = this.state;
+    let capacity = 0, booked = 0, held = 0, blocked = 0, revenue = 0;
+    const lock = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z', cross = 'M6 6l12 12M18 6L6 18';
+    const rows = this.layout.map((line, r) => {
+      const label = String.fromCharCode(65 + r);
+      let n = 0;
+      const cells = [];
+      line.split('').forEach((x) => {
+        if (x === 'c') return;
+        const seat = x === 'S' || x === 'C';
+        const people = x === 'C' ? 2 : 1;
+        let st = 'empty';
+        if (seat) {
+          n++; capacity += people;
+          st = cancelled ? 'free' : ({ b: 'booked', h: 'held', x: 'blocked' }[(seats[label] || {})[n]] || 'free');
+          if (st === 'booked') { booked += people; revenue += x === 'C' ? 26 : 14; }
+          if (st === 'held') held += people;
+          if (st === 'blocked') blocked++;
+        }
+        const num = n;
+        const clickable = blocking && (st === 'free' || st === 'blocked');
+        cells.push({
+          name: seat ? label + num + (x === 'C' ? ', couple seat' : '') + ', ' + st : '',
+          w: x === 'C' ? '60px' : '28px', vis: seat ? 'visible' : 'hidden',
+          border: st === 'free' ? '1.5px solid #AC9DA3' : '1.5px solid transparent',
+          bg: st === 'held' ? '#6B2A30' : st === 'booked' || st === 'blocked' ? '#3A2D32' : 'transparent',
+          ink: st === 'held' ? '#F3C9CD' : '#F7F2F3',
+          icon: st === 'held' ? lock : st === 'blocked' ? cross : '',
+          disabled: clickable ? undefined : true, cursor: clickable ? 'pointer' : 'default',
+          click: () => this.toggle(label, num)
+        });
+      });
+      return { label, cells };
+    });
+    return {
+      rows, capacity, booked, held, blocked, revenue: revenue.toLocaleString('en-US'),
+      blocking, live: !cancelled, cancelled, confirm: this.state.confirm,
+      cancelledAttr: cancelled ? true : undefined,
+      blockPressed: blocking ? 'true' : 'false', blockBg: blocking ? '#2C2126' : 'transparent', blockBorder: blocking ? '#F7F2F3' : '#7A6670',
+      blockLabel: blocking ? 'Blocking seats' : 'Block seats',
+      toggleBlock: () => this.setState({ blocking: !blocking }),
+      askCancel: () => this.setState({ confirm: true }),
+      keep: () => this.setState({ confirm: false }),
+      doCancel: () => this.setState({ confirm: false, cancelled: true, blocking: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

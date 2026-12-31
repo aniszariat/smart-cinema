@@ -1,0 +1,8 @@
+# Markdown docs keep their hand-written layout
+**/*.md
+design/
+package-lock.json
+**/dist/
+**/coverage/
+**/playwright-report/
+**/test-results/

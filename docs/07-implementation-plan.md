@@ -1,6 +1,6 @@
 # Smart Cinema: Implementation plan
 
-Status: agreed during planning · Version 2.1 (2026-12-27): a screen-design stage, approved by the user, comes before each frontend phase
+Status: agreed during planning · Version 2.3 (2026-12-30): D3 is drawn on a design canvas, with language and theme artboards instead of a review bar (2.2: card payment with a confirmation code added to D2, F2 and B3; 2.1: a screen-design stage, approved by the user, comes before each frontend phase)
 
 The build runs in two parts: **first the whole frontend, then the whole backend**. Each part follows the same order of workflows: guest, then customer, then admin panel. In the frontend part, each workflow's screens are **designed and approved first**, then built.
 
@@ -30,6 +30,7 @@ flowchart LR
 - **Format:** each design stage produces a clickable HTML prototype using the design system in [06](06-design-system.md): real fonts and Crimson velvet colours, phone and computer sizes.
 - **Review controls:** a prototype bar switches language (French, Arabic, English, German), theme and device size, and triggers scenarios such as "another visitor takes a seat" or "the hold expires".
 - **Where it lives:** the source is kept in `design/<stage>/` (plain HTML, CSS and JavaScript) and published as a private claude.ai page for review and comments.
+- **From D3, a design canvas:** the admin panel screens are artboards on a private claude.ai design canvas. Each screen is its own artboard, clickable in Play mode and linked to the others. Instead of a review bar, Arabic (right to left), French, German, the light theme and phone sizes have their own artboards on a "Languages and themes" page, and interactive states (a showtime clash, a cancel confirmation, each scan result) are built into the screens. The canvas source is kept in `design/d3-admin/project/`.
 - **Approval:** the user's approval closes the stage. The approved prototype is the visual reference for the next F phase, and the frontend must match it.
 - **Changes after approval** are recorded as ✏️ Modified in `PROJECT_STATUS.md`.
 - **Not production code:** the prototype is a reference only. The F phases rebuild the screens in React with the design-system components and the mock API.
@@ -142,6 +143,7 @@ Each backend phase ends by **switching its screens from the mock to the real API
 - [ ] "Recommended for you" with reasons; "You might also like"
 - [ ] Signed-in assistant extras
 - [ ] Phone and computer layouts; 4 languages; dark and light
+- [ ] Added 2026-12-30: card payment form with test cards, the confirmation code by email or SMS, and payment codes in the account
 
 **Done when:** the user approves the prototype.
 
@@ -158,11 +160,11 @@ Each backend phase ends by **switching its screens from the mock to the real API
   - the email-verification, forgot-password and reset-password pages
 - [ ] Checkout:
   - claiming the guest's seats after sign-in, keeping the timer
-  - the simulated payment, with a new idempotency key per attempt and the decline option in development
-  - clear handling of "hold expired", "price changed", "sales closed", "email not verified" and "payment declined"
+  - the card form (test cards only; the declined test card in development), then the confirmation-code step, with a new idempotency key per confirmation attempt
+  - clear handling of "hold expired", "price changed", "sales closed", "email not verified", "payment declined" and a wrong, expired or locked code
 - [ ] Confirmation page with the e-ticket (QR code, reference), the favourite-genres prompt and "Add to calendar"
 - [ ] "My tickets" (upcoming and past), the ticket page, and cancellation with the 3-hour rule spelled out
-- [ ] Account: profile, language, theme, favourite genres, change password, delete account
+- [ ] Account: profile, language, theme, payment codes (email or SMS, mobile number), favourite genres, change password, delete account
 - [ ] Ratings, watchlist and screening-feedback forms (reason required for scores of 3 or lower)
 - [ ] "Recommended for you" with reasons on the home page; "You might also like" on film pages
 - [ ] Signed-in assistant extras (upcoming bookings, personal recommendations)
@@ -246,12 +248,13 @@ Each backend phase ends by **switching its screens from the mock to the real API
 
 - [ ] Authentication: register, sign in, refresh (rotation + reuse detection), sign out, email verification, password reset, `requireAuth`
 - [ ] pg-boss and the `send-email` job; React Email templates in 4 languages; Mailpit
-- [ ] Claim; pricing service; payment (idempotency, price check, simulated provider); booking reference and ticket code; QR code; ticket email; `.ics` file
+- [ ] Claim; pricing service; payment in two steps (test card check, then the confirmation code; idempotency, price check, simulated provider, the one hold extension); booking reference and ticket code; QR code; ticket email; `.ics` file
+- [ ] `send-sms` job and `SmsSender` (provider placeholders; Mailpit in development); payment-code email and SMS in 4 languages
 - [ ] Cancellation with the 3-hour rule and simulated refund; email-verification rule for later bookings
 - [ ] `/me` endpoints and favourite genres; ratings, watchlist, screening feedback; `showtime-ended` invitation job
 - [ ] Recommendation engine: scoring, translated reasons, cache with invalidation ([05 Part A](05-smart-features.md#part-a-recommendations))
 - [ ] Customer assistant tools (`get_my_bookings`, personal recommendations)
-- [ ] Concurrency tests 6, 7, 9 and 10; ownership and token tests
+- [ ] Concurrency tests 6, 7, 9, 10, 14 and 15; ownership and token tests
 - [ ] Switch off the customer mocks and run the F2 Playwright tests against the real API
 
 **Done when:** the full journey works end to end on the real API. The ticket email in Mailpit shows the QR code. Double payments are impossible. The F2 tests pass.

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pathé Azur City · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:20px}
+.t th,.t td{padding:12px 16px;border-bottom:1px solid #3A2B31;text-align:start;vertical-align:middle}
+.t thead th{font-size:12px;line-height:16px;font-weight:500;color:#AC9DA3}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.b{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #7A6670;font-size:12px;line-height:16px;font-weight:600}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px}
+.f span{color:#AC9DA3}
+input,select{box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #7A6670;background:#140F12;color:#F7F2F3;font:inherit;width:100%}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="super_admin" active="cinemas" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="super_admin" user="Sami Haddad" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+      <nav aria-label="Breadcrumb" style="font-size: 14px; color: #AC9DA3; display: flex; gap: 8px; align-items: center"><a href="Cinemas.dc.html">Cinemas</a><span aria-hidden="true">/</span><span aria-current="page" style="color: #F7F2F3">Pathé Azur City</span></nav>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: -8px">
+        <div>
+          <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Pathé Azur City</h1>
+          <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">Ben Arous · 8 screens · manager: Ines Gharbi</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <a href="Showtimes.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; color: #F7F2F3; text-decoration: none; font-size: 14px; font-weight: 500">Open the planner</a>
+          <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #C8202E; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Save changes</button>
+        </div>
+      </div>
+
+      <section style="padding: 20px 24px 24px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; display: flex; flex-direction: column; gap: 16px">
+        <div>
+          <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Details</h2>
+          <p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">Only super admins change these. Customers see the name, address and map.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <label class="f" style="flex: 2 1 280px">
+            <span>Name</span><input value="Pathé Azur City"></label>
+          <label class="f" style="flex: 1 1 200px">
+            <span>City</span><select><option>Ben Arous</option><option>Ariana</option><option>Tunis</option><option>Sousse</option><option>Carthage</option></select></label>
+          <label class="f" style="flex: 1 1 200px">
+            <span>Phone</span><input type="tel" value="+216 71 000 000" dir="ltr" style="text-align: start"></label>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <label class="f" style="flex: 2 1 280px"><span>Address</span><input value="Azur City mall, Route de Naâssen, 2013 Ben Arous"></label>
+          <label class="f" style="flex: 1 1 160px"><span>Latitude</span><input value="36.7473" dir="ltr" inputMode="decimal"></label>
+          <label class="f" style="flex: 1 1 160px"><span>Longitude</span><input value="10.2312" dir="ltr" inputMode="decimal"></label>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end">
+          <label class="f" style="flex: 0 1 220px"><span>Pre-show minutes</span><input type="number" value="15" min="0" step="1"><small style="font-size: 12px; line-height: 16px; color: #AC9DA3">Ads and trailers before the film</small></label>
+          <label class="f" style="flex: 0 1 220px"><span>Cleaning minutes</span><input type="number" value="15" min="0" step="1"><small style="font-size: 12px; line-height: 16px; color: #AC9DA3">Gap kept before the next show</small></label>
+          <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 20px; font-size: 14px; cursor: pointer"><input type="checkbox" checked style="width: 20px; min-height: 20px; height: 20px; accent-color: #C8202E">Active: shown to customers and open for sale</label>
+        </div>
+      </section>
+
+      <section style="border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+        <div style="padding: 20px 16px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+          <div>
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Screens</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">A new layout version is used by showtimes created after it’s saved.</p>
+          </div>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add a screen</button>
+        </div>
+        <table class="t" style="min-width: 780px">
+          <thead><tr><th scope="col" style="width: 16%">Screen</th><th scope="col" style="width: 22%">Formats</th><th scope="col" style="width: 20%; text-align: end">Capacity</th><th scope="col" style="width: 22%">Seat layout</th><th scope="col" style="width: 20%; text-align: end">Actions</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Salle 1</th><td><span class="b">IMAX</span></td><td style="text-align: end; font-variant-numeric: tabular-nums">312 people · 6 couple seats</td><td style="color: #AC9DA3">Version 3 · 12 Nov 2026</td><td style="text-align: end"><a href="Layout-editor.dc.html" style="font-weight: 500">Edit seat layout</a></td></tr>
+            <tr><th scope="row">Salle 2</th><td><div style="display: flex; gap: 4px"><span class="b">2D</span><span class="b">3D</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">220 people · 8 couple seats</td><td style="color: #AC9DA3">Version 2 · 3 Sep 2026</td><td style="text-align: end"><a href="Layout-editor.dc.html" style="font-weight: 500">Edit seat layout</a></td></tr>
+            <tr><th scope="row">Salle 3</th><td><div style="display: flex; gap: 4px"><span class="b">2D</span><span class="b">3D</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">180 people · 6 couple seats</td><td style="color: #AC9DA3">Version 1 · 20 Jun 2026</td><td style="text-align: end"><a href="Layout-editor.dc.html" style="font-weight: 500">Edit seat layout</a></td></tr>
+            <tr><th scope="row">Salle 4</th><td><span class="b">2D</span></td><td style="text-align: end; font-variant-numeric: tabular-nums">160 people · 6 couple seats</td><td style="color: #AC9DA3">Version 1 · 20 Jun 2026</td><td style="text-align: end"><a href="Layout-editor.dc.html" style="font-weight: 500">Edit seat layout</a></td></tr>
+            <tr><th scope="row">Salle 5</th><td><span class="b">2D</span></td><td style="text-align: end; font-variant-numeric: tabular-nums">140 people · 4 couple seats</td><td style="color: #AC9DA3">Version 2 · 9 Oct 2026</td><td style="text-align: end"><a href="Layout-editor.dc.html" style="font-weight: 500">Edit seat layout</a></td></tr>
+            <tr><th scope="row">Salle 6</th><td><span class="b">4DX</span></td><td style="text-align: end; font-variant-numeric: tabular-nums">96 people · no couple seats</td><td style="color: #AC9DA3">Version 1 · 20 Jun 2026</td><td style="text-align: end"><a href="Layout-editor.dc.html" style="font-weight: 500">Edit seat layout</a></td></tr>
+            <tr><th scope="row">Salle 7</th><td><div style="display: flex; gap: 4px"><span class="b">2D</span><span class="b">3D</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">120 people · 6 couple seats</td><td style="color: #AC9DA3">Version 4 · 28 Dec 2026</td><td style="text-align: end"><a href="Layout-editor.dc.html" style="font-weight: 500">Edit seat layout</a></td></tr>
+            <tr><th scope="row">Salle 8</th><td><span class="b">2D</span></td><td style="text-align: end; font-variant-numeric: tabular-nums">120 people · 4 couple seats</td><td style="color: #AC9DA3">Version 1 · 20 Jun 2026</td><td style="text-align: end"><a href="Layout-editor.dc.html" style="font-weight: 500">Edit seat layout</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section style="max-width: 720px; border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+        <div style="padding: 20px 16px 12px">
+          <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Price list</h2>
+          <p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">Whole TND for each format and seat type. A couple seat is one price for two people. Each booking keeps the price it was paid at, so changes apply to new bookings only.</p>
+        </div>
+        <table class="t" style="min-width: 480px">
+          <thead><tr><th scope="col" style="width: 30%">Format</th><th scope="col" style="width: 35%">Standard seat</th><th scope="col" style="width: 35%">Couple seat</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2D</th><td><label style="display: flex; align-items: center; gap: 8px"><input type="number" value="14" min="0" step="1" aria-label="2D standard seat price" style="width: 96px; font-variant-numeric: tabular-nums"><span style="color: #AC9DA3">TND</span></label></td><td><label style="display: flex; align-items: center; gap: 8px"><input type="number" value="26" min="0" step="1" aria-label="2D couple seat price" style="width: 96px; font-variant-numeric: tabular-nums"><span style="color: #AC9DA3">TND</span></label></td></tr>
+            <tr><th scope="row">3D</th><td><label style="display: flex; align-items: center; gap: 8px"><input type="number" value="17" min="0" step="1" aria-label="3D standard seat price" style="width: 96px; font-variant-numeric: tabular-nums"><span style="color: #AC9DA3">TND</span></label></td><td><label style="display: flex; align-items: center; gap: 8px"><input type="number" value="32" min="0" step="1" aria-label="3D couple seat price" style="width: 96px; font-variant-numeric: tabular-nums"><span style="color: #AC9DA3">TND</span></label></td></tr>
+            <tr><th scope="row">IMAX</th><td><label style="display: flex; align-items: center; gap: 8px"><input type="number" value="22" min="0" step="1" aria-label="IMAX standard seat price" style="width: 96px; font-variant-numeric: tabular-nums"><span style="color: #AC9DA3">TND</span></label></td><td><label style="display: flex; align-items: center; gap: 8px"><input type="number" value="42" min="0" step="1" aria-label="IMAX couple seat price" style="width: 96px; font-variant-numeric: tabular-nums"><span style="color: #AC9DA3">TND</span></label></td></tr>
+            <tr><th scope="row">4DX</th><td><label style="display: flex; align-items: center; gap: 8px"><input type="number" value="25" min="0" step="1" aria-label="4DX standard seat price" style="width: 96px; font-variant-numeric: tabular-nums"><span style="color: #AC9DA3">TND</span></label></td><td><label style="display: flex; align-items: center; gap: 8px"><input type="number" value="48" min="0" step="1" aria-label="4DX couple seat price" style="width: 96px; font-variant-numeric: tabular-nums"><span style="color: #AC9DA3">TND</span></label></td></tr>
+          </tbody>
+        </table>
+        <div style="display: flex; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid #3A2B31">
+          <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Save prices</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

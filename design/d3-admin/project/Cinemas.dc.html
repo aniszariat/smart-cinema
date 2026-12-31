@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cinemas · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:20px}
+.t th,.t td{padding:14px 16px;border-bottom:1px solid #3A2B31;text-align:start;vertical-align:middle}
+.t thead th{font-size:12px;line-height:16px;font-weight:500;color:#AC9DA3;background:#22191D}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tbody tr:hover td,.t tbody tr:hover th{background:#2C2126}
+.b{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #7A6670;font-size:12px;line-height:16px;font-weight:600}
+input,select{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #7A6670;background:#140F12;color:#F7F2F3;font:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="super_admin" active="cinemas" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="super_admin" user="Sami Haddad" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Cinemas</h1>
+          <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">The chain’s cinemas, their screens and the minutes added around each show.</p>
+        </div>
+        <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #C8202E; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add a cinema
+        </button>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; font-size: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 320px; max-width: 420px">
+          <span style="color: #AC9DA3">Search</span>
+          <span style="position: relative; display: flex">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#AC9DA3" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; inset-inline-start: 12px; top: 13px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3"></path></svg>
+            <input type="search" placeholder="Name or city" style="flex: 1 1 auto; padding-inline-start: 38px">
+          </span>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="color: #AC9DA3">Status</span><select><option>All</option><option>Active</option><option>Inactive</option></select></label>
+      </div>
+
+      <section style="border-radius: 12px; background: #22191D; border: 1px solid #3A2B31; overflow-x: auto">
+        <table class="t" style="min-width: 900px">
+          <thead><tr>
+            <th scope="col" style="width: 30%">Cinema</th>
+            <th scope="col" style="width: 13%">City</th>
+            <th scope="col" style="width: 8%; text-align: end">Screens</th>
+            <th scope="col" style="width: 19%">Formats</th>
+            <th scope="col" style="width: 9%; text-align: end">Pre-show</th>
+            <th scope="col" style="width: 9%; text-align: end">Cleaning</th>
+            <th scope="col" style="width: 12%">Status</th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row" style="font-weight: 400"><a href="Cinema.dc.html" style="display: flex; flex-direction: column; text-decoration: none; color: #F7F2F3"><span style="font-weight: 600; text-decoration: underline; text-decoration-color: #7A6670; text-underline-offset: 3px">Pathé Azur City</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">Azur City mall, Route de Naâssen</span></a></th><td>Ben Arous</td><td style="text-align: end; font-variant-numeric: tabular-nums">8</td><td><div style="display: flex; flex-wrap: wrap; gap: 4px"><span class="b">2D</span><span class="b">3D</span><span class="b">IMAX</span><span class="b">4DX</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td><span style="display: inline-flex; align-items: center; gap: 6px; color: #4CC38A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Active</span></td></tr>
+            <tr><th scope="row" style="font-weight: 400"><a href="Cinema.dc.html" style="display: flex; flex-direction: column; text-decoration: none; color: #F7F2F3"><span style="font-weight: 600; text-decoration: underline; text-decoration-color: #7A6670; text-underline-offset: 3px">Pathé Tunis City</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">Tunis City mall, Cebalat Ben Ammar</span></a></th><td>Ariana</td><td style="text-align: end; font-variant-numeric: tabular-nums">7</td><td><div style="display: flex; flex-wrap: wrap; gap: 4px"><span class="b">2D</span><span class="b">3D</span><span class="b">IMAX</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td><span style="display: inline-flex; align-items: center; gap: 6px; color: #4CC38A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Active</span></td></tr>
+            <tr><th scope="row" style="font-weight: 400"><a href="Cinema.dc.html" style="display: flex; flex-direction: column; text-decoration: none; color: #F7F2F3"><span style="font-weight: 600; text-decoration: underline; text-decoration-color: #7A6670; text-underline-offset: 3px">Pathé Sousse</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">Mall of Sousse, Route de Tunis</span></a></th><td>Sousse</td><td style="text-align: end; font-variant-numeric: tabular-nums">6</td><td><div style="display: flex; flex-wrap: wrap; gap: 4px"><span class="b">2D</span><span class="b">3D</span><span class="b">4DX</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td><span style="display: inline-flex; align-items: center; gap: 6px; color: #4CC38A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Active</span></td></tr>
+            <tr><th scope="row" style="font-weight: 400"><a href="Cinema.dc.html" style="display: flex; flex-direction: column; text-decoration: none; color: #F7F2F3"><span style="font-weight: 600; text-decoration: underline; text-decoration-color: #7A6670; text-underline-offset: 3px">Le Colisée</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">Avenue Habib Bourguiba</span></a></th><td>Tunis</td><td style="text-align: end; font-variant-numeric: tabular-nums">1</td><td><div style="display: flex; flex-wrap: wrap; gap: 4px"><span class="b">2D</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">10 min</td><td style="text-align: end; font-variant-numeric: tabular-nums">20 min</td><td><span style="display: inline-flex; align-items: center; gap: 6px; color: #4CC38A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Active</span></td></tr>
+            <tr><th scope="row" style="font-weight: 400"><a href="Cinema.dc.html" style="display: flex; flex-direction: column; text-decoration: none; color: #F7F2F3"><span style="font-weight: 600; text-decoration: underline; text-decoration-color: #7A6670; text-underline-offset: 3px">Ciné Jamil</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">El Menzah 6</span></a></th><td>Tunis</td><td style="text-align: end; font-variant-numeric: tabular-nums">2</td><td><div style="display: flex; flex-wrap: wrap; gap: 4px"><span class="b">2D</span><span class="b">3D</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td><span style="display: inline-flex; align-items: center; gap: 6px; color: #4CC38A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Active</span></td></tr>
+            <tr><th scope="row" style="font-weight: 400"><a href="Cinema.dc.html" style="display: flex; flex-direction: column; text-decoration: none; color: #F7F2F3"><span style="font-weight: 600; text-decoration: underline; text-decoration-color: #7A6670; text-underline-offset: 3px">Ciné Madart</span><span style="font-size: 12px; line-height: 16px; color: #AC9DA3">Carthage Dermech</span></a></th><td>Carthage</td><td style="text-align: end; font-variant-numeric: tabular-nums">1</td><td><div style="display: flex; flex-wrap: wrap; gap: 4px"><span class="b">2D</span></div></td><td style="text-align: end; font-variant-numeric: tabular-nums">10 min</td><td style="text-align: end; font-variant-numeric: tabular-nums">15 min</td><td><span style="display: inline-flex; align-items: center; gap: 6px; color: #4CC38A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Active</span></td></tr>
+          </tbody>
+        </table>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #3A2B31; font-size: 14px; color: #AC9DA3">
+          <span>6 cinemas · 25 screens</span>
+          <div style="display: flex; gap: 8px">
+            <button type="button" disabled style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #3A2B31; background: transparent; color: #AC9DA3; font: inherit; cursor: not-allowed">Previous</button>
+            <button type="button" disabled style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #3A2B31; background: transparent; color: #AC9DA3; font: inherit; cursor: not-allowed">Next</button>
+          </div>
+        </div>
+      </section>
+      <p style="margin: 0; font-size: 12px; line-height: 16px; color: #AC9DA3">Pre-show: ads and trailers before the film, added to every showtime’s end. Cleaning: the gap the planner keeps before the next show on the same screen.</p>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit a film · Smart Cinema back office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#140F12}
+a{color:#F26B74}a:hover{color:#F7F2F3}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:20px}
+.t th,.t td{padding:8px 12px;border-bottom:1px solid #3A2B31;text-align:start;vertical-align:middle}
+.t thead th{font-size:12px;line-height:16px;font-weight:500;color:#AC9DA3}
+.t tbody tr:last-child td{border-bottom:0}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px}
+.f>span{color:#AC9DA3}
+input,select,textarea{box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid #7A6670;background:#140F12;color:#F7F2F3;font:inherit;width:100%;color-scheme:dark}
+.g{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #7A6670;font-size:14px;cursor:pointer}
+.g input{width:16px;min-height:16px;height:16px;padding:0;accent-color:#C8202E}
+.card{padding:20px 24px 24px;border-radius:12px;background:#22191D;border:1px solid #3A2B31;display:flex;flex-direction:column;gap:16px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #140F12; color: #F7F2F3; font-family: 'IBM Plex Sans', sans-serif">
+  <div style="flex: 1 1 232px; background: #22191D; border-inline-end: 1px solid #3A2B31">
+    <dc-import name="Sidebar" role="super_admin" active="films" lang="en" theme="dark" hint-size="100%,960px"></dc-import>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" role="super_admin" user="Sami Haddad" lang="en" theme="dark" hint-size="100%,72px"></dc-import>
+    <main style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+      <nav aria-label="Breadcrumb" style="font-size: 14px; color: #AC9DA3; display: flex; gap: 8px; align-items: center"><a href="Films.dc.html">Films</a><span aria-hidden="true">/</span><span aria-current="page" style="color: #F7F2F3">Spider-Man: Across the Spider-Verse</span></nav>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: -8px">
+        <div>
+          <h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Edit film</h1>
+          <p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #AC9DA3">Imported from TMDB on 2 Dec 2026. Everything stays editable.</p>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <a href="Films.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; color: #F7F2F3; text-decoration: none; font-size: 14px; font-weight: 500">Cancel</a>
+          <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #C8202E; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Save film</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+          <section class="card">
+            <div>
+              <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Title and synopsis</h2>
+              <p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #AC9DA3">English is required: customers see it when their language is empty.</p>
+            </div>
+            <div role="tablist" aria-label="Language" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #3A2B31">
+              <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
+                <button type="button" role="tab" aria-selected="{{ tab.selected }}" onClick="{{ tab.pick }}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; margin-bottom: -1px; border: 0; border-bottom: 2px solid {{ tab.line }}; background: transparent; color: {{ tab.fg }}; font: inherit; font-size: 14px; font-weight: {{ tab.weight }}; cursor: pointer">
+                  {{ tab.label }}
+                  <sc-if value="{{ tab.missing }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 999px; border: 1px dashed #F5A524; color: #F5A524; font-size: 12px; line-height: 18px">Empty</span></sc-if>
+                </button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ current.missing }}" hint-placeholder-val="{{ false }}">
+              <p role="note" style="margin: 0; display: flex; gap: 8px; padding: 12px 14px; border-radius: 8px; border: 1px solid #F5A524; font-size: 14px; line-height: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 18px; margin-top: 1px"><path d="M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path></svg>No Arabic text yet. Customers using Arabic see the English title and synopsis until it’s filled in.</p>
+            </sc-if>
+            <label class="f"><span>Title</span><input value="{{ current.title }}" onChange="{{ setTitle }}" dir="{{ current.dir }}" lang="{{ current.code }}" style="font-family: {{ current.font }}"></label>
+            <label class="f"><span>Synopsis</span><textarea rows="4" value="{{ current.synopsis }}" onChange="{{ setSynopsis }}" dir="{{ current.dir }}" lang="{{ current.code }}" style="resize: vertical; font-family: {{ current.font }}"></textarea><small style="font-size: 12px; line-height: 16px; color: #AC9DA3">{{ current.count }} of 600 characters</small></label>
+          </section>
+
+          <section class="card">
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Details</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px">
+              <label class="f" style="flex: 2 1 240px"><span>Original title</span><input value="Spider-Man: Across the Spider-Verse"></label>
+              <label class="f" style="flex: 1 1 120px"><span>Runtime (minutes)</span><input type="number" value="140" min="1"></label>
+              <label class="f" style="flex: 1 1 120px"><span>Age rating</span><select><option>All ages</option><option>12+</option><option>16+</option><option>18+</option></select></label>
+              <label class="f" style="flex: 1 1 160px"><span>Release date</span><input type="date" value="2026-12-24"></label>
+            </div>
+            <label class="f"><span>Trailer link (YouTube)</span><input type="url" value="https://www.youtube.com/watch?v=[TRAILER ID]" dir="ltr"></label>
+            <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+              <legend style="padding: 0 0 8px; font-size: 14px; color: #AC9DA3">Genres</legend>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <label class="g"><input type="checkbox" checked>Action</label><label class="g"><input type="checkbox">Adventure</label><label class="g"><input type="checkbox" checked>Animation</label><label class="g"><input type="checkbox">Comedy</label><label class="g"><input type="checkbox">Crime</label><label class="g"><input type="checkbox">Drama</label><label class="g"><input type="checkbox">Family</label><label class="g"><input type="checkbox">Fantasy</label><label class="g"><input type="checkbox">History</label><label class="g"><input type="checkbox">Horror</label><label class="g"><input type="checkbox">Music</label><label class="g"><input type="checkbox">Mystery</label><label class="g"><input type="checkbox">Romance</label><label class="g"><input type="checkbox">Sci-fi</label><label class="g"><input type="checkbox">Thriller</label>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="card" style="padding-bottom: 16px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+              <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">People</h2>
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add a person</button>
+            </div>
+            <div style="overflow-x: auto">
+              <table class="t" style="min-width: 520px">
+                <thead><tr><th scope="col" style="width: 22%">Role</th><th scope="col" style="width: 36%">Name</th><th scope="col" style="width: 32%">Character</th><th scope="col" style="width: 10%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Remove</span></th></tr></thead>
+                <tbody>
+                  <tr><td>Director</td><td>Joaquim Dos Santos</td><td style="color: #AC9DA3">—</td><td><button type="button" aria-label="Remove Joaquim Dos Santos" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                  <tr><td>Director</td><td>Kemp Powers</td><td style="color: #AC9DA3">—</td><td><button type="button" aria-label="Remove Kemp Powers" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                  <tr><td>Director</td><td>Justin K. Thompson</td><td style="color: #AC9DA3">—</td><td><button type="button" aria-label="Remove Justin K. Thompson" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                  <tr><td>Producer</td><td>Phil Lord</td><td style="color: #AC9DA3">—</td><td><button type="button" aria-label="Remove Phil Lord" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                  <tr><td>Producer</td><td>Christopher Miller</td><td style="color: #AC9DA3">—</td><td><button type="button" aria-label="Remove Christopher Miller" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                  <tr><td>Composer</td><td>Daniel Pemberton</td><td style="color: #AC9DA3">—</td><td><button type="button" aria-label="Remove Daniel Pemberton" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                  <tr><td>Cast</td><td>Shameik Moore</td><td>Miles Morales</td><td><button type="button" aria-label="Remove Shameik Moore" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                  <tr><td>Cast</td><td>Hailee Steinfeld</td><td>Gwen Stacy</td><td><button type="button" aria-label="Remove Hailee Steinfeld" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                  <tr><td>Cast</td><td>Oscar Isaac</td><td>Miguel O’Hara</td><td><button type="button" aria-label="Remove Oscar Isaac" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #AC9DA3; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside style="flex: 0 1 300px; min-width: 260px; display: flex; flex-direction: column; gap: 24px">
+          <section class="card" style="gap: 8px; font-size: 14px; line-height: 20px">
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Visibility</h2>
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer"><input type="checkbox" defaultChecked style="width: 18px; height: 18px; accent-color: #C8202E">Published: customers can see this film</label>
+            <p style="margin: 0; font-size: 12px; line-height: 16px; color: #AC9DA3">An unpublished film is hidden from customers. Missing translations fall back to English.</p>
+          </section>
+          <section class="card" style="gap: 12px">
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Poster</h2>
+            <div aria-label="Current poster: placeholder with the title" role="img" style="aspect-ratio: 2 / 3; border-radius: 8px; background: #6B2A30; display: flex; align-items: flex-end; padding: 16px; box-sizing: border-box">
+              <span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 24px; line-height: 28px; font-weight: 600; color: #F3C9CD">Spider-Man: Across the Spider-Verse</span>
+            </div>
+            <button type="button" style="min-height: 44px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Replace poster</button>
+            <p style="margin: 0; font-size: 12px; line-height: 16px; color: #AC9DA3">JPG or PNG, 2:3, at least 500 × 750 px. Without one, customers see this title card.</p>
+          </section>
+          <section class="card" style="gap: 12px">
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">Backdrop</h2>
+            <div style="aspect-ratio: 16 / 9; border-radius: 8px; border: 1px dashed #7A6670; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #AC9DA3">No backdrop yet</div>
+            <button type="button" style="min-height: 44px; border-radius: 8px; border: 1px solid #7A6670; background: transparent; color: #F7F2F3; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Upload backdrop</button>
+          </section>
+          <section class="card" style="gap: 8px; font-size: 14px; line-height: 20px">
+            <h2 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; line-height: 28px; font-weight: 500">In the programme</h2>
+            <p style="margin: 0">46 upcoming showtimes in 3 cinemas.</p>
+            <a href="Showtimes.dc.html" style="font-weight: 500">See them in the planner</a>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      lang: 'ar',
+      text: {
+        fr: { title: 'Spider-Man : Across the Spider-Verse', synopsis: 'Miles Morales est projeté à travers le multivers, où il rencontre une société de Spider-Héros chargée de le protéger. Il doit alors décider quel héros il veut être.' },
+        ar: { title: '', synopsis: '' },
+        en: { title: 'Spider-Man: Across the Spider-Verse', synopsis: 'Miles Morales is pulled across the multiverse, where he meets a society of Spider-People sworn to protect it, and has to decide what kind of hero he wants to be.' },
+        de: { title: 'Spider-Man: Across the Spider-Verse', synopsis: 'Miles Morales wird quer durch das Multiversum geschleudert. Dort trifft er auf eine Gemeinschaft von Spider-Helden, die es beschützt, und muss entscheiden, was für ein Held er sein will.' }
+      }
+    };
+  }
+  renderVals() {
+    const { lang, text } = this.state;
+    const names = [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English'], ['de', 'Deutsch']];
+    const tabs = names.map(([code, label]) => ({
+      label, missing: !text[code].title.trim(),
+      selected: code === lang ? 'true' : 'false',
+      line: code === lang ? '#E23A46' : 'transparent', fg: code === lang ? '#F7F2F3' : '#AC9DA3', weight: code === lang ? 600 : 500,
+      pick: () => this.setState({ lang: code })
+    }));
+    const t = text[lang];
+    const update = (field) => (e) => this.setState({ text: { ...text, [lang]: { ...t, [field]: e.target.value } } });
+    return {
+      tabs,
+      current: {
+        code: lang, title: t.title, synopsis: t.synopsis, count: t.synopsis.length,
+        missing: !t.title.trim(), dir: lang === 'ar' ? 'rtl' : 'ltr',
+        font: lang === 'ar' ? "'IBM Plex Sans Arabic', sans-serif" : "'IBM Plex Sans', sans-serif"
+      },
+      setTitle: update('title'), setSynopsis: update('synopsis')
+    };
+  }
+}
+</script>
+</body>
+</html>
